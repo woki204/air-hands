@@ -1,0 +1,2485 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ידיים באוויר</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Stage layout: mirrored camera fills the stage, hand panels on the side like a mixing desk */
+:root{
+  --bg:#0d0f14; --panel:#161a22; --line:#262c38; --fg:#e8ecf3; --muted:#8a93a6;
+  --right:#ffb347; --left:#4fd1ff; --ok:#5be38c;
+  --display:"Heebo",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:var(--display)}
+.app{display:grid;grid-template-columns:1fr 300px;gap:16px;height:100%;padding:16px}
+@media (max-width:900px){.app{grid-template-columns:1fr;height:auto}}
+.stage{position:relative;background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-height:360px;display:flex;align-items:center;justify-content:center}
+canvas{width:100%;height:100%;object-fit:contain;display:block}
+video{display:none}
+.hud{position:absolute;inset:12px 12px auto 12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.pill{background:rgba(13,15,20,.75);border:1px solid var(--line);padding:6px 12px;border-radius:999px;font-size:13px;font-family:var(--mono)}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(13,15,20,.92);text-align:center;padding:24px}
+.overlay h1{margin:0;font-size:clamp(28px,4vw,44px);font-weight:800;text-wrap:balance}
+.overlay p{margin:0;color:var(--muted);max-width:46ch;line-height:1.6}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:10px 18px}
+button.primary{background:var(--right);color:#1a1205;border-color:transparent;font-size:18px;padding:14px 28px}
+button:focus-visible{outline:2px solid var(--left);outline-offset:2px}
+.coach{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(13,15,20,.85);border:1px solid var(--line);border-radius:14px;padding:12px 18px;display:flex;align-items:center;gap:14px;font-size:18px;font-weight:600;white-space:nowrap}
+.ring{width:40px;height:40px}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h2{margin:0 0 10px;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-inline-end:8px}
+.state{font-size:12px;font-family:var(--mono);color:var(--muted)}
+.state.on{color:var(--ok)}
+.finger{display:grid;grid-template-columns:56px 1fr 44px;align-items:center;gap:8px;font-size:13px;margin:6px 0}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;transition:width .08s linear}
+.fs{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:left}
+.fs.up{color:var(--ok)}
+.controls{display:flex;flex-wrap:wrap;gap:8px}
+.controls button{font-size:13px;padding:8px 12px}
+.hint{color:var(--muted);font-size:12px;line-height:1.6;margin:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);padding:4px;border-radius:12px;border:1px solid var(--line)}
+.seg button{border:0;background:transparent;color:var(--muted);font-size:18px;font-weight:800;padding:12px 8px;border-radius:9px}
+.seg button.active[data-m=play]{background:var(--ok);color:#06210f}
+.seg button.active[data-m=edit]{background:var(--right);color:#1a1205}
+.mode-sub{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--fg)}
+.app{grid-template-rows:minmax(0,1fr)}
+.side{overflow-y:auto;overflow-x:hidden;padding-inline-end:2px}
+@media (max-width:900px){.app{grid-template-rows:auto}.side{overflow:visible}}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tools button{font-size:13px;padding:9px 8px}
+.tools .tool-main{grid-column:1/-1;background:var(--right);color:#1a1205;border-color:transparent;font-size:15px;font-weight:800}
+.tools .tool-wide{grid-column:1/-1;color:var(--muted)}
+.tools button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.selbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;padding:8px;border:1px dashed var(--ok);border-radius:10px;font-size:13px}
+.selbar span{flex:1 1 100%}
+.selbar button{padding:7px 10px;font-size:13px}
+.selbar .ok{background:var(--ok);color:#06210f;border-color:transparent}
+.slist{display:flex;flex-direction:column;gap:4px;margin-top:10px}
+.srow{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--bg);border-radius:8px;font-size:13px;min-width:0}
+.srow .badge{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-family:var(--mono);font-size:12px;flex:none}
+.srow .note{flex:1;font-weight:600}
+.srow .len{font-family:var(--mono);color:var(--muted)}
+.srow input[type=checkbox]{width:18px;height:18px;accent-color:var(--ok);margin:0}
+.lenctl{display:flex;align-items:center;gap:4px}
+.lenctl button{padding:4px 9px;font-size:12px}
+.lenctl input{width:64px;font:inherit;font-family:var(--mono);background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:4px;text-align:center}
+.toast{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:rgba(13,15,20,.92);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:15px;font-weight:600;max-width:90%;text-align:center;pointer-events:none}
+body.selecting canvas{cursor:pointer}
+.iname{display:flex;align-items:center;gap:6px}
+.idot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.ipick{font:inherit;font-size:12px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:3px 4px;max-width:92px}
+.card-h{margin:0 0 10px;font-size:15px;color:var(--muted);font-weight:600}
+.inst-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.inst-grid button{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:9px 10px;font-size:14px}
+.inst-grid button.active{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.inst-grid button.active kbd{color:var(--bg);border-color:var(--bg)}
+.seg.tone{margin-top:10px}
+.seg.tone button{font-size:15px;padding:9px 8px}
+.seg.tone button.active{background:var(--left);color:#04202b}
+.gestures{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.gestures li{font-size:14px;line-height:1.5;padding-inline-start:10px;border-inline-start:3px solid var(--line)}
+.gestures b{display:block;font-size:13px}
+body[data-mode=play] .gestures li{border-color:var(--ok)}
+body[data-mode=edit] .gestures li{border-color:var(--right)}
+body[data-mode=play] .stage{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}
+body[data-mode=edit] .stage{border-color:var(--right);box-shadow:0 0 0 1px var(--right)}
+.overlay{justify-content:flex-start;padding-top:22px;gap:10px;pointer-events:none;
+  background:linear-gradient(to bottom, rgba(13,15,20,.94) 0%, rgba(13,15,20,.7) 26%, rgba(13,15,20,0) 48%)}
+.overlay > *{pointer-events:auto}
+.overlay h1{font-size:clamp(24px,3vw,36px)}
+.overlay p{font-size:14px}
+.demo-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.vid-link{font-weight:600;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:10px 18px;text-decoration:none}
+.coach{white-space:normal;max-width:min(92%,760px);text-align:center}
+#coach button{font-size:13px;padding:6px 10px;flex:none}
+.fold summary{cursor:pointer;font-weight:600;color:var(--muted);font-size:15px}
+.fold[open] summary{margin-bottom:6px}
+.sub h2{margin:10px 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.wide-btn{width:100%;font-size:15px;padding:10px}
+.tr-target{margin:10px 0 4px;font-size:20px;font-weight:800}
+.lv{display:grid;gap:6px}
+.lv button{display:flex;flex-direction:column;align-items:flex-start;text-align:right;padding:9px 12px;gap:2px}
+.lv button b{font-size:15px} .lv button small{font-size:12px;color:var(--muted);font-weight:400}
+.lv button[data-lv=easy] b{color:var(--ok)} .lv button[data-lv=medium] b{color:var(--right)} .lv button[data-lv=hard] b{color:#ff8a8a}
+.lv-acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}
+.lv-acts button{font-size:13px;padding:8px 6px}
+.rec-pill{background:#c0392b;border-color:#c0392b;color:#fff;font-weight:700}
+#recBtn.on{background:#c0392b;color:#fff;border-color:transparent}
+.seg.tone button.active{background:var(--left);color:#04202b}
+.tr-msg{margin:0 0 4px;font-size:14px;line-height:1.5;min-height:1.5em}
+.tr-msg.ok{color:var(--ok)} .tr-msg.bad{color:#ff8a8a} .tr-msg.warn{color:var(--right)}
+.lp{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px}
+.lp button{font-size:13px;padding:9px 6px}
+.lp button.rec{background:#c0392b;color:#fff;border-color:transparent}
+button:disabled{opacity:.45;cursor:default}
+.lpbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}
+.lpbar i{display:block;height:100%;width:0;background:var(--ok)}
+.metro{display:flex;align-items:center;gap:8px}
+.metro input{flex:1;min-width:0;accent-color:var(--right)}
+.metro .bpm{font-family:var(--mono);font-size:13px;min-width:2.5em}
+.beat{width:12px;height:12px;border-radius:50%;background:var(--line);flex:none}
+.beat.on{background:var(--right)} .beat.accent{background:var(--ok)}
+.sel{width:100%;font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px}
+.row-lbl{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:10px;line-height:1.5}
+.chk input{margin-top:3px;accent-color:var(--ok)}
+.srow{flex-wrap:wrap}
+.chip{font-size:11px;padding:2px 6px;border-radius:6px;background:var(--line);white-space:nowrap}
+.unchord{padding:2px 7px;font-size:11px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage" id="stage">
+    <video id="video" playsinline muted></video>
+    <canvas id="canvas" width="1280" height="720"></canvas>
+    <div class="toast" id="toast" hidden></div>
+    <div class="hud"><span class="pill" id="fps">-- FPS</span><span class="pill rec-pill" id="recPill" hidden>● מקליט 0:00</span><span class="pill" id="status">ממתין</span></div>
+    <div class="coach" id="coach" hidden>
+      <svg class="ring" id="ringSvg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#262c38" stroke-width="4"/><circle id="ringFg" cx="20" cy="20" r="16" fill="none" stroke="#ffb347" stroke-width="4" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="100.5" transform="rotate(-90 20 20)"/></svg>
+      <span id="coachText">הרם את יד ימין</span>
+      <button id="tourSkip" hidden>דלג על המדריך</button>
+    </div>
+    <div class="overlay" id="overlay">
+      <h1>ידיים באוויר</h1>
+      <p>כלי נגינה שמנגנים עליו באוויר, בידיים מול המצלמה. כל העיבוד קורה במחשב שלך, ושום וידאו לא נשלח החוצה.</p>
+      <div class="demo-row">
+        <button class="primary" id="startBtn">הפעל מצלמה</button>
+        <button id="demoSound">השמע את ההדגמה</button>
+        <button id="demoNext">יצירה אחרת</button>
+        <a class="vid-link" href="tutorial.mp4" target="_blank" rel="noopener">▶ סרטון הדרכה</a>
+      </div>
+      <p id="err" class="hint" hidden></p>
+    </div>
+  </div>
+
+  <aside class="side">
+    <div class="card">
+      <div class="seg" role="group" aria-label="מצב">
+        <button id="modeEdit" data-m="edit" aria-pressed="true">עריכה</button>
+        <button id="modePlay" data-m="play" aria-pressed="false">נגינה</button>
+      </div>
+      <div class="mode-sub"><span class="hint">החלפת מצב: <kbd>רווח</kbd></span><span class="hint" id="modeNote"></span></div>
+      <ul class="gestures" id="gestures"></ul>
+    </div>
+    <div class="card" id="toolsCard">
+      <h2 class="card-h">המיתרים שלך</h2>
+      <div class="selbar" id="selBar" hidden>
+        <span id="selText"></span>
+        <button id="selOk" class="ok">אשר</button>
+        <button id="selAll">סמן הכל</button>
+        <button id="selCancel">ביטול</button>
+      </div>
+      <div class="slist" id="stringList"></div>
+      <h2 class="card-h" style="margin-top:14px">סידור הכלי</h2>
+      <div class="tools">
+        <button id="tOrganize" class="tool-main">ארגן אוטומטית</button>
+        <button id="tSpace">רווח שווה</button>
+        <button id="tLength" aria-pressed="false">שנה אורך</button>
+        <button id="tRight">יישר לימין</button>
+        <button id="tLeft">יישר לשמאל</button>
+        <button id="tChord" class="tool-wide">צור אקורד ממיתרים מסומנים</button>
+        <button id="tAllInst" class="tool-wide">החל את הכלי שנבחר על כל המיתרים</button>
+        <button id="tUndo" class="tool-wide">בטל פעולה אחרונה</button>
+      </div>
+    </div>
+    <div class="card" id="playCard" hidden>
+      <h2 class="card-h">אימון: נגן מנגינה מוכרת</h2>
+      <p class="hint" id="lvHint">בחר רמה. המיתרים יוכנו בשבילך, וכל תו יסומן על המיתר עצמו.</p>
+      <div class="lv" id="lvBtns">
+        <button data-lv="easy"><b>קלה</b><small>יונתן הקטן · מיתר נבל אחד, יד ימין, מחכה לך</small></button>
+        <button data-lv="medium"><b>בינונית</b><small>נצנץ נצנץ כוכב קטן · שלושה מיתרים: נבל, קלימבה ובס, שתי ידיים, מחכה לך</small></button>
+        <button data-lv="hard"><b>מאתגרת</b><small>שיר השמחה · ארבעה מיתרים: גיטרה, פעמונים, פיציקטו ובס, בקצב קבוע</small></button>
+      </div>
+      <div id="trBox" hidden>
+        <p class="tr-target" id="trTarget"></p>
+        <p class="tr-msg" id="trMsg"></p>
+        <p class="hint" id="trScore"></p>
+        <div class="lv-acts">
+          <button id="trAgain">התחל מחדש</button>
+          <button id="trNextLv">לרמה הבאה</button>
+          <button id="trStop">סיים אימון</button>
+        </div>
+        <button id="trKeep" class="wide-btn" style="margin-top:6px">קח את הסידור הזה לכלי שלך</button>
+      </div>
+      <h2 class="card-h" style="margin-top:14px">לופר</h2>
+      <div class="lp">
+        <button id="lpRec">● הקלט</button>
+        <button id="lpPlay" disabled>▶ נגן</button>
+        <button id="lpClear" disabled>נקה</button>
+      </div>
+      <div class="lpbar"><i id="lpProg"></i></div>
+      <p class="hint" id="lpInfo" style="margin-top:6px"></p>
+      <h2 class="card-h" style="margin-top:14px">מטרונום</h2>
+      <div class="metro">
+        <button id="mtBtn" aria-pressed="false">הפעל</button>
+        <input type="range" id="mtBpm" min="50" max="180" value="90" aria-label="קצב בפעימות לדקה">
+        <span class="bpm" id="mtVal">90</span>
+        <span class="beat" id="mtDot"></span>
+      </div>
+      <h2 class="card-h" style="margin-top:14px">הקלטת ביצוע</h2>
+      <div class="seg tone" role="group" aria-label="מה להקליט">
+        <button id="recKindV" aria-pressed="true" class="active">וידאו וקול</button>
+        <button id="recKindA" aria-pressed="false">קול בלבד</button>
+      </div>
+      <button id="recBtn" class="wide-btn" style="margin-top:8px">● התחל הקלטה</button>
+      <p class="hint" id="recInfo" style="margin-top:6px">מקליט את מה שאתה מנגן, כולל הלופר והאימון. בסיום אפשר להאזין, לצפות ולהוריד.</p>
+      <div id="recOut" hidden>
+        <video id="recVideo" controls playsinline style="width:100%;border-radius:8px;margin-top:6px;background:#000"></video>
+        <audio id="recAudio" controls style="width:100%;margin-top:6px"></audio>
+        <div class="lv-acts" style="grid-template-columns:1fr 1fr">
+          <button id="recDlV">הורד סרט</button>
+          <button id="recDlA">הורד מוזיקה</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 class="card-h">צליל</h2>
+      <p class="hint" style="margin:-4px 0 8px">הכלי שנבחר כאן ינגן במיתרים חדשים. לכל מיתר קיים אפשר לבחור כלי משלו ברשימת המיתרים במצב עריכה.</p>
+      <div class="inst-grid" id="instGrid" role="group" aria-label="כלי"></div>
+      <label class="row-lbl" for="scaleSel">סולם</label>
+      <select id="scaleSel" class="sel"></select>
+      <div class="seg tone" role="group" aria-label="הגברה">
+        <button id="toneAc">אקוסטי</button>
+        <button id="toneEl">חשמלי</button>
+      </div>
+      <p class="hint" style="margin-top:8px">מקשים <kbd>1</kbd>–<kbd>0</kbd> בוחרים כלי, <kbd>E</kbd> מחליף בין אקוסטי לחשמלי.</p>
+      <p class="hint" id="loadNote" style="margin-top:4px"></p>
+    </div>
+    <details class="card fold">
+      <summary>מעקב ידיים ואצבעות</summary>
+      <div class="sub" id="cardR">
+        <h2><span><span class="dot" style="background:var(--right)"></span>יד ימין</span><span class="state" id="stR">לא מזוהה</span></h2>
+        <div id="fingersR"></div>
+      </div>
+      <div class="sub" id="cardL">
+        <h2><span><span class="dot" style="background:var(--left)"></span>יד שמאל</span><span class="state" id="stL">לא מזוהה</span></h2>
+        <div id="fingersL"></div>
+      </div>
+    </details>
+    <div class="card">
+      <div class="controls">
+        <button id="swapBtn">החלף ימין/שמאל</button>
+        <button id="recalBtn">כיול מחדש</button>
+        <button id="videoBtn">הסתר וידאו</button>
+        <button id="undoBtn">בטל קו אחרון</button>
+        <button id="clearBtn">נקה קווים</button>
+        <button id="tourBtn">הצג שוב את המדריך</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="zoomChk" checked> אזור תנועה מוגדל: החלק המרכזי של המצלמה נמתח על כל המסך, כך שתנועה קטנה של היד מגיעה לכל מקום והיד לא יוצאת מהתמונה.</label>
+      <p class="hint" style="margin-top:10px">אם הידיים מסומנות הפוך, לחץ על "החלף ימין/שמאל".</p>
+    </div>
+  </aside>
+</div>
+
+<script type="module">
+import { FilesetResolver, HandLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+
+const $ = id => document.getElementById(id);
+const video = $("video"), canvas = $("canvas"), ctx = canvas.getContext("2d");
+
+const FINGERS = [
+  { name: "אגודל", joints: [1,2,3,4], color: "#ff6b6b" },
+  { name: "מורה", joints: [5,6,7,8], color: "#ffd166" },
+  { name: "אמה",  joints: [9,10,11,12], color: "#06d6a0" },
+  { name: "קמיצה", joints: [13,14,15,16], color: "#4cc9f0" },
+  { name: "זרת",  joints: [17,18,19,20], color: "#c77dff" },
+];
+const PALM = [[0,1],[0,5],[5,9],[9,13],[13,17],[0,17]];
+const HAND_COLOR = { Right: "#ffb347", Left: "#4fd1ff" };
+
+// build finger rows
+for (const side of ["R","L"]) {
+  const box = $("fingers"+side);
+  FINGERS.forEach((f,i) => {
+    const row = document.createElement("div");
+    row.className = "finger";
+    row.innerHTML = `<span>${f.name}</span><div class="bar"><i id="b${side}${i}" style="background:${f.color}"></i></div><span class="fs" id="s${side}${i}">—</span>`;
+    box.appendChild(row);
+  });
+}
+
+let landmarker, swap = false, showVideo = true;
+let phase = "right";       // right -> left -> play
+let holdCount = 0;
+const HOLD = 25;           // frames a hand must stay visible to be confirmed
+const smooth = { Right: null, Left: null };
+const worldSeen = { Right: null, Left: null };   // 3D hand model in metres, not affected by perspective
+
+$("startBtn").onclick = start;
+$("swapBtn").onclick = () => { swap = !swap; };
+$("recalBtn").onclick = () => { phase = "right"; holdCount = 0; updateCoach(); };
+$("videoBtn").onclick = () => { showVideo = !showVideo; $("videoBtn").textContent = showVideo ? "הסתר וידאו" : "הצג וידאו"; };
+
+// ---------- audio: Karplus-Strong plucked string ----------
+let audio, master, reverbIn, voiceBus, acousticIn, electricIn, outBus;
+const PC_NAMES = ["דו", "רה♭", "רה", "מי♭", "מי", "פה", "סול♭", "סול", "לה♭", "לה", "סי♭", "סי"];   // flats, as these scales are written
+const MAJOR = [0, 2, 4, 5, 7, 9, 11];
+const SCALES = {
+  major:    { name: "מז׳ור",    steps: [0, 2, 4, 5, 7, 9, 11] },
+  minor:    { name: "מינור",    steps: [0, 2, 3, 5, 7, 8, 10] },
+  penta:    { name: "פנטטוני (בלי צלילים צורמים)", steps: [0, 2, 4, 7, 9] },
+  hijaz:    { name: "חיג׳אז (מזרחי)", steps: [0, 1, 4, 5, 7, 8, 10] },
+  nahawand: { name: "נהוונד (מזרחי)", steps: [0, 2, 3, 5, 7, 8, 11] },
+  blues:    { name: "בלוז",     steps: [0, 3, 5, 6, 7, 10] },
+};
+let scaleOverride = null;   // the intro demo always plays in major
+const inScale = n => SCALES[scaleOverride || sound.scale].steps.includes(pcOf(n));
+const pcOf = n => ((n % 12) + 12) % 12;
+const LREF = () => canvas.width * 0.5;                 // a string half the frame wide plays C4
+const semiFreq = n => 261.63 * Math.pow(2, n / 12);    // n = semitones from C4
+const semiName = n => PC_NAMES[pcOf(n)] + " " + (4 + Math.floor(n / 12));
+const semiToLength = n => LREF() * Math.pow(2, -n / 12);
+const lineLen = l => Math.hypot(l.b[0] - l.a[0], l.b[1] - l.a[1]);
+
+// like a real string: half the length = one octave up. Snapped to the C major scale, C3..C6.
+function lengthToSemi(L) {
+  const s = -12 * Math.log2(Math.max(L, 1) / LREF());
+  let best = 0, bd = Infinity;
+  for (let n = Math.floor(s) - 2; n <= Math.ceil(s) + 2; n++) {
+    if (!inScale(n)) continue;
+    if (Math.abs(n - s) < bd) { bd = Math.abs(n - s); best = n; }
+  }
+  return Math.max(-12, Math.min(24, best));
+}
+
+// where you pluck sets the note: the string is cut into 8 equal zones, an octave of the scale
+// from its base note (set by its length) at the blue end up to the octave at the orange end
+const ZONES = 8;
+function scaleUp(n, k) { let c = 0; while (c < k) { n++; if (inScale(n)) c++; } return n; }
+const zoneOf = t => Math.max(0, Math.min(ZONES - 1, Math.floor(t * ZONES)));
+function posSemi(l, t) { return scaleUp(lengthToSemi(lineLen(l)), zoneOf(t)); }
+
+// ---------- synthesized voices: stand-ins while recordings load, and the synth instrument ----------
+
+// plucked string (Karplus-Strong). pick = where along the string it is plucked (0 = no pick-position comb)
+function ksVoice({ decay, bright, pick = 0 }) {
+  return (freq, vel, sr, n, el) => {
+    const out = new Float32Array(n);
+    const N = Math.max(2, Math.round(sr / freq - 0.5));   // averaging filter adds half a sample of delay
+    const ring = new Float32Array(N);
+    const b = bright[0] + bright[1] * vel; let lp = 0;
+    for (let i = 0; i < N; i++) { lp += b * ((Math.random() * 2 - 1) - lp); ring[i] = lp; }
+    if (pick) {
+      const off = Math.max(1, Math.round(N * pick)), tmp = ring.slice();
+      for (let i = 0; i < N; i++) ring[i] = tmp[i] - tmp[(i + off) % N];
+    }
+    const dc = el ? 1 - (1 - decay) * 0.45 : decay;      // electric strings sustain longer
+    for (let i = 0, idx = 0; i < n; i++) {
+      const a = ring[idx], nx = idx + 1 === N ? 0 : idx + 1;
+      out[i] = a; ring[idx] = dc * 0.5 * (a + ring[nx]); idx = nx;
+    }
+    return out;
+  };
+}
+
+// struck / tine sounds: a few decaying partials. [ratio, amplitude, decay per second]
+function partialVoice(partials, level) {
+  return (freq, vel, sr, n) => {
+    const out = new Float32Array(n);
+    for (const [r, a, k] of partials) {
+      const f = freq * r;
+      if (f > sr * 0.45) continue;
+      const w = 2 * Math.PI * f / sr, c = 2 * Math.cos(w), dk = Math.exp(-k / sr);
+      let env = a * level * (r > 1.5 ? 0.35 + 0.65 * vel : 1);
+      const ph = Math.random() * 6.283;
+      let s1 = Math.sin(ph), s0 = Math.sin(ph - w);           // recursive sine, no Math.sin per sample
+      for (let i = 0; i < n; i++) { const y = c * s1 - s0; s0 = s1; s1 = y; out[i] += env * y; env *= dk; }
+    }
+    const atk = Math.floor(sr * 0.002);
+    for (let i = 0; i < atk; i++) out[i] *= i / atk;
+    return out;
+  };
+}
+
+// analog-style pluck: two detuned saws through a closing low-pass
+function synthVoice(freq, vel, sr, n) {
+  const out = new Float32Array(n);
+  let p1 = 0, p2 = 0, l1 = 0, l2 = 0, a = 0;
+  const d1 = freq / sr, d2 = freq * 1.007 / sr;
+  for (let i = 0; i < n; i++) {
+    p1 += d1; if (p1 >= 1) p1 -= 1;
+    p2 += d2; if (p2 >= 1) p2 -= 1;
+    if ((i & 31) === 0) {
+      const t = i / sr, fc = 180 + (900 + vel * 5200) * Math.exp(-t * 7);
+      a = 1 - Math.exp(-2 * Math.PI * fc / sr);
+    }
+    l1 += a * ((p1 + p2 - 1) - l1); l2 += a * (l1 - l2);
+    out[i] = l2 * 0.6 * Math.exp(-i / sr * 1.6) * Math.min(1, i / (sr * 0.003));
+  }
+  return out;
+}
+
+const INSTRUMENTS = {
+  harp:    { name: "נבל",     sgain: 4.2, sample: { ac: "orchestral_harp", el: "orchestral_harp" }, dur: 3.2, gain: 1.0, render: ksVoice({ decay: 0.9975, bright: [0.25, 0.75] }) },
+  guitar:  { name: "גיטרה",   sgain: 3.6, sample: { ac: "acoustic_guitar_nylon", el: "electric_guitar_clean" }, dur: 2.6, gain: 0.7, render: ksVoice({ decay: 0.996, bright: [0.45, 0.55], pick: 0.17 }) },
+  oud:     { name: "עוד",     sgain: 2.2, sample: { ac: "acoustic_guitar_nylon", el: "acoustic_guitar_nylon" }, dur: 2.2, gain: 0.8,
+             // no oud recording in the library: a nylon-string recording made oud-like
+             course: true, tau: 0.75, body: [["peaking", 260, 1.1, 5], ["peaking", 1100, 1.4, 3.5], ["highshelf", 4000, 0.7, -7]],
+             render: ksVoice({ decay: 0.994, bright: [0.3, 0.4], pick: 0.12 }) },
+  bass:    { name: "בס",      sgain: 3.2, sample: { ac: "acoustic_bass", el: "electric_bass_finger" }, shift: -12, dur: 2.8, gain: 1.4, render: ksVoice({ decay: 0.998, bright: [0.12, 0.3], pick: 0.3 }) },
+  harpsi:  { name: "צ׳מבלו",  sgain: 2.5, sample: { ac: "harpsichord", el: "harpsichord" }, dur: 2.5, gain: 0.8, render: ksVoice({ decay: 0.996, bright: [0.7, 0.3], pick: 0.05 }) },
+  kalimba: { name: "קלימבה",  sgain: 4, sample: { ac: "kalimba", el: "kalimba" }, dur: 1.8, gain: 1.0, render: partialVoice([[1, 1, 3.2], [5.9, 0.3, 16], [13.1, 0.12, 34]], 0.55) },
+  bells:   { name: "פעמונים", sgain: 2.6, sample: { ac: "tubular_bells", el: "tubular_bells" }, dur: 4.5, gain: 0.9, render: partialVoice([[1, 1, 0.8], [2.0, 0.55, 1.2], [2.76, 0.42, 1.6], [5.4, 0.28, 2.6], [8.93, 0.16, 4]], 0.32) },
+  sitar:   { name: "סיטאר",   sgain: 3.3, sample: { ac: "sitar", el: "sitar" }, dur: 3.0, gain: 0.9, render: ksVoice({ decay: 0.997, bright: [0.6, 0.4], pick: 0.08 }) },
+  pizz:    { name: "פיציקטו", sgain: 1.9, sample: { ac: "pizzicato_strings", el: "pizzicato_strings" }, dur: 1.5, gain: 1.0, render: ksVoice({ decay: 0.99, bright: [0.2, 0.4] }) },
+  synth:   { name: "סינת׳",   dur: 1.9, gain: 0.95, render: synthVoice },
+};
+const INST_KEYS = Object.keys(INSTRUMENTS);
+const INST_COLORS = { harp: "#ffd166", guitar: "#ff6b6b", oud: "#d4a373", bass: "#9b5de5", harpsi: "#f15bb5",
+                      kalimba: "#06d6a0", bells: "#4cc9f0", sitar: "#ff9f1c", pizz: "#a3e635", synth: "#b8b8ff" };
+const instOf = l => (l && INSTRUMENTS[l.inst]) ? l.inst : sound.inst;
+const instColor = l => INST_COLORS[instOf(l)];
+
+const sound = { inst: "harp", electric: false, scale: "major" };
+try { Object.assign(sound, JSON.parse(localStorage.getItem("airHandsSound") || "{}")); } catch {}
+if (!INSTRUMENTS[sound.inst]) sound.inst = "harp";
+if (!SCALES[sound.scale]) sound.scale = "major";
+
+function driveCurve(k) {
+  const n = 2048, c = new Float32Array(n), norm = Math.tanh(k);
+  for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(k * x) / norm; }
+  return c;
+}
+
+function initAudio() {
+  if (audio) { audio.resume(); return; }
+  audio = new (window.AudioContext || window.webkitAudioContext)();
+  const sr = audio.sampleRate;
+  const comp = audio.createDynamicsCompressor();
+  comp.connect(audio.destination);
+  outBus = comp;   // everything you hear, for recording
+  master = audio.createGain(); master.gain.value = 0.9; master.connect(comp);
+
+  // shared hall
+  const conv = audio.createConvolver();
+  const n = Math.floor(sr * 2.4), ir = audio.createBuffer(2, n, sr);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.5); }
+  conv.buffer = ir;
+  const wet = audio.createGain(); wet.gain.value = 0.22;
+  reverbIn = conv; conv.connect(wet); wet.connect(comp);
+
+  voiceBus = audio.createGain();
+  const biquad = (type, f, q, g = 0) => { const b = audio.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.gain.value = g; return b; };
+
+  // acoustic: resonances of a wooden body, plenty of room
+  acousticIn = audio.createGain();
+  const body = [biquad("peaking", 110, 1.2, 4), biquad("peaking", 230, 1.4, 3), biquad("peaking", 2800, 1, 2.5)];
+  voiceBus.connect(acousticIn); acousticIn.connect(body[0]); body[0].connect(body[1]); body[1].connect(body[2]);
+  const acOut = audio.createGain(); acOut.gain.value = 0.8;
+  body[2].connect(acOut); acOut.connect(master); acOut.connect(conv);
+
+  // electric: pickup, overdrive, amp cabinet, slap-back echo
+  electricIn = audio.createGain();
+  const hp = biquad("highpass", 90, 0.7);
+  const drive = audio.createGain(); drive.gain.value = 3.2;
+  const shaper = audio.createWaveShaper(); shaper.curve = driveCurve(2.6); shaper.oversample = "4x";
+  const mid = biquad("peaking", 850, 0.8, 4), cab = biquad("lowpass", 4500, 0.7);
+  const post = audio.createGain(); post.gain.value = 0.32;
+  voiceBus.connect(electricIn); electricIn.connect(hp); hp.connect(drive); drive.connect(shaper);
+  shaper.connect(mid); mid.connect(cab); cab.connect(post); post.connect(master);
+  const echo = audio.createDelay(1); echo.delayTime.value = 0.27;
+  const fb = audio.createGain(); fb.gain.value = 0.3;
+  const echoWet = audio.createGain(); echoWet.gain.value = 0.2;
+  post.connect(echo); echo.connect(fb); fb.connect(echo); echo.connect(echoWet); echoWet.connect(master);
+  const elRoom = audio.createGain(); elRoom.gain.value = 0.35; post.connect(elRoom); elRoom.connect(conv);
+
+  applyTone(true);
+  audio.resume();
+  prefetch();
+  for (const k of new Set(lines.map(instOf))) if (k !== sound.inst) prefetch(k, false);
+}
+
+function applyTone(now = false) {
+  if (!audio) return;
+  const t = audio.currentTime, tc = now ? 0.001 : 0.05;
+  acousticIn.gain.setTargetAtTime(sound.electric ? 0 : 1, t, tc);
+  electricIn.gain.setTargetAtTime(sound.electric ? 1 : 0, t, tc);
+}
+
+// recorded notes (FluidR3 General MIDI set), one file per note, loaded on demand and cached
+const SF_BASE = "https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/";
+const FLATS = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+const sampleCache = new Map();   // "set/midi" -> AudioBuffer | Promise | "fail"
+
+function currentSet(key = sound.inst) {
+  const i = INSTRUMENTS[key];
+  return i.sample ? (sound.electric ? i.sample.el : i.sample.ac) : null;
+}
+
+function loadSample(set, midi) {
+  const key = set + "/" + midi, c = sampleCache.get(key);
+  if (c !== undefined) return c === "fail" ? null : c;
+  const name = FLATS[midi % 12] + (Math.floor(midi / 12) - 1);
+  const pr = fetch(SF_BASE + set + "-mp3/" + name + ".mp3")
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(b => audio.decodeAudioData(b))
+    .then(buf => { sampleCache.set(key, buf); return buf; })
+    .catch(() => { sampleCache.set(key, "fail"); return null; });
+  sampleCache.set(key, pr);
+  return pr;
+}
+
+let prefetchId = 0;
+function prefetch(key = sound.inst, report = true) {
+  const el = $("loadNote"), set = currentSet(key);
+  if (!set) { if (report) el.textContent = "צליל מסונתז"; return; }
+  if (!audio) { if (report) el.textContent = ""; return; }
+  const shift = INSTRUMENTS[key].shift || 0, id = report ? ++prefetchId : -1, ms = [];
+  for (let n = -12; n <= 24; n++) if (inScale(n)) ms.push(60 + n + shift);
+  let done = 0, failed = 0;
+  const show = () => {
+    if (id !== prefetchId) return;
+    el.textContent = done < ms.length ? `טוען הקלטות של הכלי… ${done}/${ms.length}`
+      : failed ? `${failed} תווים לא נטענו ויישמעו בצליל מסונתז` : "הקלטות אמיתיות מוכנות";
+  };
+  show();
+  for (const m of ms) Promise.resolve(loadSample(set, m)).then(b => { done++; if (!(b instanceof AudioBuffer)) failed++; show(); });
+}
+
+function pluckSound(semi, vel, pan, key = sound.inst) {
+  if (!audio) return;
+  if (!INSTRUMENTS[key]) key = sound.inst;
+  const inst = INSTRUMENTS[key], set = currentSet(key), n0 = semi + (inst.shift || 0);
+  const sr = audio.sampleRate, t = audio.currentTime;
+  let buf = null, real = false;
+  if (set) {
+    const c = sampleCache.get(set + "/" + (60 + n0));
+    if (c instanceof AudioBuffer) { buf = c; real = true; }
+    else if (c === undefined) loadSample(set, 60 + n0);
+  }
+  if (!buf) {   // not loaded yet or offline: synthesized stand-in
+    const dur = inst.dur * (sound.electric ? 1.3 : 1), n = Math.floor(sr * dur);
+    buf = audio.createBuffer(1, n, sr);
+    buf.copyToChannel(inst.render(semiFreq(n0), vel, sr, n, sound.electric), 0);
+  }
+  const len = Math.min(buf.duration, 4.5);
+  const src = audio.createBufferSource(); src.buffer = buf;
+  const tone = audio.createBiquadFilter(); tone.type = "lowpass";   // soft pluck = darker
+  tone.frequency.value = real ? 1500 + vel * 15000 : 20000;
+  const g = audio.createGain();
+  g.gain.setValueAtTime((0.3 + 0.7 * vel) * (real ? inst.sgain : inst.gain), t);
+  if (inst.tau) g.gain.setTargetAtTime(0, t + 0.06, inst.tau);   // shorter ring than the source recording
+  g.gain.setTargetAtTime(0, t + len - 0.35, 0.1);
+  const p = audio.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan));
+  src.connect(tone);
+  if (inst.course) {   // a pair of strings per note, the second a few cents sharp and struck a moment later
+    const src2 = audio.createBufferSource(); src2.buffer = buf; src2.detune.value = 7;
+    const g2 = audio.createGain(); g2.gain.value = 0.7;
+    src2.connect(g2); g2.connect(tone);
+    src2.start(t + 0.012); src2.stop(t + len);
+  }
+  let head = tone;
+  for (const [type, f, q, gain] of inst.body || []) {
+    const b = audio.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.gain.value = gain;
+    head.connect(b); head = b;
+  }
+  head.connect(g); g.connect(p); p.connect(voiceBus);
+  src.start(t); src.stop(t + len);
+}
+
+// ---------- sound picker ----------
+function renderSoundUI() {
+  for (const b of $("instGrid").children) {
+    const on = b.dataset.inst === sound.inst;
+    b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on));
+  }
+  for (const [id, el] of [["toneAc", false], ["toneEl", true]]) {
+    $(id).classList.toggle("active", sound.electric === el);
+    $(id).setAttribute("aria-pressed", String(sound.electric === el));
+  }
+  $("scaleSel").value = sound.scale;
+  try { localStorage.setItem("airHandsSound", JSON.stringify(sound)); } catch {}
+}
+async function previewSound() {
+  initAudio();
+  const set = currentSet();
+  if (set) await loadSample(set, 60 + (INSTRUMENTS[sound.inst].shift || 0));
+  pluckSound(0, 0.7, 0);
+}
+function setInstrument(k) { sound.inst = k; renderSoundUI(); prefetch(); previewSound(); }
+function setElectric(on) { sound.electric = on; initAudio(); applyTone(); renderSoundUI(); prefetch(); previewSound(); }
+
+INST_KEYS.forEach((k, i) => {
+  const b = document.createElement("button");
+  b.dataset.inst = k;
+  const name = document.createElement("span"); name.className = "iname";
+  const dot = document.createElement("i"); dot.className = "idot"; dot.style.background = INST_COLORS[k];
+  name.append(dot, document.createTextNode(INSTRUMENTS[k].name));
+  const key = document.createElement("kbd"); key.textContent = (i + 1) % 10;
+  b.append(name, key);
+  b.onclick = e => { setInstrument(k); e.currentTarget.blur(); };
+  $("instGrid").append(b);
+});
+$("toneAc").onclick = e => { setElectric(false); e.currentTarget.blur(); };
+$("toneEl").onclick = e => { setElectric(true); e.currentTarget.blur(); };
+document.addEventListener("keydown", e => {
+  if (e.target.closest && e.target.closest("input")) return;
+  const m = /^Digit([0-9])$/.exec(e.code);
+  const k = m && INST_KEYS[(+m[1] + 9) % 10];   // 1 = first ... 0 = tenth
+  if (k) setInstrument(k);
+  else if (e.code === "KeyE") setElectric(!sound.electric);
+});
+renderSoundUI();
+// browsers can suspend audio (tab switch, power saving): wake it on any click or key
+for (const ev of ["pointerdown", "keydown"]) document.addEventListener(ev, () => { if (audio && audio.state !== "running") audio.resume(); });
+
+function stopVoices(l) {
+  if (!audio || !l.voices) return;
+  const t = audio.currentTime;
+  for (const v of l.voices) {
+    if (v.end <= t) continue;
+    v.g.gain.cancelScheduledValues(t);
+    v.g.gain.setTargetAtTime(0, t, 0.02);   // fast damp, no click
+  }
+  l.voices = [];
+}
+
+async function start() {
+  initAudio();   // must run inside the click, before any await
+  const btn = $("startBtn"), err = $("err");
+  btn.disabled = true; btn.textContent = "טוען מודל…"; err.hidden = true;
+  try {
+    const vision = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+    const opts = (delegate) => ({
+      baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task", delegate },
+      runningMode: "VIDEO", numHands: 2,
+      minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.4, minTrackingConfidence: 0.3,
+    });
+    try { landmarker = await HandLandmarker.createFromOptions(vision, opts("GPU")); }
+    catch { landmarker = await HandLandmarker.createFromOptions(vision, opts("CPU")); }
+
+    btn.textContent = "פותח מצלמה…";
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user", frameRate: { ideal: 60 } }, audio: false });
+    video.srcObject = stream;
+    await video.play();
+    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    $("overlay").hidden = true;
+    demoStop();
+    $("coach").hidden = false;
+    updateCoach();
+    requestAnimationFrame(loop);
+  } catch (e) {
+    console.error(e);
+    btn.disabled = false; btn.textContent = "נסה שוב";
+    err.hidden = false;
+    err.textContent = e.name === "NotAllowedError"
+      ? "הדפדפן חסם את המצלמה. אפשר גישה למצלמה בסמל המנעול שליד הכתובת ונסה שוב."
+      : "משהו נכשל: " + (e.message || e);
+  }
+}
+
+let listT = 0;
+let lastVideoTime = -1, frames = 0, fpsT = performance.now();
+
+function loop() {
+  requestAnimationFrame(loop);
+  if (video.currentTime === lastVideoTime) return;
+  lastVideoTime = video.currentTime;
+  const res = landmarker.detectForVideo(video, performance.now());
+
+  // FPS
+  frames++;
+  const now = performance.now();
+  if (now - fpsT > 500) { $("fps").textContent = Math.round(frames * 1000 / (now - fpsT)) + " FPS" + (audio && audio.state !== "running" ? " · צליל כבוי, לחץ על הדף" : ""); frames = 0; fpsT = now; }
+
+  const W = canvas.width, H = canvas.height;
+  ctx.save();
+  ctx.clearRect(0,0,W,H);
+  if (showVideo) {
+    ctx.translate(W,0); ctx.scale(-1,1);
+    const r = region(), vw = video.videoWidth, vh = video.videoHeight;
+    ctx.globalAlpha = 0.85;
+    ctx.drawImage(video, (1 - r.x0 - r.w) * vw, r.y0 * vh, r.w * vw, r.h * vh, 0, 0, W, H);
+    ctx.globalAlpha = 1;
+    ctx.setTransform(1,0,0,1,0,0);
+  } else { ctx.fillStyle = "#0d0f14"; ctx.fillRect(0,0,W,H); }
+  ctx.restore();
+
+  // collect hands by label. Raw webcam frames are not mirrored, so MediaPipe's label is flipped relative to the user.
+  const seen = {};
+  (res.landmarks || []).forEach((lm, i) => {
+    let label = res.handedness[i][0].categoryName;          // "Left" | "Right"
+    label = label === "Left" ? "Right" : "Left";            // un-flip for raw camera
+    if (swap) label = label === "Left" ? "Right" : "Left";
+    if (seen[label]) return;                                 // one hand per side
+    seen[label] = smoothHand(label, lm);
+    worldSeen[label] = res.worldLandmarks && res.worldLandmarks[i];
+  });
+  for (const k of ["Right","Left"]) if (!seen[k]) { smooth[k] = null; worldSeen[k] = null; }
+
+  updatePinch(seen);
+  looperTick(now);
+  checkPlucks(seen);
+  drawLines();
+  drawPreview();
+  drawEdit(seen);
+  drawEdgeWarnings(seen);
+  drawBadges();
+  if (mode === "edit" && now - listT > 250) { listT = now; renderList(); }
+  for (const [label, lm] of Object.entries(seen)) drawHand(lm, label);
+  drawPending();
+  lessonBanner();
+  updatePanels(seen);
+  updatePhase(seen);
+  lessonTick(now);
+  tourTick();
+}
+
+// One Euro filter: strong smoothing when the hand is still (no jitter on the strings),
+// almost none when it moves fast (no lag on a quick pluck)
+const EURO = { minCutoff: 1.5, beta: 6, dCutoff: 1.0 };
+const lpAlpha = (cutoff, dt) => 1 / (1 + 1 / (2 * Math.PI * cutoff * dt));
+function smoothHand(label, lm) {
+  const now = performance.now() / 1000, st = smooth[label];
+  if (!st) {
+    smooth[label] = { t: now, x: lm.map(p => [p.x, p.y, p.z]), dx: lm.map(() => [0, 0, 0]) };
+    return lm.map(p => ({ x: p.x, y: p.y, z: p.z }));
+  }
+  const dt = Math.max(1 / 120, now - st.t); st.t = now;
+  const ad = lpAlpha(EURO.dCutoff, dt);
+  return lm.map((p, i) => {
+    const raw = [p.x, p.y, p.z], x = st.x[i], dx = st.dx[i];
+    for (let k = 0; k < 3; k++) {
+      dx[k] += ad * ((raw[k] - x[k]) / dt - dx[k]);
+      x[k] += lpAlpha(EURO.minCutoff + EURO.beta * Math.abs(dx[k]), dt) * (raw[k] - x[k]);
+    }
+    return { x: x[0], y: x[1], z: x[2] };
+  });
+}
+
+// the part of the camera picture that fills the screen. With the larger movement area on, the centre
+// of the picture is stretched over the whole screen: a small hand movement reaches every corner and the
+// wrist (needed for tracking) stays inside the picture even when a fingertip is at the screen edge.
+let zoomOn = true;
+try { zoomOn = localStorage.getItem("airHandsZoom") !== "off"; } catch {}
+function region() { return zoomOn ? { x0: 0.15, y0: 0.06, w: 0.7, h: 0.7 } : { x0: 0, y0: 0, w: 1, h: 1 }; }
+function px(p) {
+  const r = region();
+  return [((1 - p.x) - r.x0) / r.w * canvas.width, (p.y - r.y0) / r.h * canvas.height];
+}
+function unpx([X, Y]) {
+  const r = region();
+  return { x: 1 - (r.x0 + X / canvas.width * r.w), y: r.y0 + Y / canvas.height * r.h, z: 0 };
+}
+
+function drawHand(lm, label) {
+  const handColor = HAND_COLOR[label];
+  const pts = lm.map(px);
+  const size = Math.hypot(pts[0][0]-pts[9][0], pts[0][1]-pts[9][1]);
+  const stick = Math.max(4, size * 0.09);
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+
+  // palm sticks
+  ctx.strokeStyle = handColor; ctx.lineWidth = stick;
+  ctx.shadowColor = handColor; ctx.shadowBlur = 12;
+  ctx.beginPath();
+  for (const [a,b] of PALM) { ctx.moveTo(...pts[a]); ctx.lineTo(...pts[b]); }
+  ctx.stroke();
+
+  // finger sticks
+  for (const f of FINGERS) {
+    ctx.strokeStyle = f.color; ctx.shadowColor = f.color;
+    ctx.beginPath();
+    ctx.moveTo(...pts[f.joints[0]]);
+    for (let j = 1; j < 4; j++) ctx.lineTo(...pts[f.joints[j]]);
+    ctx.stroke();
+  }
+  ctx.shadowBlur = 0;
+
+  // joints
+  pts.forEach((p,i) => {
+    const tip = [4,8,12,16,20].includes(i);
+    const active = tip && (mode !== "play" || fingerOpen[label + i] !== false);
+    ctx.beginPath();
+    ctx.arc(p[0], p[1], active ? stick*0.9 : stick*0.55, 0, Math.PI*2);
+    ctx.fillStyle = active ? "#ffffff" : tip ? "#4a5060" : "#0d0f14";
+    ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = handColor; ctx.stroke();
+      if (active && mode === "play") { ctx.beginPath(); ctx.arc(p[0], p[1], stick * 1.5, 0, Math.PI * 2); ctx.lineWidth = 3; ctx.strokeStyle = "#5be38c"; ctx.stroke(); }
+  });
+
+  // label at wrist
+  const [wx, wy] = pts[0];
+  const text = label === "Right" ? "יד ימין" : "יד שמאל";
+  ctx.font = `700 ${Math.max(16, size*0.18)}px Heebo, sans-serif`;
+  ctx.textAlign = "center";
+  const tw = ctx.measureText(text).width + 20;
+  ctx.fillStyle = "rgba(13,15,20,.8)";
+  ctx.beginPath(); ctx.roundRect(wx - tw/2, wy + 14, tw, Math.max(28, size*0.26), 8); ctx.fill();
+  ctx.fillStyle = handColor;
+  ctx.fillText(text, wx, wy + 14 + Math.max(20, size*0.19));
+}
+
+const d = (a,b) => Math.hypot(a.x-b.x, a.y-b.y, (a.z-b.z)*0.5);
+
+// how straight a finger is, from joint angles of the 3D hand model. A finger pointing at the
+// camera looks short in the picture but its joints are still straight, so it still counts.
+const v3 = (a, b) => [b.x - a.x, b.y - a.y, b.z - a.z];
+const len3 = v => Math.hypot(v[0], v[1], v[2]) || 1e-9;
+const ang3 = (u, v) => Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / (len3(u) * len3(v)))));
+function fingerStraight(w, fi) {   // 0 = curled, 1 = straight
+  if (fi === 0) {                  // thumb: how far its tip is from the base of the index finger
+    const r = len3(v3(w[4], w[5])) / len3(v3(w[0], w[5]));
+    return clamp((r - 0.45) / 0.5);
+  }
+  const [m, p, dd, t] = FINGERS[fi].joints;
+  // only the two upper joints: bending at the knuckle is how you point and pluck, curling the upper joints is a fold
+  const bend = ang3(v3(w[m], w[p]), v3(w[p], w[dd])) + ang3(v3(w[p], w[dd]), v3(w[dd], w[t]));
+  return clamp(1 - (bend - 0.3) / 1.6);   // about 0.1 rad when straight, about 2.8 in a fist
+}
+function fingerOpenAny(label, lm, fi) {
+  const w = worldSeen[label];
+  return w ? fingerStraight(w, fi) : fingerOpenness(lm, fi);
+}
+
+// 0 = folded, 1 = fully extended (2D fallback)
+function fingerOpenness(lm, fi) {
+  const [mcp, pip, dip, tip] = FINGERS[fi].joints;
+  if (fi === 0) {
+    const r = d(lm[tip], lm[17]) / (d(lm[mcp], lm[17]) || 1e-6);
+    return clamp((r - 1.0) / 0.9);
+  }
+  const r = d(lm[0], lm[tip]) / (d(lm[0], lm[mcp]) || 1e-6);
+  return clamp((r - 1.0) / 1.0);
+}
+const clamp = v => Math.max(0, Math.min(1, v));
+
+function updatePanels(seen) {
+  for (const [label, side] of [["Right","R"],["Left","L"]]) {
+    const lm = seen[label];
+    const st = $("st"+side);
+    st.textContent = lm ? "עוקב" : "לא מזוהה";
+    st.classList.toggle("on", !!lm);
+    FINGERS.forEach((_,i) => {
+      const v = lm ? fingerOpenAny(label, lm, i) : 0;
+      $(`b${side}${i}`).style.width = (v*100).toFixed(0) + "%";
+      const s = $(`s${side}${i}`);
+      s.textContent = lm ? (v > 0.55 ? "פתוחה" : "סגורה") : "—";
+      s.classList.toggle("up", lm && v > 0.55);
+    });
+  }
+}
+
+// ---------- pinch & stretched lines ----------
+const PINCH_ON = 0.22, PINCH_OFF = 0.38;   // thumb-index distance relative to palm size (hysteresis)
+const LOST_GRACE = 6;                      // frames a pinch survives a tracking dropout
+const pinch = { Left: { on: false, lost: 0, pos: null }, Right: { on: false, lost: 0, pos: null } };
+let lines = [];                            // committed: {a:[x,y], b:[x,y]}
+let pend = { a: null, aLive: false, b: null, bLive: false };   // a = left hand end, b = right hand end
+
+$("undoBtn").onclick = () => { lines.pop(); };
+$("clearBtn").onclick = () => { lines = []; pend = { a: null, aLive: false, b: null, bLive: false }; };
+
+// ---------- modes ----------
+let mode = "edit";   // start by building the instrument
+const GESTURES = {
+  edit: [
+    ["מיתר חדש", "צבוט אגודל ואצבע בשתי הידיים בשטח ריק, מתח ביניהן ושחרר."],
+    ["הזזת מיתר", "צבוט על אמצע המיתר, גרור לאן שתרצה ושחרר."],
+    ["אורך וגובה צליל", "צבוט על עיגול בקצה המיתר וגרור אותו. מיתר ארוך נשמע נמוך, מיתר קצר נשמע גבוה."],
+    ["מחיקה", "צבוט מיתר, גרור אותו לפח בפינה ושחרר שם."],
+    ["אקורד", "בכרטיס המיתרים לחץ על \"צור אקורד\", סמן כמה מיתרים ואשר. פריטה על אחד מהם תנגן את כולם."],
+  ],
+  play: [
+    ["פריטה", "העבר קצה אצבע פתוחה דרך מיתר, מלמעלה או מלמטה, בכל אחת מהידיים. רק אצבע ישרה פורטת, אצבע מקופלת לא משמיעה צליל. אצבע שיכולה לפרוט מסומנת בטבעת ירוקה."],
+    ["גובה הצליל", "כל מיתר מחולק ל-8 קטעים שווים, תו בכל קטע. ליד הקצה התכלת נמצא התו הבסיסי, ובכל קטע לכיוון הקצה הכתום התו עולה, עד אוקטבה. שמות התווים כתובים ליד המיתר."],
+    ["פריטה מרובה", "העבר כמה אצבעות יחד, כמו בגיטרה."],
+    ["עוצמה", "תנועה מהירה נותנת צליל חזק, תנועה איטית נותנת צליל רך."],
+    ["אקורד", "פריטה על מיתר שמחובר לאקורד מנגנת את כל המיתרים שבו, בזה אחר זה כמו בגיטרה."],
+  ],
+};
+const MODE_NOTE = { edit: "האצבעות לא מנגנות", play: "עריכה כבויה" };
+
+function setMode(m) {
+  mode = m;
+  for (const [id, v] of [["modeEdit", "edit"], ["modePlay", "play"]]) {
+    $(id).classList.toggle("active", m === v);
+    $(id).setAttribute("aria-pressed", String(m === v));
+  }
+  const ul = $("gestures"); ul.textContent = "";
+  for (const [t, d] of GESTURES[m]) {
+    const li = document.createElement("li"), b = document.createElement("b");
+    b.textContent = t; li.append(b, document.createTextNode(d)); ul.append(li);
+  }
+  $("modeNote").textContent = MODE_NOTE[m];
+  document.body.dataset.mode = m;
+  $("toolsCard").hidden = m !== "edit";
+  $("playCard").hidden = m !== "play";
+  if (m !== "play" && les.on) lessonStop();
+  if (m !== "edit") endSelect(false);
+  grab.Left = grab.Right = null;
+  pend = { a: null, aLive: false, b: null, bLive: false };
+  sideMem.clear(); for (const k in prevTip) delete prevTip[k];
+  for (const k in pending) delete pending[k];
+}
+$("modeEdit").onclick = e => { setMode("edit"); e.currentTarget.blur(); };
+$("modePlay").onclick = e => { setMode("play"); e.currentTarget.blur(); };
+document.addEventListener("keydown", e => {
+  if (e.target.closest && e.target.closest("input")) return;
+  if (e.code === "Space") { e.preventDefault(); setMode(mode === "play" ? "edit" : "play"); }
+});
+
+// ---------- edit gestures (all built on the one-hand pinch) ----------
+const grab = { Left: null, Right: null };   // {type:"end"|"body"|"new", line, end, last, at}
+const END_PX = 42, BODY_PX = 36;
+const TRASH = () => ({ x: 20, y: canvas.height - 150, w: 190, h: 130 });
+const inTrash = p => { const t = TRASH(); return p[0] > t.x && p[0] < t.x + t.w && p[1] > t.y && p[1] < t.y + t.h; };
+const pinchPos = lm => px({ x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 });
+
+// what a pinch at p takes: an end handle first, then the string body, else empty space
+function targetAt(p) {
+  let best = null, bd = Infinity;
+  for (const l of lines) for (const end of ["a", "b"]) {
+    const dd = Math.hypot(l[end][0] - p[0], l[end][1] - p[1]);
+    if (dd < END_PX && dd < bd) { best = { type: "end", line: l, end }; bd = dd; }
+  }
+  if (best) return best;
+  for (const l of lines) {
+    const g = geom(l, p), dd = Math.abs(g.dist);
+    if (dd < BODY_PX && g.t > 0 && g.t < 1 && dd < bd) { best = { type: "body", line: l }; bd = dd; }
+  }
+  return best;
+}
+
+function freeNote() { let i = 0; while (lines.some(l => l.note === i)) i++; return i; }
+
+function updatePinch(seen) {
+  for (const k of ["Left", "Right"]) {
+    const p = pinch[k], lm = seen[k], was = p.on;
+    if (lm) {
+      p.lost = 0;
+      const r = d(lm[4], lm[8]) / (d(lm[0], lm[9]) || 1e-6);
+      if (!p.on && r < PINCH_ON) p.on = true;
+      else if (p.on && r > PINCH_OFF) p.on = false;
+      p.pos = pinchPos(lm);
+    } else if (p.on && ++p.lost > LOST_GRACE) p.on = false;
+
+    if (mode !== "edit") continue;
+    const end = k === "Left" ? "a" : "b", live = end + "Live";
+    if (p.on && !was) {                                   // pinch just closed: decide what it holds
+      const tg = targetAt(p.pos);
+      grab[k] = tg ? { ...tg, last: p.pos, at: p.pos } : { type: "new" };
+    }
+    const gr = grab[k];
+    if (p.on && lm && gr) {
+      if (gr.type === "body") {
+        const dx = p.pos[0] - gr.last[0], dy = p.pos[1] - gr.last[1], l = gr.line;
+        l.a = [l.a[0] + dx, l.a[1] + dy]; l.b = [l.b[0] + dx, l.b[1] + dy];
+        gr.last = gr.at = p.pos;
+      } else if (gr.type === "end") {
+        gr.line[gr.end] = p.pos; gr.at = p.pos;
+      } else { pend[end] = p.pos; pend[live] = true; }
+    } else if (!p.on && gr) {                             // pinch opened: drop what it held
+      if (gr.type === "new") pend[live] = false;
+      else if (inTrash(gr.at)) lines = lines.filter(l => l !== gr.line);
+      else gr.line.born = performance.now();
+      grab[k] = null;
+    }
+  }
+  if (mode === "edit" && pend.a && pend.b && !pend.aLive && !pend.bLive) {
+    lines.push({ a: pend.a, b: pend.b, id: nextLineId++, note: freeNote(), inst: sound.inst, born: performance.now(), pluckT: 0, amp: 0, last: {} });
+    pend = { a: null, aLive: false, b: null, bLive: false };
+  }
+}
+
+// the area where a hand can reach a string and still be fully in the picture:
+// to pluck low the wrist has to be lower still, so the bottom band is out of reach
+const SAFE = { x0: 0.1, x1: 0.9, y0: 0.08, y1: 0.72 };
+function drawSafeArea() {
+  const W = canvas.width, H = canvas.height;
+  ctx.save();
+  ctx.fillStyle = "rgba(13,15,20,.35)";
+  ctx.beginPath(); ctx.rect(0, 0, W, H);
+  ctx.rect(SAFE.x0 * W, SAFE.y0 * H, (SAFE.x1 - SAFE.x0) * W, (SAFE.y1 - SAFE.y0) * H);
+  ctx.fill("evenodd");
+  ctx.setLineDash([10, 8]); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255,255,255,.45)";
+  ctx.strokeRect(SAFE.x0 * W, SAFE.y0 * H, (SAFE.x1 - SAFE.x0) * W, (SAFE.y1 - SAFE.y0) * H);
+  ctx.setLineDash([]);
+  ctx.font = "600 15px Heebo, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(255,255,255,.8)";
+  ctx.fillText("מחוץ למסגרת הזו היד יוצאת מהתמונה בזמן נגינה", W / 2, SAFE.y1 * H + 28);
+  ctx.restore();
+}
+
+function drawEdgeWarnings(seen) {
+  const W = canvas.width, H = canvas.height, m = 8;
+  const edges = new Set();
+  for (const lm of Object.values(seen)) for (const p of lm) {   // the edge of the camera picture, not of the screen
+    const x = 1 - p.x, y = p.y;
+    if (x < 0.01) edges.add("left"); if (x > 0.99) edges.add("right");
+    if (y < 0.01) edges.add("top"); if (y > 0.99) edges.add("bottom");
+  }
+  if (!edges.size) return;
+  lessonWarn("edge", null);
+  ctx.save();
+  for (const e of edges) {
+    const g = e === "left" ? ctx.createLinearGradient(0, 0, 60, 0) : e === "right" ? ctx.createLinearGradient(W, 0, W - 60, 0)
+            : e === "top" ? ctx.createLinearGradient(0, 0, 0, 60) : ctx.createLinearGradient(0, H, 0, H - 60);
+    g.addColorStop(0, "rgba(255,80,80,.7)"); g.addColorStop(1, "rgba(255,80,80,0)");
+    ctx.fillStyle = g;
+    if (e === "left") ctx.fillRect(0, 0, 60, H); else if (e === "right") ctx.fillRect(W - 60, 0, 60, H);
+    else if (e === "top") ctx.fillRect(0, 0, W, 60); else ctx.fillRect(0, H - 60, W, 60);
+  }
+  const msg = "היד יוצאת מהתמונה. הזז אותה פנימה או התרחק מהמצלמה";
+  ctx.font = "700 18px Heebo, sans-serif"; ctx.textAlign = "center";
+  const w = ctx.measureText(msg).width + 28;
+  ctx.fillStyle = "rgba(120,20,20,.9)";
+  ctx.beginPath(); ctx.roundRect(W / 2 - w / 2, H - 110, w, 36, 10); ctx.fill();
+  ctx.fillStyle = "#ffffff"; ctx.fillText(msg, W / 2, H - 86);
+  ctx.restore();
+}
+
+function drawEdit(seen) {
+  if (mode !== "edit") return;
+  if (!zoomOn) drawSafeArea();
+  const held = ["Left", "Right"].map(k => grab[k]).filter(g => g && g.type !== "new");
+  // trash
+  const t = TRASH(), hot = held.some(g => inTrash(g.at));
+  ctx.fillStyle = hot ? "rgba(255,90,90,.55)" : held.length ? "rgba(255,90,90,.25)" : "rgba(13,15,20,.6)";
+  ctx.beginPath(); ctx.roundRect(t.x, t.y, t.w, t.h, 14); ctx.fill();
+  ctx.setLineDash([8, 6]); ctx.lineWidth = 2; ctx.strokeStyle = "#ff6b6b"; ctx.stroke(); ctx.setLineDash([]);
+  ctx.textAlign = "center"; ctx.fillStyle = "#ffffff";
+  ctx.font = "800 22px Heebo, sans-serif"; ctx.fillText("פח", t.x + t.w / 2, t.y + t.h / 2 - 4);
+  ctx.font = "500 14px Heebo, sans-serif"; ctx.fillText(hot ? "שחרר למחיקה" : "גרור מיתר לכאן", t.x + t.w / 2, t.y + t.h / 2 + 22);
+
+  // what is held now
+  for (const g of held) {
+    if (g.type === "body") strokeLine(g.line.a, g.line.b, 22, 0.4);
+    else { const p = g.line[g.end]; ctx.beginPath(); ctx.arc(p[0], p[1], 24, 0, Math.PI * 2); ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fill(); }
+  }
+  // preview: where each open hand would pinch, and what it would take
+  for (const k of ["Left", "Right"]) {
+    const lm = seen[k];
+    if (!lm || pinch[k].on) continue;
+    const pos = pinchPos(lm), tg = targetAt(pos);
+    ctx.lineWidth = 3; ctx.strokeStyle = "#ffffff";
+    if (tg && tg.type === "end") {
+      const p = tg.line[tg.end];
+      ctx.beginPath(); ctx.arc(p[0], p[1], 24, 0, Math.PI * 2); ctx.stroke();
+    } else if (tg) strokeLine(tg.line.a, tg.line.b, 20, 0.25);
+    ctx.beginPath(); ctx.arc(pos[0], pos[1], 7, 0, Math.PI * 2); ctx.stroke();
+  }
+}
+
+// ---------- plucking: fingertips crossing a string, either direction ----------
+let nextLineId = 1;
+const TIPS = [4, 8, 12, 16, 20];
+const fingerOpen = {};       // "Right8" -> is that finger stretched out (only those pluck)
+const OPEN_AT = 0.5, CLOSE_AT = 0.3;   // a plucking finger bends a little, so be generous
+const prevTip = {};          // "Right8" -> [x,y] last frame
+const prevTipT = {};         // and when
+const lostAt = {};           // when that fingertip was last lost
+const LOST_KEEP = 350;       // ms
+const sideMem = new Map();   // "lineId|Right8" -> +1 / -1 : which side of the string the tip was on
+const DEAD = 4;              // px band around the string where the side is not updated (stops jitter re-plucks)
+
+function geom(l, p) {
+  const dx = l.b[0] - l.a[0], dy = l.b[1] - l.a[1], L = Math.hypot(dx, dy) || 1;
+  const dist = (dx * (p[1] - l.a[1]) - dy * (p[0] - l.a[0])) / L;   // signed distance from the string
+  const t = ((p[0] - l.a[0]) * dx + (p[1] - l.a[1]) * dy) / (L * L);   // 0..1 along the string
+  return { dist, t };
+}
+
+const groupLast = {};
+function pluckLine(l, tc, vel, s) {
+  const now = performance.now(), semi = lessonSemi(l, tc) ?? posSemi(l, tc), pan = ((l.a[0] + l.b[0]) / canvas.width) - 1;
+  pluckSound(semi, vel, pan, l.inst);
+  l.lastSemi = semi; l.pluckT = now; l.amp = (6 + vel * 16) * s;
+  recordNote({ semi, vel, pan, inst: instOf(l), lineId: l.id, s });
+}
+const NEAR_PX = 70;   // a fingertip this close to a string shows which note it will play
+
+// A pluck is a short flick: the tip crosses the string and stops, or turns back, close to it.
+// Passing a string on the way to another one is a long move that carries on, so it stays silent.
+// Each crossing waits a moment (usually 2-3 frames) to see which of the two it is.
+const pending = {};   // "Right8" -> crossing waiting for a decision
+const FLICK_MAX_MS = 300;
+function firePluck(pl) {
+  const { l, tc, vel, s, key } = pl;
+  if (!lines.includes(l)) return;
+  if (l.group != null) {   // a chord: one pluck strums every string in it, nearest first
+    const now = performance.now();
+    if (now - (groupLast[l.group] || 0) < 300) return;   // this strum is already sounding
+    groupLast[l.group] = now;
+    const c0 = centerOf(l), d2 = x => { const c = centerOf(x); return (c[0] - c0[0]) ** 2 + (c[1] - c0[1]) ** 2; };
+    lines.filter(x => x.group === l.group).sort((x, y) => d2(x) - d2(y))
+      .forEach((m, i) => i === 0 ? pluckLine(m, tc, vel, s) : setTimeout(() => { if (lines.includes(m)) pluckLine(m, tc, vel, s); }, i * 28));
+  } else pluckLine(l, tc, vel, s);
+  lessonPluck(l, tc, key);
+  tourEvent("pluck");
+}
+// called every frame for a fingertip that has a crossing waiting
+function judgePending(key, p, palm, now) {
+  const pl = pending[key];
+  if (!pl) return;
+  if (!lines.includes(pl.l)) { delete pending[key]; return; }
+  const d = geom(pl.l, p).dist * pl.s;            // how far past the string, on the side it crossed to
+  const dt = Math.max(1, now - pl.lastT) / 1000, v = (d - pl.lastD) / dt;   // px/s, away from the string
+  pl.lastD = d; pl.lastT = now;
+  if (d > Math.max(60, palm * 0.55)) { delete pending[key]; return; }       // kept going: just passing through
+  // stopped, turned back, or braking hard right after the string: a pluck. Passing through keeps its speed.
+  if (v < palm * 1.2 || v < pl.v0 * 0.5 || now - pl.t > FLICK_MAX_MS) { delete pending[key]; firePluck(pl); }
+}
+function checkPlucks(seen) {
+  for (const l of lines) l.near = null;
+  if (mode !== "play") return;
+  const now = performance.now();
+  for (const k of ["Left", "Right"]) {
+    const lm = seen[k];
+    for (const tip of TIPS) {
+      const key = k + tip;
+      if (!lm) {   // a fast hand blurs and drops out for a frame or two: remember where it was for a moment
+        if (pending[key]) { const pl = pending[key]; delete pending[key]; firePluck(pl); }   // a blur right after a crossing is a fast flick
+        if (lostAt[key] == null) { lostAt[key] = now; trainLost(key); }
+        if (now - lostAt[key] > LOST_KEEP) { delete prevTip[key]; for (const l of lines) sideMem.delete(l.id + "|" + key); }
+        continue;
+      }
+      lostAt[key] = null;
+      const o = fingerOpenAny(k, lm, TIPS.indexOf(tip));
+      fingerOpen[key] = (fingerOpen[key] ?? o > OPEN_AT) ? o > CLOSE_AT : o > OPEN_AT;
+      const p = px(lm[tip]), q = prevTip[key], qT = prevTipT[key] ?? now;
+      prevTip[key] = p; prevTipT[key] = now;
+      const w0 = px(lm[0]), w9 = px(lm[9]), palm = Math.hypot(w0[0] - w9[0], w0[1] - w9[1]);
+      const hz = Math.max(DEAD, palm * 0.07);
+      if (!fingerOpen[key]) delete pending[key];
+      judgePending(key, p, palm, now);
+      for (const l of lines) {
+        const mk = l.id + "|" + key;
+        const g = geom(l, p);
+        // nearest stretched-out fingertip to each string, for the preview and the catch
+        if (fingerOpen[key] && g.t > 0 && g.t < 1 && Math.abs(g.dist) < NEAR_PX && (!l.near || Math.abs(g.dist) < Math.abs(l.near.dist)))
+          l.near = { t: g.t, dist: g.dist, p, hz };
+        if (Math.abs(g.dist) < hz) continue;
+        const s = Math.sign(g.dist), old = sideMem.get(mk);
+        sideMem.set(mk, s);
+        if (!old || old === s || !q) continue;
+        if (!fingerOpen[key]) { trainReject("closed", l, key); continue; }   // a folded finger never plucks
+        const speed = Math.hypot(p[0] - q[0], p[1] - q[1]);
+        // where did the tip cross the string's line? must be within the string, not past its ends
+        const gq = geom(l, q);
+        const f = gq.dist !== g.dist ? gq.dist / (gq.dist - g.dist) : 0.5;
+        const tc = gq.t + (g.t - gq.t) * Math.max(0, Math.min(1, f));
+        if (tc < 0.02 || tc > 0.98) { trainReject("end", l, key); continue; }
+        if (now - l.born < 400) continue;                 // hands that just let go of the string
+        if (now - (l.last[key] || 0) < 90) continue;      // one pluck per finger per pass
+        l.last[key] = now;
+        const vel = Math.max(0.25, Math.min(1, speed / 45));
+        // crossing a second string while the first is still waiting: the first was only on the way
+        pending[key] = { l, tc, vel, s, key, t: now, lastT: now, lastD: g.dist * s, v0: speed / (Math.max(1, now - qT) / 1000) };
+      }
+    }
+  }
+}
+
+function strokeLine(a, b, width, alpha, bend = 0, color = null) {
+  const g = color || ctx.createLinearGradient(a[0], a[1], b[0], b[1]);
+  if (!color) { g.addColorStop(0, HAND_COLOR.Left); g.addColorStop(1, HAND_COLOR.Right); }
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+  const cx = (a[0] + b[0]) / 2 - dy / L * bend * 2, cy = (a[1] + b[1]) / 2 + dx / L * bend * 2;
+  const path = () => { ctx.beginPath(); ctx.moveTo(...a); ctx.quadraticCurveTo(cx, cy, ...b); ctx.stroke(); };
+  ctx.globalAlpha = alpha;
+  ctx.lineCap = "round";
+  // dark outline so the line reads on any background
+  ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.lineWidth = width + 6; path();
+  ctx.strokeStyle = g; ctx.lineWidth = width;
+  ctx.shadowColor = "#ffffff"; ctx.shadowBlur = 18; path();
+  ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+}
+
+function endPoint(p, color, r, filled) {
+  ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI * 2);
+  ctx.fillStyle = filled ? color : "rgba(13,15,20,.7)"; ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = color; ctx.stroke();
+}
+
+// which zone a nearby fingertip is over, and the note it will play there
+function drawPreview() {
+  if (mode !== "play") return;
+  lessonMarks();
+  for (const l of lines) {
+    const n = l.near;
+    if (!n) continue;
+    const L = lineLen(l), z = zoneOf(n.t), close = 1 - Math.min(1, Math.abs(n.dist) / NEAR_PX);
+    const ux = (l.b[0] - l.a[0]) / L, uy = (l.b[1] - l.a[1]) / L;
+    const p0 = [l.a[0] + ux * L * z / ZONES, l.a[1] + uy * L * z / ZONES];
+    const p1 = [l.a[0] + ux * L * (z + 1) / ZONES, l.a[1] + uy * L * (z + 1) / ZONES];
+    ctx.globalAlpha = 0.25 + 0.55 * close; ctx.lineCap = "round";
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 22;
+    ctx.beginPath(); ctx.moveTo(...p0); ctx.lineTo(...p1); ctx.stroke();
+    ctx.globalAlpha = 1;
+    const name = semiName(posSemi(l, n.t));
+    ctx.font = "800 20px Heebo, sans-serif"; ctx.textAlign = "center";
+    const w = ctx.measureText(name).width + 18, bx = n.p[0], by = n.p[1] - 46;
+    ctx.fillStyle = "rgba(13,15,20,.85)";
+    ctx.beginPath(); ctx.roundRect(bx - w / 2, by - 22, w, 32, 9); ctx.fill();
+    ctx.fillStyle = instColor(l); ctx.fillText(name, bx, by + 2);
+  }
+}
+
+function drawLines() {
+  const now = performance.now();
+  for (const l of lines) {
+    const age = (now - l.pluckT) / 1000;
+    const ringing = l.pluckT && age < 2.5;
+    const env = ringing ? Math.exp(-age * 2.2) : 0;
+    const bend = ringing ? l.amp * env * Math.cos(age * 55) : 0;
+    const col = instColor(l);
+    const caught = mode === "play" && !ringing && l.near && Math.abs(l.near.dist) < l.near.hz * 1.6;
+    if (caught) {   // the string bends round the fingertip that is about to pluck it
+      strokeLine(l.a, l.near.p, 10, 1, 0, col); strokeLine(l.near.p, l.b, 10, 1, 0, col);
+    } else strokeLine(l.a, l.b, 10 + env * 6, 1, bend, col);
+    const er = mode === "edit" ? 15 : 9;
+    endPoint(l.a, HAND_COLOR.Left, er, true);
+    endPoint(l.b, HAND_COLOR.Right, er, true);
+    // note name beside the string
+    const mx = (l.a[0] + l.b[0]) / 2, my = (l.a[1] + l.b[1]) / 2;
+    ctx.font = `700 ${18 + env * 10}px Heebo, sans-serif`; ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(13,15,20,.75)";
+    const label = semiName(mode === "play" && env > 0.05 && l.lastSemi !== undefined ? l.lastSemi : lengthToSemi(lineLen(l)));
+    const w = ctx.measureText(label).width + 16;
+    ctx.beginPath(); ctx.roundRect(mx - w / 2, my - 52, w, 30, 8); ctx.fill();
+    ctx.fillStyle = env > 0.05 ? "#ffffff" : "#e8ecf3";
+    ctx.fillText(label, mx, my - 30);
+    if (mode === "play") drawZones(l);
+  }
+  drawChords();
+}
+
+const GROUP_LETTERS = ["א", "ב", "ג", "ד", "ה", "ו", "ז", "ח", "ט", "י"];
+const groupLetter = g => GROUP_LETTERS[(g - 1) % GROUP_LETTERS.length];
+function drawChords() {
+  const groups = {};
+  for (const l of lines) if (l.group != null) (groups[l.group] ??= []).push(l);
+  for (const [g, ms] of Object.entries(groups)) {
+    if (ms.length < 2) continue;
+    const cs = ms.map(centerOf).sort((p, q) => p[1] - q[1] || p[0] - q[0]);
+    ctx.save();
+    ctx.setLineDash([6, 6]); ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,255,255,.7)";
+    ctx.beginPath(); ctx.moveTo(...cs[0]); for (const c of cs.slice(1)) ctx.lineTo(...c); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = "700 14px Heebo, sans-serif"; ctx.textAlign = "center";
+    const label = "אקורד " + groupLetter(+g), w = ctx.measureText(label).width + 14;
+    ctx.fillStyle = "rgba(255,255,255,.9)";
+    ctx.beginPath(); ctx.roundRect(cs[0][0] - w / 2, cs[0][1] - 84, w, 24, 7); ctx.fill();
+    ctx.fillStyle = "#0d0f14"; ctx.fillText(label, cs[0][0], cs[0][1] - 67);
+    ctx.restore();
+  }
+}
+
+// note zones along the string: a tick between zones, the note name inside each one
+function drawZones(l) {
+  const L = lineLen(l), open = lengthToSemi(L);
+  const ux = (l.b[0] - l.a[0]) / L, uy = (l.b[1] - l.a[1]) / L, nx = -uy, ny = ux;
+  ctx.font = "700 13px Heebo, sans-serif"; ctx.textAlign = "center"; ctx.lineJoin = "round";
+  for (let i = 0; i < ZONES; i++) {
+    if (i > 0) {
+      const x = l.a[0] + ux * L * i / ZONES, y = l.a[1] + uy * L * i / ZONES;
+      ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x + nx * 12, y + ny * 12); ctx.lineTo(x - nx * 12, y - ny * 12); ctx.stroke();
+    }
+    if (L / ZONES < 24) continue;
+    const tm = (i + 0.5) / ZONES, x = l.a[0] + ux * L * tm + nx * 24, y = l.a[1] + uy * L * tm + ny * 24 + 5;
+    const name = PC_NAMES[pcOf(scaleUp(open, i))];
+    ctx.strokeStyle = "rgba(13,15,20,.85)"; ctx.lineWidth = 4; ctx.strokeText(name, x, y);
+    ctx.fillStyle = "#ffffff"; ctx.fillText(name, x, y);
+  }
+}
+
+function drawPending() {
+  const t = performance.now() / 1000;
+  if (pend.a && pend.b) {
+    const len = Math.hypot(pend.a[0] - pend.b[0], pend.a[1] - pend.b[1]);
+    strokeLine(pend.a, pend.b, 9 + Math.sin(t * 12) * 1.5, 1);   // slight vibration while stretched
+    const mx = (pend.a[0] + pend.b[0]) / 2, my = (pend.a[1] + pend.b[1]) / 2;
+    ctx.font = "700 20px Heebo, sans-serif"; ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(13,15,20,.8)"; ctx.fillRect(mx - 50, my - 38, 100, 28);
+    ctx.fillStyle = "#ffffff"; ctx.fillText(semiName(lengthToSemi(len)), mx, my - 17);
+  }
+  const pulse = 12 + Math.sin(t * 6) * 3;
+  if (pend.a) endPoint(pend.a, HAND_COLOR.Left, pend.aLive ? pulse : 9, !pend.aLive);
+  if (pend.b) endPoint(pend.b, HAND_COLOR.Right, pend.bLive ? pulse : 9, !pend.bLive);
+}
+
+function updatePhase(seen) {
+  if (phase === "play") {
+    $("status").textContent = (mode === "play" ? "נגינה" : "עריכה") + ` · ${INSTRUMENTS[sound.inst].name} ${sound.electric ? "חשמלי" : "אקוסטי"} · ${SCALES[sound.scale].name.split(" (")[0]} · ${lines.length} מיתרים`;
+    return;
+  }
+  const want = phase === "right" ? "Right" : "Left";
+  holdCount = seen[want] ? holdCount + 1 : Math.max(0, holdCount - 2);
+  $("ringFg").setAttribute("stroke-dashoffset", (100.5 * (1 - holdCount / HOLD)).toFixed(1));
+  if (holdCount >= HOLD) {
+    holdCount = 0;
+    phase = phase === "right" ? "left" : "play";
+    updateCoach();
+  }
+}
+
+function updateCoach() {
+  const coach = $("coach"), text = $("coachText"), ring = $("ringFg");
+  $("ringFg").setAttribute("stroke-dashoffset", "100.5");
+  $("ringSvg").hidden = false; $("tourSkip").hidden = true;
+  if (phase === "right") { text.textContent = "שלב 1: הרם את יד ימין מול המצלמה"; ring.setAttribute("stroke", "#ffb347"); $("status").textContent = "מזהה יד ימין"; coach.hidden = false; }
+  else if (phase === "left") { text.textContent = "יד ימין זוהתה ✓  שלב 2: עכשיו הרם את יד שמאל"; ring.setAttribute("stroke", "#4fd1ff"); $("status").textContent = "מזהה יד שמאל"; coach.hidden = false; }
+  else {
+    text.textContent = "שתי הידיים זוהו ✓"; ring.setAttribute("stroke", "#5be38c");
+    setTimeout(() => { if (phase !== "play") return; if (!tourDone) tourStart(); else coach.hidden = true; }, 1800);
+  }
+}
+// ---------- instrument tools (edit mode) ----------
+const toolUI = { selecting: null, selected: new Set(), lengthMode: false };
+const undoStack = [];
+const DEG = Math.PI / 180;
+
+function snapshot() {
+  undoStack.push(JSON.stringify(lines.map(l => ({ a: l.a, b: l.b, id: l.id, note: l.note, inst: l.inst, group: l.group }))));
+  if (undoStack.length > 40) undoStack.shift();
+}
+let toastT;
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3500);
+}
+
+const dirOf = l => { const L = lineLen(l) || 1; return [(l.b[0] - l.a[0]) / L, (l.b[1] - l.a[1]) / L]; };
+const centerOf = l => [(l.a[0] + l.b[0]) / 2, (l.a[1] + l.b[1]) / 2];
+const angleOf = l => Math.atan2(l.b[1] - l.a[1], l.b[0] - l.a[0]);
+const axialDiff = (a, b) => { const d = (((a - b) % Math.PI) + Math.PI) % Math.PI; return Math.min(d, Math.PI - d); };
+function axialMean(ls) {   // mean direction ignoring which end is which
+  let sx = 0, sy = 0;
+  for (const l of ls) { const a = angleOf(l); sx += Math.cos(2 * a); sy += Math.sin(2 * a); }
+  return Math.atan2(sy, sx) / 2;
+}
+function snapAngle(a, tol = 10 * DEG) {   // horizontal, vertical or 45 degrees when close
+  for (let k = -4; k <= 4; k++) { const c = k * Math.PI / 4; if (axialDiff(a, c) < tol) return c; }
+  return null;
+}
+function angleWord(a) {
+  const d = Math.round((((a / DEG) % 180) + 180) % 180);
+  return d === 0 || d === 180 ? "אופקיים" : d === 90 ? "אנכיים" : "באלכסון";
+}
+function setLine(l, c, ang, L) {   // keeps the blue end blue and the orange end orange
+  let u = [Math.cos(ang), Math.sin(ang)];
+  const d = dirOf(l);
+  if (u[0] * d[0] + u[1] * d[1] < 0) u = [-u[0], -u[1]];
+  l.a = [c[0] - u[0] * L / 2, c[1] - u[1] * L / 2];
+  l.b = [c[0] + u[0] * L / 2, c[1] + u[1] * L / 2];
+}
+const exactLen = L => semiToLength(lengthToSemi(L));   // the length that plays its note exactly
+
+// Organize: guess the intended layout and clean it up
+function organize() {
+  if (!lines.length) return toast("אין מיתרים לארגן");
+  snapshot();
+  const done = [];
+  let ang = axialMean(lines);
+  const parallel = lines.every(l => axialDiff(angleOf(l), ang) < 25 * DEG);
+  if (parallel) {
+    const sn = snapAngle(ang);
+    if (sn !== null) ang = sn;
+    if (ang > Math.PI / 2 + 1e-6) ang -= Math.PI;      // point "along" rightwards (or down), so start = left / top
+    if (ang <= -Math.PI / 2 + 1e-6) ang += Math.PI;
+    done.push(lines.length > 1 ? "המיתרים מקבילים" + (sn !== null ? " ו" + angleWord(ang) : "") : "המיתר יושר");
+    // string coordinates: s along the strings, o across them
+    const u = [Math.cos(ang), Math.sin(ang)], n = [-u[1], u[0]];
+    const rec = lines.map(l => {
+      const c = centerOf(l), L = lineLen(l), sC = c[0] * u[0] + c[1] * u[1];
+      return { l, L, s: sC, s0: sC - L / 2, s1: sC + L / 2, o: c[0] * n[0] + c[1] * n[1] };
+    });
+    if (rec.length >= 3) {   // roughly even gaps -> exactly even
+      rec.sort((p, q) => p.o - q.o);
+      const gaps = rec.slice(1).map((r, i) => r.o - rec[i].o);
+      const mx = Math.max(...gaps), mn = Math.min(...gaps);
+      if (mn > 8 && mx / mn < 2.5) {
+        const step = (rec[rec.length - 1].o - rec[0].o) / (rec.length - 1);
+        rec.forEach((r, i) => { r.o = rec[0].o + step * i; });
+        done.push("רווחים שווים");
+      }
+    }
+    let anchor = "s";
+    if (rec.length >= 2) {   // starts, ends or centres that nearly line up -> line them up
+      const avgL = rec.reduce((a, r) => a + r.L, 0) / rec.length;
+      const spread = k => { const v = rec.map(r => r[k]); return Math.max(...v) - Math.min(...v); };
+      const best = [["s0", "התחלות"], ["s1", "סופים"], ["s", "מרכזים"]]
+        .map(([k, name]) => ({ k, name, sp: spread(k) })).sort((x, y) => x.sp - y.sp)[0];
+      if (best.sp < 0.2 * avgL) {
+        anchor = best.k;
+        const m = rec.reduce((a, r) => a + r[anchor], 0) / rec.length;
+        rec.forEach(r => { r[anchor] = m; });
+        done.push("יישור " + best.name);
+      }
+    }
+    // exact note lengths; strings of clearly different lengths get different notes
+    const raw = r => -12 * Math.log2(r.L / LREF());
+    rec.forEach(r => { r.semi = lengthToSemi(r.L); });
+    let split = false;
+    for (let pass = 0; pass < rec.length; pass++) {
+      const byRaw = [...rec].sort((p, q) => raw(p) - raw(q));
+      let changed = false;
+      for (let i = 1; i < byRaw.length; i++) {
+        if (byRaw[i].semi <= byRaw[i - 1].semi && raw(byRaw[i]) - raw(byRaw[i - 1]) > 0.3) {
+          byRaw[i].semi = scaleUp(byRaw[i - 1].semi, 1); changed = split = true;
+        }
+      }
+      if (!changed) break;
+    }
+    let tuned = 0;
+    rec.forEach(r => {
+      const L2 = semiToLength(Math.min(24, r.semi));
+      if (Math.abs(L2 - r.L) > 1) tuned++;
+      const s0 = anchor === "s0" ? r.s0 : anchor === "s1" ? r.s1 - L2 : r.s - L2 / 2;   // the aligned edge stays put
+      r.L = L2; r.s = s0 + L2 / 2;
+      setLine(r.l, [u[0] * r.s + n[0] * r.o, u[1] * r.s + n[1] * r.o], ang, L2);
+    });
+    if (tuned) done.push("אורכים כוונו בדיוק לתווים");
+    if (split) done.push("תו שונה לכל מיתר");
+  } else {
+    let snapped = 0;
+    for (const l of lines) {
+      const a = angleOf(l), sn = snapAngle(a);
+      if (sn !== null) snapped++;
+      setLine(l, centerOf(l), sn ?? a, exactLen(lineLen(l)));
+    }
+    done.push(snapped ? `${snapped} מיתרים יושרו לזווית נקייה` : "המיתרים בכיוונים שונים, לא יושרו");
+    done.push("אורכים כוונו בדיוק לתווים");
+  }
+  renderList(true);
+  toast("ארגון: " + done.join(" · "));
+}
+
+function equalSpacing() {
+  if (lines.length < 3) return toast("צריך לפחות 3 מיתרים כדי לחלק רווחים");
+  snapshot();
+  const ang = axialMean(lines), n = [-Math.sin(ang), Math.cos(ang)];
+  const rec = lines.map(l => { const c = centerOf(l); return { l, o: c[0] * n[0] + c[1] * n[1] }; }).sort((p, q) => p.o - q.o);
+  const step = (rec[rec.length - 1].o - rec[0].o) / (rec.length - 1);
+  rec.forEach((r, i) => {
+    const d = rec[0].o + step * i - r.o;
+    r.l.a = [r.l.a[0] + n[0] * d, r.l.a[1] + n[1] * d];
+    r.l.b = [r.l.b[0] + n[0] * d, r.l.b[1] + n[1] * d];
+  });
+  toast(`הרווחים בין ${rec.length} המיתרים שווים עכשיו`);
+}
+
+function alignSelected(side) {
+  const ls = lines.filter(l => toolUI.selected.has(l.id));
+  if (ls.length < 2) { toast("סמן לפחות 2 מיתרים"); return false; }
+  snapshot();
+  const edge = l => side === "right" ? Math.max(l.a[0], l.b[0]) : Math.min(l.a[0], l.b[0]);
+  const target = side === "right" ? Math.max(...ls.map(edge)) : Math.min(...ls.map(edge));
+  for (const l of ls) { const d = target - edge(l); l.a = [l.a[0] + d, l.a[1]]; l.b = [l.b[0] + d, l.b[1]]; }
+  toast(`${ls.length} מיתרים יושרו ל${side === "right" ? "ימין" : "שמאל"}`);
+  return true;
+}
+
+function startSelect(side) {
+  if (lines.length < 2) return toast(side === "chord" ? "צריך לפחות 2 מיתרים כדי ליצור אקורד" : "צריך לפחות 2 מיתרים כדי ליישר");
+  toolUI.selecting = side; toolUI.selected.clear();
+  $("selText").textContent = side === "chord"
+    ? "סמן V ליד המיתרים שיתנגנו יחד כאקורד: ברשימה כאן או בלחיצה על המיתר במסך."
+    : `סמן V ליד המיתרים שיתיישרו ל${side === "right" ? "ימין" : "שמאל"}: ברשימה כאן או בלחיצה על המיתר במסך.`;
+  $("selBar").hidden = false;
+  document.body.classList.add("selecting");
+  renderList(true);
+}
+function endSelect(apply) {
+  if (apply && toolUI.selecting && !(toolUI.selecting === "chord" ? makeChord() : alignSelected(toolUI.selecting))) return;   // keep selecting if too few marked
+  toolUI.selecting = null; toolUI.selected.clear();
+  $("selBar").hidden = true;
+  document.body.classList.remove("selecting");
+  renderList(true);
+}
+
+let lastLenSnap = { id: null, t: 0 };
+function changeLength(l, L) {
+  if (!Number.isFinite(L)) return;
+  const now = performance.now();
+  if (lastLenSnap.id !== l.id || now - lastLenSnap.t > 1500) snapshot();   // a burst of clicks = one undo step
+  lastLenSnap = { id: l.id, t: now };
+  L = Math.max(30, Math.min(2000, Math.round(L)));
+  const [ux, uy] = dirOf(l);
+  l.b = [l.a[0] + ux * L, l.a[1] + uy * L];   // the blue end stays, the orange end moves
+  renderList();
+}
+
+$("tOrganize").onclick = organize;
+$("tChord").onclick = () => startSelect("chord");
+function makeChord() {
+  const ls = lines.filter(l => toolUI.selected.has(l.id));
+  if (ls.length < 2) { toast("סמן לפחות 2 מיתרים"); return false; }
+  snapshot();
+  const g = Math.max(0, ...lines.map(l => l.group || 0)) + 1;
+  for (const l of ls) l.group = g;
+  for (const old of new Set(lines.map(l => l.group).filter(x => x != null))) {   // a chord left with one string is dissolved
+    const m = lines.filter(l => l.group === old); if (m.length < 2) m.forEach(l => { l.group = null; });
+  }
+  toast(`נוצר אקורד ${groupLetter(g)} מ-${ls.length} מיתרים. פריטה על אחד מהם תנגן את כולם.`);
+  return true;
+}
+$("tAllInst").onclick = () => {
+  if (!lines.length) return toast("אין מיתרים");
+  snapshot();
+  for (const l of lines) l.inst = sound.inst;
+  renderList(true);
+  toast(`כל המיתרים מנגנים עכשיו ${INSTRUMENTS[sound.inst].name}`);
+};
+$("tSpace").onclick = equalSpacing;
+$("tRight").onclick = () => startSelect("right");
+$("tLeft").onclick = () => startSelect("left");
+$("tLength").onclick = () => {
+  toolUI.lengthMode = !toolUI.lengthMode;
+  $("tLength").setAttribute("aria-pressed", String(toolUI.lengthMode));
+  renderList(true);
+};
+$("tUndo").onclick = () => {
+  const snap = undoStack.pop();
+  if (!snap) return toast("אין פעולה לבטל");
+  lines = JSON.parse(snap).map(o => ({ ...o, born: performance.now(), pluckT: 0, amp: 0, last: {} }));
+  renderList(true);
+  toast("הפעולה בוטלה");
+};
+$("selOk").onclick = () => endSelect(true);
+$("selCancel").onclick = () => endSelect(false);
+$("selAll").onclick = () => { for (const l of lines) toolUI.selected.add(l.id); renderList(); };
+
+// list of strings in the side panel: number, note, length (with arrows in length mode), V when selecting
+let listSig = "";
+function renderList(force = false) {
+  const box = $("stringList");
+  const sig = lines.map(l => l.id + ":" + (l.group ?? "")).join(",") + "|" + toolUI.selecting + "|" + toolUI.lengthMode;
+  if (force || sig !== listSig) {
+    listSig = sig; box.textContent = "";
+    if (!lines.length) {
+      const p = document.createElement("p"); p.className = "hint";
+      p.textContent = "עוד אין מיתרים. צבוט בשתי הידיים ומתח מיתר ראשון.";
+      box.append(p);
+      return;
+    }
+    lines.forEach((l, i) => {
+      const row = document.createElement("div"); row.className = "srow"; row.dataset.id = l.id;
+      if (toolUI.selecting) {
+        const cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "sel" + l.id;
+        cb.setAttribute("aria-label", "מיתר " + (i + 1));
+        cb.onchange = () => { cb.checked ? toolUI.selected.add(l.id) : toolUI.selected.delete(l.id); };
+        row.append(cb);
+      }
+      const badge = document.createElement("span"); badge.className = "badge"; badge.textContent = i + 1;
+      badge.style.background = instColor(l); badge.style.color = "#0d0f14";
+      const pick = document.createElement("select"); pick.className = "ipick"; pick.id = "inst" + l.id;
+      pick.setAttribute("aria-label", "כלי למיתר " + (i + 1));
+      for (const k of INST_KEYS) { const o = document.createElement("option"); o.value = k; o.textContent = INSTRUMENTS[k].name; pick.append(o); }
+      pick.value = instOf(l);
+      pick.onchange = () => { snapshot(); l.inst = pick.value; prefetch(l.inst, false); renderList(true); };
+      const note = document.createElement("span"); note.className = "note";
+      row.append(badge, note, pick);
+      if (l.group != null) {
+        const chip = document.createElement("span"); chip.className = "chip"; chip.textContent = "אקורד " + groupLetter(l.group);
+        const out = document.createElement("button"); out.className = "unchord"; out.textContent = "✕";
+        out.setAttribute("aria-label", "הוצא את מיתר " + (i + 1) + " מהאקורד");
+        out.onclick = () => {
+          snapshot(); const g = l.group; l.group = null;
+          const rest = lines.filter(m => m.group === g); if (rest.length < 2) rest.forEach(m => { m.group = null; });
+          renderList(true);
+        };
+        row.append(chip, out);
+      }
+      if (toolUI.lengthMode) {
+        const ctl = document.createElement("div"); ctl.className = "lenctl";
+        const dn = document.createElement("button"); dn.textContent = "▼"; dn.setAttribute("aria-label", "קצר ב-10");
+        const up = document.createElement("button"); up.textContent = "▲"; up.setAttribute("aria-label", "הארך ב-10");
+        const inp = document.createElement("input"); inp.type = "number"; inp.id = "len" + l.id; inp.step = 10; inp.min = 30;
+        inp.setAttribute("aria-label", "אורך מיתר " + (i + 1));
+        dn.onclick = () => changeLength(l, lineLen(l) - 10);
+        up.onclick = () => changeLength(l, lineLen(l) + 10);
+        inp.onchange = () => changeLength(l, +inp.value);
+        ctl.append(dn, inp, up); row.append(ctl);
+      } else {
+        const len = document.createElement("span"); len.className = "len"; row.append(len);
+      }
+      box.append(row);
+    });
+  }
+  for (const row of box.querySelectorAll(".srow")) {
+    const l = lines.find(x => String(x.id) === row.dataset.id);
+    if (!l) continue;
+    const L = Math.round(lineLen(l));
+    row.querySelector(".note").textContent = semiName(lengthToSemi(L));
+    const inp = row.querySelector("input[type=number]");
+    if (inp && document.activeElement !== inp) inp.value = L;
+    const len = row.querySelector(".len"); if (len) len.textContent = L + " נק׳";
+    const cb = row.querySelector("input[type=checkbox]"); if (cb) cb.checked = toolUI.selected.has(l.id);
+  }
+}
+
+// numbered badge at the blue end of each string (edit mode); a V when marked
+const badgePos = l => { const [ux, uy] = dirOf(l); return [l.a[0] - ux * 30, l.a[1] - uy * 30]; };
+function drawBadges() {
+  if (mode !== "edit") return;
+  lines.forEach((l, i) => {
+    const sel = toolUI.selected.has(l.id), [x, y] = badgePos(l);
+    if (sel) strokeLine(l.a, l.b, 22, 0.35);
+    ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI * 2);
+    ctx.fillStyle = sel ? "#5be38c" : instColor(l); ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = toolUI.selecting ? "#5be38c" : "#ffffff"; ctx.stroke();
+    ctx.font = "700 14px Heebo, sans-serif"; ctx.textAlign = "center";
+    ctx.fillStyle = "#0d0f14";
+    ctx.fillText(sel ? "✓" : String(i + 1), x, y + 5);
+  });
+}
+
+// while selecting, a click on a string or its badge marks it
+canvas.addEventListener("click", e => {
+  if (mode !== "edit" || !toolUI.selecting) return;
+  const r = canvas.getBoundingClientRect(), sc = Math.min(r.width / canvas.width, r.height / canvas.height);
+  const x = (e.clientX - r.left - (r.width - canvas.width * sc) / 2) / sc;
+  const y = (e.clientY - r.top - (r.height - canvas.height * sc) / 2) / sc;
+  let best = null, bd = 40;
+  for (const l of lines) {
+    const [bx, by] = badgePos(l), g = geom(l, [x, y]);
+    const d = Math.min(Math.hypot(x - bx, y - by), g.t >= 0 && g.t <= 1 ? Math.abs(g.dist) : Infinity);
+    if (d < bd) { bd = d; best = l; }
+  }
+  if (best) { toolUI.selected.has(best.id) ? toolUI.selected.delete(best.id) : toolUI.selected.add(best.id); renderList(); }
+});
+
+// ---------- scale picker ----------
+for (const [k, v] of Object.entries(SCALES)) { const o = document.createElement("option"); o.value = k; o.textContent = v.name; $("scaleSel").append(o); }
+$("scaleSel").value = sound.scale;
+$("scaleSel").onchange = e => {
+  sound.scale = e.target.value; renderSoundUI(); renderList(true);
+  for (const k of new Set([sound.inst, ...lines.map(instOf)])) prefetch(k, k === sound.inst);
+  toast("סולם " + SCALES[sound.scale].name);
+};
+
+// ---------- larger movement area toggle ----------
+$("zoomChk").checked = zoomOn;
+$("zoomChk").onchange = e => {
+  zoomOn = e.target.checked;
+  try { localStorage.setItem("airHandsZoom", zoomOn ? "on" : "off"); } catch {}
+  toast(zoomOn ? "אזור תנועה מוגדל: תנועה קטנה מגיעה לכל המסך" : "אזור תנועה רגיל: כל התמונה של המצלמה");
+};
+
+// ---------- training: the app sets up the strings, then leads you note by note through a well-known tune ----------
+const fingerName = key => { const tip = +String(key).replace(/\D/g, ""); return FINGERS[TIPS.indexOf(tip)]?.name || "האצבע"; };
+const handName = key => String(key).startsWith("Right") ? "יד ימין" : "יד שמאל";
+const MISS = {
+  lost:   () => "היד נעלמה למצלמה באמצע התנועה, בדרך כלל בגלל תנועה מהירה מדי או תאורה חלשה. נסה תנועה קצת יותר איטית.",
+  edge:   () => "היד יצאה מהתמונה של המצלמה. הזז אותה פנימה, או התרחק מעט מהמצלמה.",
+  end:    () => "עברת מחוץ לקצה המיתר. פרוט קרוב יותר לסימון.",
+  closed: k  => `אצבע ה${fingerName(k)} של ${handName(k)} עברה במיתר, אבל זוהתה כמקופלת, ולכן לא ניגנה. ישר אותה יותר.`,
+};
+
+// "Yonatan HaKatan" (the German folk tune "Hänschen klein"), opening 8 bars. [zone, beats]; zone 0 = C on a C string
+const yonatan = [[4,1],[2,1],[2,2],[3,1],[1,1],[1,2],[0,1],[1,1],[2,1],[3,1],[4,1],[4,1],[4,2],
+                 [4,1],[2,1],[2,2],[3,1],[1,1],[1,2],[0,1],[2,1],[4,1],[4,1],[0,4]];
+// every string length here is the one that gives its base note: 640 px = C4, 427 px = G4 (the bass sounds G3)
+function lessonDef(lv) {
+  const S = (a, b, inst, role, hand, snap) => ({ a, b, inst, role, hand, snap });
+  if (lv === "easy") return { lv, name: "קלה", piece: "יונתן הקטן", bpm: 100, timed: false,
+    strings: [S([440, 360], [1080, 360], "harp", "מנגינה", "Right", 1)],
+    parts: [[0, yonatan]],
+    intro: "הכנו לך מיתר נבל אחד. האורך שלו קובע שהצליל בקצה הכחול הוא דו. כל תו יסומן על המיתר בעיגול ירוק: העבר דרכו את האצבע המורה של יד ימין. האימון מחכה לך בכל תו, ומספיק לפגוע קרוב לעיגול." };
+  if (lv === "medium") {
+    // left hand: bass at the start of each bar, kalimba in the middle of it. Chord per half bar, as in the intro demo.
+    const halves = [[3,0],[6,3],[6,3],[0,3],[3,6],[3,0],[3,6],[3,0],[3,0],[6,3],[6,3],[0,3]];
+    const HARM = { 3: 2, 6: 5, 0: 1 };   // C -> E5, F -> A5, G -> D5 on a C5 string
+    return { lv, name: "בינונית", piece: "נצנץ נצנץ כוכב קטן", bpm: 96, timed: false,
+      strings: [S([600, 330], [1240, 330], "harp", "מנגינה", "Right", 0),
+                S([120, 250], [440, 250], "kalimba", "הרמוניה", "Left", 1),
+                S([60, 470], [487, 470], "bass", "בס", "Left", 1)],
+      parts: [[0, [...twinkleA, ...twinkleB, ...twinkleA]],
+              [2, halves.flatMap(([r]) => [[r, 2], [null, 2]])],
+              [1, halves.flatMap(([, h]) => [[null, 2], [HARM[h], 2]])]],
+      intro: "שלושה מיתרים ושלושה כלים שמנגנים יחד בהרמוניה. יד ימין: נבל למנגינה, מימין. יד שמאל: בס למטה בתחילת כל תיבה, וקלימבה למעלה באמצע התיבה. כשמופיעים שני עיגולים יחד, פרוט את שניהם, באיזה סדר שתרצה." };
+  }
+  const HARM = { 3: 2, 0: 1 };   // C -> E5, G -> D5
+  const chords = [3, 0, 3, 0, 3, 0, 3, 0];
+  return { lv, name: "מאתגרת", piece: "שיר השמחה", bpm: 66, timed: true,
+    strings: [S([600, 260], [1240, 260], "guitar", "מנגינה", "Right", 0),
+              S([60, 500], [487, 500], "bass", "בס", "Left", 0),
+              S([120, 260], [440, 260], "pizz", "הרמוניה", "Left", 0),
+              S([900, 500], [1220, 500], "bells", "סוף משפט", "Right", 0)],
+    parts: [[0, PIECES[0].melody], [1, PIECES[0].bass],
+            [2, chords.flatMap(c => [[null, 1], [HARM[c], 1], [null, 2]])],
+            [3, [[null, 15], [4, 1], [null, 15], [0, 1]]]],
+    intro: "ארבעה מיתרים וארבעה כלים. מימין, ליד ימין: גיטרה למנגינה למעלה, ופעמונים קצרים למטה לסוף כל משפט. משמאל, ליד שמאל: כינורות פיציקטו למעלה להרמוניה, ובס למטה. הפעם השיר לא מחכה: פרוט כשהעיגול המתכווץ נסגר על הסימון." };
+}
+const LEVELS = ["easy", "medium", "hard"];
+const INTRO_MS = { easy: 7500, medium: 11000, hard: 15000 };
+const WIN = 0.3;   // seconds either side of the beat that still count, at the challenging level
+
+const les = { on: false, def: null, phase: "", targets: [], steps: [], i: 0, beat: 0.6, a0: 0, clickK: 0, endT: 0,
+              introUntil: 0, stepT: 0, hits: 0, missed: 0, errors: 0, lockUntil: {}, msg: "", msgCls: "", msgT: 0,
+              flash: null, replay: null, saved: null, pendWarn: null, lastPluckT: 0, lastWarnT: 0 };
+const songTime = () => audio.currentTime - les.a0;
+const lesLine = i => lines.find(l => l.lesIdx === i);
+const handHe = h => h === "Right" ? "יד ימין" : "יד שמאל";
+const zoneSemi = (l, z) => scaleUp(lengthToSemi(lineLen(l)), z);
+const zn = (i, z) => { const l = lesLine(i); return l ? PC_NAMES[pcOf(zoneSemi(l, z))] : ""; };
+const strDesc = i => { const l = lesLine(i); return l ? "מיתר ה" + INSTRUMENTS[l.inst].name : ""; };
+const zonePt = (l, z) => { const t = (z + 0.5) / ZONES; return [l.a[0] + (l.b[0] - l.a[0]) * t, l.a[1] + (l.b[1] - l.a[1]) * t]; };
+
+function lessonBuild(def) {
+  const beat = 60 / def.bpm, targets = [];
+  def.parts.forEach(([line, notes]) => {
+    let t = 0;
+    for (const [zone, beats] of notes) { if (zone == null) { t += beats; continue; } targets.push({ line, zone, t: t * beat, dur: beats * beat, done: false, missed: false }); t += beats; }
+  });
+  targets.sort((x, y) => x.t - y.t || x.line - y.line);
+  const steps = [];
+  for (const tg of targets) {
+    const last = steps[steps.length - 1];
+    if (last && Math.abs(last.t - tg.t) < 1e-6) last.targets.push(tg); else steps.push({ t: tg.t, targets: [tg] });
+  }
+  return { targets, steps, beat, endT: Math.max(...targets.map(t => t.t + t.dur)) };
+}
+
+function lessonStart(lv) {
+  if (!landmarker || phase !== "play") return toast("האימון יתחיל אחרי שהמצלמה תזהה את שתי הידיים");
+  if (les.on) lessonRestore();
+  initAudio();
+  const def = lessonDef(lv), built = lessonBuild(def);
+  if (mode !== "play") setMode("play");
+  les.saved = { lines };
+  lines = def.strings.map((d, i) => ({ a: [...d.a], b: [...d.b], id: -100 - i, inst: d.inst, note: 0, born: 0, pluckT: 0, amp: 0,
+                                       last: {}, near: null, lesIdx: i, snap: d.snap, role: d.role, hand: d.hand }));
+  scaleOverride = "major";
+  for (const d of def.strings) prefetch(d.inst, false);
+  sideMem.clear();
+  const now = performance.now();
+  Object.assign(les, built, { on: true, def, i: 0, hits: 0, missed: 0, errors: 0, lockUntil: {}, replay: null, flash: null,
+    phase: "intro", introUntil: now + INTRO_MS[lv], stepT: now, msg: "", msgT: 0, pendWarn: null });
+  renderTrain();
+}
+function lessonRestore() {
+  if (les.saved) lines = les.saved.lines;
+  les.saved = null; les.on = false; scaleOverride = null; sideMem.clear();
+}
+function lessonStop() { lessonRestore(); renderTrain(); toast("האימון הסתיים, והמיתרים שלך חזרו"); }
+
+function lessonSay(text, cls) {
+  les.msg = text; les.msgCls = cls; les.msgT = performance.now();
+  const m = $("trMsg"); m.textContent = text; m.className = "tr-msg " + (cls || "");
+  if (cls === "bad" || cls === "warn") renderScore();
+}
+function moveHint(l, z, want) {
+  const dz = want - z, n = Math.abs(dz), dx = l.b[0] - l.a[0], dy = l.b[1] - l.a[1];
+  const dir = Math.abs(dx) >= Math.abs(dy) ? (dx * dz > 0 ? "ימינה" : "שמאלה") : (dy * dz < 0 ? "למעלה" : "למטה");
+  return `זוז ${n === 1 ? "משבצת אחת" : n + " משבצות"} ${dir}.`;
+}
+
+// the sound of a pluck near the target: at the easy level, close enough plays the right note
+function lessonSemi(l, tc) {
+  if (!les.on || les.phase !== "play" || l.lesIdx == null || !l.snap) return null;
+  const z = zoneOf(tc), open = les.def.timed
+    ? les.targets.filter(t => !t.done && !t.missed && Math.abs(t.t - songTime()) < WIN)
+    : (les.steps[les.i]?.targets || []).filter(t => !t.done);
+  const tg = open.find(t => t.line === l.lesIdx && Math.abs(z - t.zone) <= l.snap);
+  return tg ? zoneSemi(l, tg.zone) : null;
+}
+
+function lessonPluck(l, tc, key) {
+  if (!les.on || les.phase !== "play" || l.lesIdx == null) return;
+  const now = performance.now(), z = zoneOf(tc);
+  les.lastPluckT = now; les.pendWarn = null;
+  if (now < (les.lockUntil[l.id] || 0)) return;   // a second finger in the same stroke
+  if (!les.def.timed) {
+    const step = les.steps[les.i]; if (!step) return;
+    const open = step.targets.filter(t => !t.done), tg = open.find(t => t.line === l.lesIdx);
+    if (!tg) {
+      return lessonSay(step.targets.some(t => t.line === l.lesIdx)
+        ? `את התו ב${strDesc(l.lesIdx)} כבר ניגנת. עכשיו ${zn(open[0].line, open[0].zone)} ב${strDesc(open[0].line)}.`
+        : `זה ${strDesc(l.lesIdx)}. התו הבא הוא ב${strDesc(open[0].line)}, עם ${handHe(lesLine(open[0].line).hand)}.`, "warn");
+    }
+    if (Math.abs(z - tg.zone) > l.snap) {
+      les.errors++;
+      return lessonSay(`ניגנת ${zn(tg.line, z)} במקום ${zn(tg.line, tg.zone)}. ${moveHint(l, z, tg.zone)}`, "bad");
+    }
+    tg.done = true; les.lockUntil[l.id] = now + 180; les.flash = { l, z: tg.zone, t: now };
+    if (open.length > 1) {
+      const o = open.find(t => !t.done);
+      lessonSay(`✓ ${zn(tg.line, tg.zone)}. עכשיו גם ${zn(o.line, o.zone)} ב${strDesc(o.line)}.`, "ok");
+    } else {
+      les.i++; les.stepT = now; les.hits++;
+      lessonSay("✓ " + ["יפה!", "מצוין!", "נכון!", "בדיוק!"][les.i % 4], "ok");
+      if (les.i >= les.steps.length) lessonDone();
+    }
+    return renderTrain();
+  }
+  const st = songTime();
+  const cands = les.targets.filter(t => !t.done && !t.missed && t.line === l.lesIdx && Math.abs(t.t - st) < WIN)
+                           .sort((x, y) => Math.abs(x.t - st) - Math.abs(y.t - st));
+  if (!cands.length) {
+    const soon = les.targets.find(t => !t.done && !t.missed && t.line === l.lesIdx && t.t > st);
+    if (soon && soon.t - st < 1.2) { les.errors++; lessonSay("מוקדם מדי. חכה שהעיגול ייסגר על הסימון.", "warn"); }
+    return;
+  }
+  const tg = cands.find(t => Math.abs(z - t.zone) <= l.snap);
+  if (!tg) { les.errors++; return lessonSay(`תו לא נכון: ${zn(l.lesIdx, z)} במקום ${zn(l.lesIdx, cands[0].zone)}. ${moveHint(l, z, cands[0].zone)}`, "bad"); }
+  tg.done = true; les.hits++; les.lockUntil[l.id] = now + 150; les.flash = { l, z: tg.zone, t: now };
+  const d = st - tg.t;
+  lessonSay(Math.abs(d) < 0.1 ? "✓ בדיוק בזמן!" : d < 0 ? "✓ קצת מוקדם" : "✓ קצת מאוחר", "ok");
+  renderTrain();
+}
+
+// why a pluck did not count. Shown only if no pluck followed, since a folded finger often crosses right next to the one playing
+function trainReject(reason, l, key) {
+  if (!les.on || les.phase !== "play" || (l && l.lesIdx == null)) return;
+  les.pendWarn = { reason, key, t: performance.now() };
+}
+function trainLost(key) {
+  if (!les.on || !fingerOpen[key] || !prevTip[key]) return;
+  const l = lines.find(x => x.lesIdx != null && Math.abs(geom(x, prevTip[key]).dist) < 60);
+  if (l) trainReject("lost", l, key);
+}
+function lessonWarn(reason, key) { trainReject(reason, null, key); }
+
+function lessonDone() {
+  les.phase = "done";
+  const N = les.targets.length, timed = les.def.timed;
+  const pct = timed ? Math.round(100 * les.hits / N) : Math.round(100 * N / (N + les.errors));
+  les.pct = pct;
+  les.result = timed
+    ? `נקלטו ${les.hits} מתוך ${N} תווים בזמן (${pct}%).`
+    : `ניגנת את כל ${N} התווים, עם ${les.errors === 0 ? "אפס טעויות" : les.errors === 1 ? "טעות אחת" : les.errors + " טעויות"}. דיוק: ${pct}%.`;
+  if (les.def.strings.length > 2) les.result += " רוצה לנגן על הסידור הזה גם אחר כך, או לשנות אותו לשיר אחר? לחץ \"קח את הסידור הזה לכלי שלך\".";
+  lessonSay(les.result, "ok");
+  if (!timed) les.replay = { t0: performance.now() + 1500, k: 0 };
+  renderTrain();
+}
+
+function lessonTick(now) {
+  if (!les.on) return;
+  if (les.phase === "intro" && now > les.introUntil) {
+    if (les.def.timed) { les.phase = "count"; les.a0 = audio.currentTime + 4 * les.beat + 0.05; les.clickK = 0; }
+    else { les.phase = "play"; les.stepT = now; }
+    renderTrain();
+  }
+  if (les.def.timed && (les.phase === "count" || les.phase === "play")) {
+    // clicks on the audio clock: four to count in, then a soft one every beat until the end
+    const lastBeat = Math.ceil(les.endT / les.beat);
+    while (les.clickK - 4 <= lastBeat && les.a0 + (les.clickK - 4) * les.beat < audio.currentTime + 0.12) {
+      const k = les.clickK - 4, at = les.a0 + k * les.beat;
+      if (at >= audio.currentTime) clickAt(at, k < 0 || k % 4 === 0);   // after a stall, skip the clicks already gone
+      les.clickK++;
+    }
+    const st = songTime();
+    if (les.phase === "count" && st >= -0.05) { les.phase = "play"; renderTrain(); }
+    if (les.phase === "play") {
+      for (const tg of les.targets) if (!tg.done && !tg.missed && st > tg.t + WIN) {
+        tg.missed = true; les.missed++;
+        lessonSay(`פוספס: ${zn(tg.line, tg.zone)} ב${strDesc(tg.line)}`, "bad"); renderTrain();
+      }
+      if (st > les.endT + 0.8) lessonDone();
+    }
+  }
+  if (les.phase === "play" && les.pendWarn && now - les.pendWarn.t > 350) {
+    const w = les.pendWarn; les.pendWarn = null;
+    // a folded finger crossing just after (or before) a good pluck is the rest of the same hand, not a miss
+    if (les.lastPluckT < w.t - 600 && now - les.lastWarnT > 1500) { les.lastWarnT = now; lessonSay("לא נקלט. " + MISS[w.reason](w.key), "bad"); }
+  }
+  if (les.phase === "play" && !les.def.timed && now - les.stepT > 12000) {
+    les.stepT = now;
+    lessonSay("לא זוהתה פריטה. העבר את קצה האצבע המורה דרך העיגול הירוק, מצד אחד של המיתר לצד השני, ושמור את האצבע ישרה.", "warn");
+  }
+  if (les.phase === "done" && les.replay) {   // play back what you just played, in time
+    const r = les.replay, st = (now - r.t0) / 1000;
+    while (r.k < les.targets.length && les.targets[r.k].t <= st) {
+      const tg = les.targets[r.k++], l = lesLine(tg.line);
+      if (!l) continue;
+      const semi = zoneSemi(l, tg.zone);
+      pluckSound(semi, 0.7, ((l.a[0] + l.b[0]) / canvas.width) - 1, l.inst);
+      l.lastSemi = semi; l.pluckT = now; l.amp = 12 * (r.k % 2 ? 1 : -1);
+      les.flash = { l, z: tg.zone, t: now };
+    }
+    if (r.k >= les.targets.length && st > les.endT + 0.5) { les.replay = null; renderTrain(); }
+  }
+}
+
+// ---- drawing: the marks on the strings ----
+function ringAt(p, r, color, width, alpha, dash) {
+  ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = width;
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+}
+function zoneBand(l, z, color, width, alpha) {
+  const t0 = z / ZONES, t1 = (z + 1) / ZONES, P = t => [l.a[0] + (l.b[0] - l.a[0]) * t, l.a[1] + (l.b[1] - l.a[1]) * t];
+  ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(...P(t0 + 0.01)); ctx.lineTo(...P(t1 - 0.01)); ctx.stroke(); ctx.restore();
+}
+function bubble(text, sub, x, y, color) {
+  ctx.save(); ctx.textAlign = "center"; ctx.direction = "rtl";
+  ctx.font = "800 26px Heebo, sans-serif";
+  ctx.font = "600 14px Heebo, sans-serif"; const ws = sub ? ctx.measureText(sub).width : 0;
+  ctx.font = "800 26px Heebo, sans-serif"; const w = Math.max(ctx.measureText(text).width, ws) + 24, h = sub ? 56 : 38;
+  ctx.fillStyle = "rgba(13,15,20,.92)"; ctx.strokeStyle = color; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(x - w / 2, y - h, w, h, 10); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 8, y); ctx.lineTo(x + 8, y); ctx.lineTo(x, y + 10); ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+  ctx.fillStyle = "#ffffff"; ctx.fillText(text, x, y - h + 29);
+  if (sub) { ctx.font = "600 14px Heebo, sans-serif"; ctx.fillStyle = color; ctx.fillText(sub, x, y - 10); }
+  ctx.restore();
+}
+const isVert = l => Math.abs(l.b[1] - l.a[1]) > Math.abs(l.b[0] - l.a[0]);
+function throughArrow(p, alpha, l) {   // "move through here": a double arrow across the string
+  const L = lineLen(l) || 1, nx = -(l.b[1] - l.a[1]) / L, ny = (l.b[0] - l.a[0]) / L;   // across the string
+  const P = (k, side = 0) => [p[0] + nx * k - ny * side, p[1] + ny * k + nx * side];
+  ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = "#ffffff"; ctx.fillStyle = "#ffffff"; ctx.lineWidth = 3;
+  ctx.setLineDash([7, 6]); ctx.beginPath(); ctx.moveTo(...P(-66)); ctx.lineTo(...P(66)); ctx.stroke(); ctx.setLineDash([]);
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(...P(s * 76)); ctx.lineTo(...P(s * 62, -9)); ctx.lineTo(...P(s * 62, 9)); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
+// where the note bubble goes: above a lying string, beside a standing one (toward the middle of the screen)
+function bubbleAt(l, p) {
+  if (!isVert(l)) return [p[0], p[1] - 84];
+  return [p[0] + (p[0] < canvas.width / 2 ? 96 : -96), p[1] + 20];
+}
+const GREEN = "#5be38c";
+function markTarget(tg, strength, sub) {
+  const l = lesLine(tg.line); if (!l) return;
+  const p = zonePt(l, tg.zone), k = 0.5 + 0.5 * Math.sin(performance.now() / 160);
+  zoneBand(l, tg.zone, GREEN, 30, (0.3 + 0.25 * k) * strength);
+  ringAt(p, 30 + k * 4, GREEN, 5, strength, null);
+  throughArrow(p, 0.85 * strength, l);
+  bubble(zn(tg.line, tg.zone), sub, ...bubbleAt(l, p), GREEN);
+}
+// the marks of one step. With two circles each bubble says which hand and "1 of 2" / "2 of 2" (left to right),
+// and once one is played the other says it is the one left
+function pairMarks(step, strength, prefix) {
+  const ts = [...step.targets].sort((x, y) => zonePt(lesLine(x.line), x.zone)[0] - zonePt(lesLine(y.line), y.zone)[0]);
+  const n = ts.length, left = ts.filter(t => !t.done).length;
+  ts.forEach((tg, k) => {
+    if (tg.done) return;
+    const hand = handHe(lesLine(tg.line)?.hand);
+    const sub = n < 2 ? (prefix ? `${prefix} · ${hand}` : hand)
+              : left < n ? `${hand} · נשאר עוד אחד` : `${hand} · ${k + 1} מתוך ${n}`;
+    markTarget(tg, strength, sub);
+  });
+}
+// a clear line above two circles that are played together
+function pairNote(targets, alpha) {
+  const open = targets.filter(t => !t.done);
+  const pts = targets.map(t => zonePt(lesLine(t.line), t.zone));
+  const x = pts.reduce((a, p) => a + p[0], 0) / pts.length, y = Math.min(canvas.height - 100, Math.max(...pts.map(p => p[1])) + 150);   // under the strings, clear of the banner
+  const txt = open.length < targets.length ? "✓ אחד נוגן. עכשיו פרוט גם את העיגול שנשאר" : "פרוט בשני העיגולים: יחד, או אחד אחרי השני";
+  ctx.save(); ctx.globalAlpha = alpha; ctx.textAlign = "center"; ctx.direction = "rtl"; ctx.font = "800 21px Heebo, sans-serif";
+  const w = ctx.measureText(txt).width + 32, cx = Math.max(w / 2 + 10, Math.min(canvas.width - w / 2 - 10, x));
+  ctx.fillStyle = "rgba(13,15,20,.92)"; ctx.strokeStyle = "#ffb347"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(cx - w / 2, y - 30, w, 42, 12); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#ffb347"; ctx.fillText(txt, cx, y - 2);
+  ctx.restore();
+}
+function lessonMarks() {
+  if (!les.on) return;
+  const now = performance.now();
+  ctx.save(); ctx.textAlign = "center"; ctx.direction = "rtl"; ctx.font = "700 16px Heebo, sans-serif";
+  for (const l of lines) if (l.role) {   // what each string is for
+    const txt = `${l.role} · ${INSTRUMENTS[l.inst].name} · ${handHe(l.hand)}`, w = ctx.measureText(txt).width + 18;
+    let [cx, cy] = centerOf(l); cy += 48;
+    if (isVert(l)) { cy = Math.max(l.a[1], l.b[1]) + 30; cx = Math.max(w / 2 + 6, cx); }   // below a standing string
+    ctx.fillStyle = "rgba(13,15,20,.8)"; ctx.beginPath(); ctx.roundRect(cx - w / 2, cy, w, 28, 8); ctx.fill();
+    ctx.fillStyle = instColor(l); ctx.fillText(txt, cx, cy + 20);
+  }
+  ctx.restore();
+  if (les.flash && now - les.flash.t < 450) {   // a green burst where a note landed
+    const u = (now - les.flash.t) / 450;
+    ringAt(zonePt(les.flash.l, les.flash.z), 30 + u * 50, GREEN, 6, 1 - u, null);
+  }
+  if (les.phase === "intro") {
+    const s = les.steps[0];
+    if (s) { pairMarks(s, 0.45, "התו הראשון"); if (s.targets.length > 1) pairNote(s.targets, 0.7); }
+    return;
+  }
+  if (les.phase === "done") return;
+  if (!les.def.timed) {
+    const step = les.steps[les.i]; if (!step) return;
+    const nxt = les.steps[les.i + 1];
+    if (nxt) for (const tg of nxt.targets) {
+      const l = lesLine(tg.line); if (!l) continue;
+      const p = zonePt(l, tg.zone), same = step.targets.some(c => c.line === tg.line && c.zone === tg.zone);
+      ringAt(p, same ? 44 : 24, "#ffffff", 3, 0.55, [6, 6]);
+      ctx.save(); ctx.font = "700 13px Heebo, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(255,255,255,.8)";
+      ctx.fillText(same ? "ושוב כאן" : "הבא", p[0], p[1] + (same ? 62 : 44)); ctx.restore();
+    }
+    pairMarks(step, 1, null);
+    if (step.targets.length > 1) pairNote(step.targets, 1);
+    return;
+  }
+  // challenging level: rings close in on the mark, landing on it at the moment to pluck
+  const st = songTime(), shown = new Set();
+  for (const tg of les.targets) {
+    if (tg.done || tg.missed) continue;
+    const dt = tg.t - st;
+    if (dt < -WIN || dt > 2.4) continue;
+    const l = lesLine(tg.line); if (!l) continue;
+    const p = zonePt(l, tg.zone), a = Math.max(0.15, 1 - dt / 2.4);
+    if (!shown.has(tg.line)) {   // the next note on each string gets the full mark
+      shown.add(tg.line);
+      zoneBand(l, tg.zone, GREEN, 30, Math.abs(dt) < 0.15 ? 0.85 : 0.35 * a);
+      ringAt(p, 30, GREEN, 5, a, null);
+      bubble(zn(tg.line, tg.zone), handHe(l.hand), ...bubbleAt(l, p), GREEN);
+    } else ringAt(p, 22, "#ffffff", 3, 0.5 * a, [5, 5]);
+    if (dt > 0) ringAt(p, 30 + dt * 70, "#ffffff", 3, a, null);
+  }
+}
+
+// ---- drawing: the instruction banner at the top, the feedback line, and the notes strip at the bottom ----
+function wrapText(text, maxW) {
+  const out = []; let cur = "";
+  for (const w of text.split(" ")) {
+    const t = cur ? cur + " " + w : w;
+    if (ctx.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+function lessonText() {
+  const d = les.def, N = les.steps.length;
+  if (les.phase === "intro") return [`רמה ${d.name}: ${d.piece}`, d.intro];
+  if (les.phase === "count") {
+    const n = Math.max(1, Math.ceil((-songTime() - 0.06) / les.beat));
+    return [`מתחילים בעוד ${n}…`, "הכן את שתי הידיים, כל אחת ליד המיתר שלה. העיגול המתכווץ מראה מתי לפרוט."];
+  }
+  if (les.phase === "done") return [les.pct >= 80 ? `כל הכבוד! ניגנת את ${d.piece}` : les.pct >= 50 ? `סיימת את ${d.piece}. יפה, אפשר עוד יותר טוב` : `סיימת את ${d.piece}. כדאי לנסות שוב, אולי ברמה קלה יותר`,
+    (les.replay ? "עכשיו תשמע את מה שניגנת, ברצף ובקצב. " : "") + les.result + " להמשך: התחל מחדש, לרמה הבאה או סיים אימון, בפאנל שבצד."];
+  if (!d.timed) {
+    const step = les.steps[les.i], open = step.targets.filter(t => !t.done);
+    const title = `תו ${les.i + 1} מתוך ${N}: ` + step.targets.map(t => zn(t.line, t.zone)).join(" + ");
+    const how = open.length > 1
+      ? "פרוט בשני העיגולים, יחד או אחד אחרי השני: " + open.map(t => `${zn(t.line, t.zone)} ב${strDesc(t.line)} (${handHe(lesLine(t.line).hand)})`).join(", וגם ") + "."
+      : `העבר את האצבע המורה של ${handHe(lesLine(open[0].line).hand)} דרך העיגול הירוק ב${strDesc(open[0].line)}, מצד אחד של המיתר לצד השני.`;
+    return [title, how];
+  }
+  const st = songTime(), next = les.targets.find(t => !t.done && !t.missed && t.t > st - WIN);
+  return [`${d.piece} · ${d.bpm} פעימות לדקה`,
+    next ? `הבא: ${zn(next.line, next.zone)} ב${strDesc(next.line)} (${handHe(lesLine(next.line).hand)}). פרוט כשהעיגול הלבן נסגר על העיגול הירוק.` : "כמעט סיימת…"];
+}
+function lessonProgress() {
+  if (les.phase === "done") return 1;
+  if (!les.def.timed) return les.i / les.steps.length;
+  return les.phase === "play" ? Math.max(0, Math.min(1, songTime() / les.endT)) : 0;
+}
+function lessonBanner() {
+  if (!les.on) return;
+  const W = canvas.width, H = canvas.height, now = performance.now(), [title, how] = lessonText();
+  ctx.save(); ctx.textAlign = "center"; ctx.direction = "rtl";
+  const bw = Math.min(1060, W - 40), x0 = (W - bw) / 2, y0 = 12;
+  ctx.font = "500 19px Heebo, sans-serif";
+  const rows = wrapText(how, bw - 48), bh = 62 + rows.length * 27 + 16;
+  ctx.fillStyle = "rgba(13,15,20,.9)"; ctx.strokeStyle = GREEN; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(x0, y0, bw, bh, 14); ctx.fill(); ctx.stroke();
+  ctx.font = "800 29px Heebo, sans-serif"; ctx.fillStyle = "#ffffff"; ctx.fillText(title, W / 2, y0 + 40);
+  ctx.font = "500 19px Heebo, sans-serif"; ctx.fillStyle = "rgba(232,236,243,.92)";
+  rows.forEach((r, k) => ctx.fillText(r, W / 2, y0 + 72 + k * 27));
+  if (les.phase === "intro") {   // how long until it starts
+    const u = 1 - Math.max(0, les.introUntil - now) / INTRO_MS[les.def.lv];
+    ctx.fillStyle = "rgba(255,255,255,.15)"; ctx.fillRect(x0 + 24, y0 + bh - 10, bw - 48, 4);
+    ctx.fillStyle = "#ffb347"; ctx.fillRect(x0 + bw - 24 - (bw - 48) * u, y0 + bh - 10, (bw - 48) * u, 4);
+  } else {
+    const u = lessonProgress();
+    ctx.fillStyle = "rgba(255,255,255,.15)"; ctx.fillRect(x0 + 24, y0 + bh - 10, bw - 48, 4);
+    ctx.fillStyle = GREEN; ctx.fillRect(x0 + bw - 24 - (bw - 48) * u, y0 + bh - 10, (bw - 48) * u, 4);
+  }
+  const age = now - les.msgT;
+  if (les.msg && age < 2800 && les.phase !== "done") {   // feedback on the last pluck
+    ctx.globalAlpha = Math.min(1, (2800 - age) / 500);
+    ctx.font = "700 20px Heebo, sans-serif";
+    const col = { ok: GREEN, bad: "#ff8a8a", warn: "#ffb347" }[les.msgCls] || "#ffffff";
+    const fr = wrapText(les.msg, bw - 80), fh = 14 + fr.length * 26, fw = Math.max(...fr.map(r => ctx.measureText(r).width)) + 36;
+    ctx.fillStyle = "rgba(13,15,20,.92)"; ctx.strokeStyle = col; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(W / 2 - fw / 2, y0 + bh + 8, fw, fh, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = col; fr.forEach((r, k) => ctx.fillText(r, W / 2, y0 + bh + 34 + k * 26));
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+  notesStrip(W, H);
+}
+// the tune as a row of note names, read right to left: green = played, white = now, grey = still to come
+function notesStrip(W, H) {
+  let items, cur;
+  if (!les.def.timed) {
+    items = les.steps.map((s, k) => ({ label: s.targets.map(t => zn(t.line, t.zone)).join("+"), st: k < les.i ? "done" : k === les.i ? "now" : "todo" }));
+    cur = les.phase === "done" ? items.length - 1 : les.i;
+  } else {
+    const mel = les.targets.filter(t => t.line === 0), st = les.phase === "play" ? songTime() : -1;
+    cur = mel.findIndex(t => !t.done && !t.missed && t.t > st - WIN); if (cur < 0) cur = mel.length - 1;
+    items = mel.map((t, k) => ({ label: zn(0, t.zone), st: t.done ? "done" : t.missed ? "miss" : k === cur ? "now" : "todo" }));
+  }
+  if (les.phase === "intro" || les.phase === "count") items[cur] && (items[cur].st = "todo");
+  const from = Math.max(0, cur - 3), view = items.slice(from, from + 12);
+  ctx.save(); ctx.textAlign = "center"; ctx.font = "700 17px Heebo, sans-serif";
+  const ws = view.map(it => Math.max(44, ctx.measureText(it.label).width + 20)), gap = 6;
+  const total = ws.reduce((a, b) => a + b, 0) + gap * (view.length - 1);
+  let x = W / 2 + total / 2;   // first note on the right
+  const y = H - 58;
+  view.forEach((it, k) => {
+    const w = ws[k]; x -= w;
+    const c = { done: ["rgba(91,227,140,.25)", GREEN], now: ["#ffffff", "#0d0f14"], todo: ["rgba(13,15,20,.85)", "rgba(232,236,243,.7)"], miss: ["rgba(255,90,90,.25)", "#ff8a8a"] }[it.st];
+    ctx.fillStyle = c[0]; ctx.beginPath(); ctx.roundRect(x, y, w, 38, 9); ctx.fill();
+    ctx.fillStyle = c[1]; ctx.fillText(it.label, x + w / 2, y + 26);
+    x -= gap;
+  });
+  ctx.restore();
+}
+
+// ---- side panel ----
+function renderTrain() {
+  $("lvBtns").hidden = les.on; $("lvHint").hidden = les.on; $("trBox").hidden = !les.on;
+  if (!les.on) return;
+  const [title] = lessonText();
+  $("trTarget").textContent = title;
+  renderScore();
+  $("trNextLv").hidden = les.def.lv === "hard";
+  if (les.phase === "intro") { $("trMsg").textContent = "קרא את ההוראות למעלה על המסך. האימון יתחיל בעוד כמה שניות."; $("trMsg").className = "tr-msg"; }
+}
+function renderScore() {
+  if (!les.on) return;
+  $("trScore").textContent = les.def.timed
+    ? `נקלטו ${les.hits} · פוספסו ${les.missed} · מתוך ${les.targets.length} תווים`
+    : `${les.i} מתוך ${les.steps.length} תווים · ${les.errors === 0 ? "בלי טעויות" : les.errors === 1 ? "טעות אחת" : les.errors + " טעויות"}`;
+}
+for (const b of $("lvBtns").querySelectorAll("button")) b.onclick = () => { lessonStart(b.dataset.lv); b.blur(); };
+$("trAgain").onclick = () => lessonStart(les.def.lv);
+$("trNextLv").onclick = () => lessonStart(LEVELS[Math.min(2, LEVELS.indexOf(les.def.lv) + 1)]);
+$("trStop").onclick = () => lessonStop();
+// the lesson's strings become your own instrument, ready to rearrange in edit mode
+$("trKeep").onclick = () => {
+  if (!les.on) return;
+  const now = performance.now();
+  const mine = lines.map(l => ({ a: [...l.a], b: [...l.b], id: nextLineId++, note: 0, inst: l.inst, born: now, pluckT: 0, amp: 0, last: {} }));
+  mine.forEach((l, i) => { l.note = i; });
+  les.saved = { lines: mine };
+  lessonRestore(); renderTrain(); undoStack.length = 0;
+  toast("הסידור של האימון הוא עכשיו הכלי שלך. במצב עריכה אפשר להזיז, להאריך ולסדר אותו מחדש לכל שיר.");
+};
+
+// ---------- performance recording: video (the stage and the sound) or sound only, downloadable ----------
+const recst = { kind: "video", mr: null, amr: null, chunks: [], achunks: [], t0: 0, timer: null, dest: null, vUrl: null, aUrl: null, vBlob: null, aBlob: null };
+function recKind(k) {
+  if (recst.mr) return;
+  recst.kind = k;
+  for (const [id, v] of [["recKindV", "video"], ["recKindA", "audio"]]) { $(id).classList.toggle("active", k === v); $(id).setAttribute("aria-pressed", String(k === v)); }
+}
+$("recKindV").onclick = e => { recKind("video"); e.currentTarget.blur(); };
+$("recKindA").onclick = e => { recKind("audio"); e.currentTarget.blur(); };
+const pickMime = list => list.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+const extOf = mime => mime.includes("mp4") ? (mime.startsWith("audio") ? "m4a" : "mp4") : "webm";
+const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}`; };
+function recStart() {
+  if (!window.MediaRecorder) return toast("הדפדפן הזה לא תומך בהקלטה. נסה כרום או אדג׳.");
+  initAudio();
+  if (!recst.dest) { recst.dest = audio.createMediaStreamDestination(); outBus.connect(recst.dest); }
+  const aTracks = recst.dest.stream.getAudioTracks();
+  recst.chunks = []; recst.achunks = []; recst.vBlob = recst.aBlob = null;
+  // the sound always gets its own recording, so a music file is there even when a video is recorded too
+  const aMime = pickMime(["audio/webm;codecs=opus", "audio/webm", "audio/mp4"]);
+  recst.amr = new MediaRecorder(new MediaStream(aTracks), aMime ? { mimeType: aMime, audioBitsPerSecond: 192000 } : {});
+  recst.amr.ondataavailable = e => { if (e.data.size) recst.achunks.push(e.data); };
+  recst.amr.onstop = () => { recst.aBlob = new Blob(recst.achunks, { type: recst.amr.mimeType || aMime || "audio/webm" }); recDone(); };
+  if (recst.kind === "video") {
+    const vMime = pickMime(["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"]);
+    const stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...aTracks]);
+    recst.mr = new MediaRecorder(stream, vMime ? { mimeType: vMime, videoBitsPerSecond: 8000000, audioBitsPerSecond: 192000 } : {});
+    recst.mr.ondataavailable = e => { if (e.data.size) recst.chunks.push(e.data); };
+    recst.mr.onstop = () => { recst.vBlob = new Blob(recst.chunks, { type: recst.mr.mimeType || vMime || "video/webm" }); recDone(); };
+    recst.mr.start(1000);
+  } else recst.mr = { state: "audio-only" };
+  recst.amr.start(1000);
+  recst.t0 = performance.now();
+  $("recOut").hidden = true; $("recPill").hidden = false;
+  $("recBtn").textContent = "■ עצור הקלטה"; $("recBtn").classList.add("on");
+  recst.timer = setInterval(() => {
+    const s = Math.floor((performance.now() - recst.t0) / 1000), t = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    $("recPill").textContent = "● מקליט " + t; $("recInfo").textContent = `מקליט ${recst.kind === "video" ? "וידאו וקול" : "קול"}… ${t}. לחץ "עצור הקלטה" כשתסיים.`;
+  }, 250);
+}
+function recStop() {
+  clearInterval(recst.timer);
+  if (recst.mr && recst.mr.stop) recst.mr.stop();
+  recst.amr.stop();
+  $("recPill").hidden = true; $("recBtn").textContent = "● התחל הקלטה"; $("recBtn").classList.remove("on");
+  $("recInfo").textContent = "מכין את הקבצים…";
+}
+function recDone() {
+  if (recst.kind === "video" && !recst.vBlob) return;   // wait for both
+  if (!recst.aBlob) return;
+  for (const k of ["vUrl", "aUrl"]) if (recst[k]) URL.revokeObjectURL(recst[k]);
+  recst.vUrl = recst.vBlob ? URL.createObjectURL(recst.vBlob) : null;
+  recst.aUrl = URL.createObjectURL(recst.aBlob);
+  $("recVideo").hidden = !recst.vUrl; if (recst.vUrl) $("recVideo").src = recst.vUrl;
+  $("recAudio").hidden = !!recst.vUrl; $("recAudio").src = recst.aUrl;
+  $("recDlV").hidden = !recst.vUrl;
+  const secs = Math.round((performance.now() - recst.t0) / 1000);
+  $("recInfo").textContent = `ההקלטה מוכנה (${secs} שניות). אפשר ${recst.vUrl ? "לצפות" : "להאזין"} כאן ולהוריד.`;
+  $("recOut").hidden = false;
+  recst.mr = null;
+}
+function saveBlob(blob, name) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+// music as WAV: plays everywhere. If the browser cannot decode its own recording, the original file is saved
+function wavOf(buf) {
+  const ch = Math.min(2, buf.numberOfChannels), n = buf.length, sr = buf.sampleRate, data = new DataView(new ArrayBuffer(44 + n * ch * 2));
+  const w = (o, s) => [...s].forEach((c, i) => data.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); data.setUint32(4, 36 + n * ch * 2, true); w(8, "WAVE"); w(12, "fmt "); data.setUint32(16, 16, true);
+  data.setUint16(20, 1, true); data.setUint16(22, ch, true); data.setUint32(24, sr, true); data.setUint32(28, sr * ch * 2, true);
+  data.setUint16(32, ch * 2, true); data.setUint16(34, 16, true); w(36, "data"); data.setUint32(40, n * ch * 2, true);
+  const chans = [...Array(ch)].map((_, c) => buf.getChannelData(c));
+  let o = 44;
+  for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) { const v = Math.max(-1, Math.min(1, chans[c][i])); data.setInt16(o, v < 0 ? v * 0x8000 : v * 0x7fff, true); o += 2; }
+  return new Blob([data], { type: "audio/wav" });
+}
+$("recBtn").onclick = e => { e.currentTarget.blur(); recst.mr ? recStop() : recStart(); };
+$("recDlV").onclick = () => { if (recst.vBlob) saveBlob(recst.vBlob, `ידיים-באוויר_${stamp()}.${extOf(recst.vBlob.type)}`); };
+$("recDlA").onclick = async () => {
+  if (!recst.aBlob) return;
+  $("recDlA").disabled = true; $("recDlA").textContent = "מכין…";
+  try { saveBlob(wavOf(await audio.decodeAudioData(await recst.aBlob.arrayBuffer())), `ידיים-באוויר_${stamp()}.wav`); }
+  catch { saveBlob(recst.aBlob, `ידיים-באוויר_${stamp()}.${extOf(recst.aBlob.type)}`); }
+  $("recDlA").disabled = false; $("recDlA").textContent = "הורד מוזיקה";
+};
+
+// ---------- looper ----------
+const looper = { state: "empty", t0: 0, len: 0, events: [], playT0: 0, lastPos: 0, infoT: 0 };
+const loopPos = now => (now - looper.playT0) % looper.len;
+function recordNote(ev) {
+  const now = performance.now();
+  if (looper.state === "rec") looper.events.push({ ...ev, t: now - looper.t0 });
+  else if (looper.state === "over") looper.events.push({ ...ev, t: loopPos(now) });
+}
+function renderLooper() {
+  const st = looper.state, playing = st === "play" || st === "over";
+  $("lpRec").textContent = st === "rec" ? "■ סיים הקלטה" : st === "over" ? "■ סיים שכבה" : st === "empty" ? "● הקלט" : "● הוסף שכבה";
+  $("lpRec").classList.toggle("rec", st === "rec" || st === "over");
+  $("lpPlay").disabled = st === "empty" || st === "rec";
+  $("lpPlay").textContent = playing ? "■ עצור" : "▶ נגן";
+  $("lpClear").disabled = st === "empty" || st === "rec";
+  if (!playing) $("lpProg").style.width = "0";
+  const secs = (looper.len / 1000).toFixed(1);
+  $("lpInfo").textContent = {
+    empty: "לחץ \"הקלט\", נגן קטע, ולחץ שוב. הקטע יחזור בלופ בזמן שאתה ממשיך לנגן מעליו.",
+    rec: "מקליט… נגן על המיתרים, ולחץ \"סיים הקלטה\" כשתסיים.",
+    play: `לופ של ${secs} שניות · ${looper.events.length} תווים`,
+    over: "מקליט שכבה נוספת מעל הלופ…",
+    stopped: `הלופ עצור (${secs} שניות · ${looper.events.length} תווים).`,
+  }[st];
+}
+$("lpRec").onclick = () => {
+  const now = performance.now(), st = looper.state;
+  if (st === "empty") { looper.state = "rec"; looper.t0 = now; looper.events = []; }
+  else if (st === "rec") {
+    let len = now - looper.t0;
+    if (metro.on) { const bar = 4 * 60000 / metro.bpm; len = Math.max(bar, Math.round(len / bar) * bar); }   // whole bars
+    if (!looper.events.length || len < 300) { looper.state = "empty"; looper.events = []; toast("לא הוקלטו תווים"); }
+    else { looper.len = len; looper.state = "play"; looper.playT0 = now; looper.lastPos = 0; }
+  }
+  else if (st === "play") looper.state = "over";
+  else if (st === "over") looper.state = "play";
+  else if (st === "stopped") { looper.state = "over"; looper.playT0 = now; looper.lastPos = 0; }
+  renderLooper();
+};
+$("lpPlay").onclick = () => {
+  if (looper.state === "play" || looper.state === "over") looper.state = "stopped";
+  else if (looper.state === "stopped") { looper.state = "play"; looper.playT0 = performance.now(); looper.lastPos = 0; }
+  renderLooper();
+};
+$("lpClear").onclick = () => { looper.state = "empty"; looper.events = []; looper.len = 0; renderLooper(); };
+function looperTick(now) {
+  if (looper.state === "rec" && now - looper.infoT > 200) {
+    looper.infoT = now;
+    $("lpInfo").textContent = `מקליט… ${((now - looper.t0) / 1000).toFixed(1)} שניות · ${looper.events.length} תווים. לחץ "סיים הקלטה" כשתסיים.`;
+  }
+  if (looper.state !== "play" && looper.state !== "over") return;
+  const pos = loopPos(now), last = looper.lastPos;
+  for (const e of looper.events) {
+    const due = pos >= last ? (e.t > last && e.t <= pos) : (e.t > last || e.t <= pos);
+    if (!due) continue;
+    pluckSound(e.semi, e.vel, e.pan, e.inst);
+    const l = lines.find(x => x.id === e.lineId);
+    if (l) { l.lastSemi = e.semi; l.pluckT = now; l.amp = (6 + e.vel * 16) * (e.s || 1); }
+  }
+  looper.lastPos = pos;
+  $("lpProg").style.width = (pos / looper.len * 100).toFixed(1) + "%";
+}
+renderLooper();
+
+// ---------- metronome (scheduled on the audio clock so it never drifts) ----------
+const metro = { on: false, bpm: 90, beat: 0, next: 0, timer: null, queue: [], dotT: 0 };
+function clickAt(t, accent) {
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.frequency.value = accent ? 1600 : 1100;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(accent ? 0.5 : 0.3, t + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.08);
+}
+function metroSchedule() {
+  while (metro.next < audio.currentTime + 0.12) {
+    const acc = metro.beat % 4 === 0;
+    clickAt(metro.next, acc); metro.queue.push({ t: metro.next, acc });
+    metro.next += 60 / metro.bpm; metro.beat++;
+  }
+}
+$("mtBtn").onclick = () => {
+  initAudio();
+  metro.on = !metro.on;
+  if (metro.on) { metro.beat = 0; metro.next = audio.currentTime + 0.06; metroSchedule(); metro.timer = setInterval(metroSchedule, 25); }
+  else { clearInterval(metro.timer); metro.queue = []; }
+  $("mtBtn").textContent = metro.on ? "עצור" : "הפעל";
+  $("mtBtn").setAttribute("aria-pressed", String(metro.on));
+};
+$("mtBpm").oninput = e => { metro.bpm = +e.target.value; $("mtVal").textContent = metro.bpm; };
+(function metroVisual() {
+  requestAnimationFrame(metroVisual);
+  if (!audio || !metro.queue.length) return;
+  while (metro.queue.length && metro.queue[0].t <= audio.currentTime) {
+    const b = metro.queue.shift(), d = $("mtDot");
+    d.className = "beat " + (b.acc ? "accent" : "on");
+    clearTimeout(metro.dotT); metro.dotT = setTimeout(() => { d.className = "beat"; }, 110);
+  }
+})();
+
+// ---------- first-time guide: three steps, each finishes when you actually do it ----------
+let tourDone = false;
+try { tourDone = localStorage.getItem("airHandsTour") === "done"; } catch {}
+const tour = { step: 0, base: 0 };
+const TOUR_TEXT = {
+  1: "מדריך, צעד 1 מתוך 3: מתח מיתר. צבוט אגודל ואצבע בשתי הידיים בשטח ריק, מתח ביניהן ושחרר.",
+  2: "צעד 2 מתוך 3: עבור למצב נגינה. לחץ על מקש רווח, או על הכפתור \"נגינה\" בפאנל.",
+  3: "צעד 3 מתוך 3: פרוט. העבר אצבע ישרה דרך המיתר, מלמעלה למטה.",
+};
+function tourShow() {
+  $("coach").hidden = false; $("ringSvg").hidden = true; $("tourSkip").hidden = false;
+  $("coachText").textContent = TOUR_TEXT[tour.step];
+}
+function tourStart() { tour.step = 1; tour.base = lines.length; if (mode !== "edit") setMode("edit"); tourShow(); }
+function tourEnd(skipped) {
+  tour.step = 0; tourDone = true;
+  try { localStorage.setItem("airHandsTour", "done"); } catch {}
+  $("tourSkip").hidden = true;
+  if (skipped) { $("coach").hidden = true; return; }
+  $("coachText").textContent = "מעולה, אתה מנגן! מכאן אפשר להוסיף מיתרים, לבחור כלים ולנסות את מצב האימון.";
+  setTimeout(() => { if (!tour.step) $("coach").hidden = true; }, 4500);
+}
+function tourTick() {
+  if (tour.step === 1 && lines.length > tour.base) { tour.step = 2; tourShow(); }
+  else if (tour.step === 2 && mode === "play") { tour.step = 3; tourShow(); }
+}
+function tourEvent(e) { if (tour.step === 3 && e === "pluck") tourEnd(false); }
+$("tourSkip").onclick = () => tourEnd(true);
+$("tourBtn").onclick = () => {
+  if (!landmarker || phase !== "play") return toast("המדריך יתחיל אחרי שהמצלמה תזהה את שתי הידיים");
+  tourStart();
+};
+
+// ---------- intro demo: stick hands playing well-known public-domain tunes ----------
+// melody: right hand on a harp string whose base note is C4; bass: left hand on a short string (base G4)
+// played by the bass, which sounds an octave lower (G3).
+// Each note is [zone, beats]; zones 0..7 run along the string from the blue end (major scale).
+const twinkleA = [[0,1],[0,1],[4,1],[4,1],[5,1],[5,1],[4,2],[3,1],[3,1],[2,1],[2,1],[1,1],[1,1],[0,2]];
+const twinkleB = [[4,1],[4,1],[3,1],[3,1],[2,1],[2,1],[1,2],[4,1],[4,1],[3,1],[3,1],[2,1],[2,1],[1,2]];
+const bars = list => list.flatMap(([r, f]) => [[r, 2], [f, 2]]);
+const PIECES = [
+  { name: "שיר השמחה", by: "בטהובן, מתוך הסימפוניה התשיעית", bpm: 100,
+    melody: [[2,1],[2,1],[3,1],[4,1],[4,1],[3,1],[2,1],[1,1],[0,1],[0,1],[1,1],[2,1],[2,1.5],[1,0.5],[1,2],
+             [2,1],[2,1],[3,1],[4,1],[4,1],[3,1],[2,1],[1,1],[0,1],[0,1],[1,1],[2,1],[1,1.5],[0,0.5],[0,2]],
+    bass: bars([[3,0],[0,4],[3,0],[0,4],[3,0],[0,4],[3,0],[0,3]]) },
+  { name: "נצנץ נצנץ כוכב קטן", by: "מנגינה עממית צרפתית, שמוצרט כתב עליה וריאציות", bpm: 96,
+    melody: [...twinkleA, ...twinkleB, ...twinkleA],
+    bass: bars([[3,0],[6,3],[6,3],[0,3],[3,6],[3,0],[3,6],[3,0],[3,0],[6,3],[6,3],[0,3]]) },
+];
+const demo = { on: true, sound: false, piece: 0, t0: 0, lastT: -1, events: [], byHand: {}, lines: [] };
+function demoBuild() {
+  const p = PIECES[demo.piece], beat = 60 / p.bpm, ev = [];
+  for (const [part, hand, line] of [[p.melody, "Right", 0], [p.bass, "Left", 1]]) {
+    let t = 0;
+    for (const [zone, beats] of part) { ev.push({ t, hand, line, zone }); t += beats * beat; }
+  }
+  ev.sort((a, b) => a.t - b.t);
+  demo.events = ev;
+  demo.byHand = { Right: ev.filter(e => e.hand === "Right"), Left: ev.filter(e => e.hand === "Left") };
+  const mk = (id, a, b, inst) => ({ a, b, id, inst, note: 0, born: 0, pluckT: 0, amp: 0, last: {}, near: null });
+  // side by side so the hands never cross: bass on the left for the left hand, melody on the right
+  demo.lines = [mk(-1, [570, 330], [1210, 330], "harp"), mk(-2, [70, 330], [497, 330], "bass")];
+  demo.t0 = performance.now() + 900; demo.lastT = -1;
+}
+const ease = u => u * u * (3 - 2 * u), clamp01 = u => Math.max(0, Math.min(1, u));
+function demoTip(hand, t) {
+  const evs = demo.byHand[hand], D = 40;
+  const at = e => { const l = demo.lines[e.line], tc = (e.zone + 0.5) / ZONES; return [l.a[0] + (l.b[0] - l.a[0]) * tc, l.a[1] + (l.b[1] - l.a[1]) * tc]; };
+  const side = k => k < 0 ? -1 : (k % 2 === 0 ? 1 : -1);   // strokes alternate down and up, like a real player
+  let i = -1; while (i + 1 < evs.length && evs[i + 1].t <= t) i++;
+  const cur = evs[Math.max(0, i)], nxt = evs[i + 1], [cx, cy] = at(cur);
+  if (!nxt) return [cx, cy + side(i) * D];
+  const [nx, ny] = at(nxt), from = i >= 0 ? cur.t : nxt.t - 1;
+  const mv = ease(clamp01((t - from - 0.05) / Math.max(0.05, nxt.t - from - 0.17)));
+  const cr = ease(clamp01((t - (nxt.t - 0.09)) / 0.18));   // crosses the string exactly on the beat
+  return [cx + (nx - cx) * mv, cy + (ny - cy) * mv + (side(i) + (side(i + 1) - side(i)) * cr) * D];
+}
+function demoHand(hand, tip) {   // a pointing hand: index straight, the other fingers folded
+  const HS = 1.4, sx = hand === "Right" ? 1 : -1, w = [tip[0] + 28 * sx * HS, tip[1] + 166 * HS];
+  const P = (dx, dy) => [w[0] + dx * sx * HS, w[1] + dy * HS];
+  const curl = (mx, my) => [P(mx, my), P(mx, my - 26), P(mx - 6, my - 14), P(mx - 6, my)];
+  const pts = [w, P(-22, -22), P(-40, -44), P(-46, -62), P(-38, -76),
+               P(-24, -88), P(-26, -122), P(-27, -146), [tip[0], tip[1]],
+               ...curl(-4, -94), ...curl(14, -88), ...curl(30, -76)];
+  return pts.map(unpx);
+}
+function demoFrame() {
+  if (!demo.on) return;
+  requestAnimationFrame(demoFrame);
+  const W = canvas.width, H = canvas.height, now = performance.now();
+  let t = (now - demo.t0) / 1000;
+  const end = demo.events[demo.events.length - 1].t + 2;
+  if (t > end) { demo.piece = (demo.piece + 1) % PIECES.length; demoBuild(); t = (now - demo.t0) / 1000; }
+  const keepLines = lines, keepMode = mode;
+  lines = demo.lines; mode = "play"; scaleOverride = "major";
+  for (const e of demo.events) {
+    if (e.t <= demo.lastT || e.t > t) continue;
+    const l = demo.lines[e.line], tc = (e.zone + 0.5) / ZONES, semi = posSemi(l, tc);
+    if (demo.sound) pluckSound(semi, 0.72, ((l.a[0] + l.b[0]) / W) - 1, l.inst);
+    l.lastSemi = semi; l.pluckT = now; l.amp = 14 * (demo.byHand[e.hand].indexOf(e) % 2 === 0 ? 1 : -1);
+  }
+  demo.lastT = t;
+  const g = ctx.createRadialGradient(W / 2, H * 0.6, 50, W / 2, H * 0.6, W * 0.7);
+  g.addColorStop(0, "#1a2030"); g.addColorStop(1, "#0b0d12");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (const k of TIPS) { fingerOpen["Right" + k] = k === 8; fingerOpen["Left" + k] = k === 8; }
+  drawLines();
+  for (const hand of ["Left", "Right"]) drawHand(demoHand(hand, demoTip(hand, Math.max(0, t))), hand);
+  lines = keepLines; mode = keepMode; scaleOverride = null;
+  const p = PIECES[demo.piece];
+  ctx.textAlign = "center";
+  ctx.font = "800 26px Heebo, sans-serif"; ctx.fillStyle = "#ffffff";
+  ctx.fillText("מנגן עכשיו: " + p.name, W / 2, H - 58);
+  ctx.font = "500 16px Heebo, sans-serif"; ctx.fillStyle = "rgba(232,236,243,.75)";
+  ctx.fillText(p.by + (demo.sound ? "" : " · ההדגמה שקטה, לחץ \"השמע את ההדגמה\""), W / 2, H - 30);
+}
+function demoStop() {
+  demo.on = false;
+  for (const k in fingerOpen) delete fingerOpen[k];
+}
+$("demoSound").onclick = () => {
+  demo.sound = !demo.sound;
+  if (demo.sound) { initAudio(); prefetch("harp", false); prefetch("bass", false); }
+  $("demoSound").textContent = demo.sound ? "השתק את ההדגמה" : "השמע את ההדגמה";
+};
+$("demoNext").onclick = () => { demo.piece = (demo.piece + 1) % PIECES.length; demoBuild(); };
+demoBuild();
+requestAnimationFrame(demoFrame);
+
+setMode("edit");
+renderList(true);
+</script>
+</body>
+</html>
