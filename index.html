@@ -130,6 +130,61 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
 .hadd button{font-size:12.5px;padding:7px 4px}
 .wz-sum{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.7;margin:0}
 .wz-sum li{margin-inline-start:16px}
+.course-card{border-color:rgba(91,227,140,.55)!important}
+.cr-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cr-top .card-h{margin:0}
+.cr-who{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.cr-who button{font-size:11.5px;padding:3px 8px}
+.cr-bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0 10px}
+.cr-bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .4s}
+.cr-stage{margin:6px 0 2px;font-size:16px;font-weight:800;line-height:1.35}
+.cr-dots{display:flex;gap:5px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:6px 0 8px}
+.cr-dots b{width:13px;height:13px;border-radius:50%;border:2px solid var(--ok);display:inline-block}
+.cr-dots b.on{background:var(--ok)}
+.cm-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cm-head h2{margin:0}
+.cm-head button{padding:6px 12px}
+.cm-who{font-size:13px;color:var(--muted);margin:2px 0 0}
+.cm-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:14px 0 12px}
+.cm-stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.cm-stat b{display:block;font-size:18px;line-height:1.3}
+.cm-stat span{font-size:12px;color:var(--muted)}
+.cm-acts{display:flex;gap:8px;flex-wrap:wrap}
+.cm-acts .go{background:var(--ok);color:#06210f;border-color:transparent;font-weight:800}
+.cm-unit h3{margin:18px 0 8px;font-size:15px}
+.cm-unit h3 small{color:var(--muted);font-weight:400;margin-inline-start:8px;font-size:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:8px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;text-align:right;gap:3px;padding:10px 12px;border-radius:12px;min-height:94px}
+.tile .tn{font-size:11.5px;color:var(--muted);font-weight:700;display:flex;justify-content:space-between;width:100%}
+.tile b{font-size:14px}
+.tile small{font-size:11.5px;color:var(--muted);font-weight:400;line-height:1.45}
+.tile.done{border-color:rgba(91,227,140,.55)}
+.tile.cur{border-color:var(--right);box-shadow:0 0 0 1px var(--right)}
+.tile:disabled{opacity:.42;cursor:not-allowed}
+.cm-foot{margin-top:18px}
+button.danger{color:#ff8a8a}
+button.danger.armed{background:#c0392b;color:#fff;border-color:transparent}
+.prof-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:12px 0}
+.prof{display:flex;flex-direction:column;align-items:flex-start;text-align:right;gap:3px;padding:12px 14px;border-radius:12px}
+.prof b{font-size:16px}
+.prof small{font-size:12px;color:var(--muted);font-weight:400}
+.prof.cur{border-color:var(--ok)}
+.prof-h{margin:18px 0 0;font-size:16px}
+.vid-box{width:min(980px,100%)}
+.vid-box video{width:100%;border-radius:10px;background:#000;margin:10px 0}
+.home-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(860px,100%);margin-top:6px}
+.hcard{display:flex;flex-direction:column;align-items:flex-start;text-align:right;gap:5px;padding:14px 16px;border-radius:14px;min-height:118px;background:rgba(22,26,34,.94)}
+.hcard .hi{font-size:24px;line-height:1}
+.hcard b{font-size:16px}
+.hcard small{font-size:12.5px;color:var(--muted);font-weight:400;line-height:1.5}
+.hcard:hover,.hcard:focus-visible{border-color:var(--ok)}
+.hcard.main{border-color:var(--right)}
+.hcard.learn{border-color:rgba(91,227,140,.6)}
+.hcard:disabled{opacity:.5;cursor:wait}
+.home-status{font-weight:700;color:var(--ok)!important}
+.overlay.home{background:rgba(13,15,20,.86)}
+@media (max-width:900px){.home-menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.home-menu{grid-template-columns:1fr}}
 .lay-io{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
 .lay-io button{font-size:12.5px;padding:8px 4px}
 @media (max-width:700px){.hands,.wz-top{grid-template-columns:1fr}}
@@ -172,7 +227,6 @@ body[data-mode=edit] .stage{border-color:var(--right);box-shadow:0 0 0 1px var(-
 .overlay h1{font-size:clamp(24px,3vw,36px)}
 .overlay p{font-size:14px}
 .demo-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.vid-link{font-weight:600;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:10px 18px;text-decoration:none}
 .coach{white-space:normal;max-width:min(92%,760px);text-align:center}
 #coach button{font-size:13px;padding:6px 10px;flex:none}
 .fold summary{cursor:pointer;font-weight:600;color:var(--muted);font-size:15px}
@@ -258,6 +312,39 @@ button:disabled{opacity:.45;cursor:default}
     </div>
   </div>
 </div>
+<div class="modal" id="profModal" hidden role="dialog" aria-modal="true" aria-labelledby="profTitle">
+  <div class="modal-box">
+    <div class="cm-head"><h2 id="profTitle">כניסה לפרופיל</h2><button id="profClose" aria-label="סגור">✕</button></div>
+    <p class="hint" style="margin-top:6px">בחר את השם שלך, או צור פרופיל חדש. לכל פרופיל יש פריסות והתקדמות בקורס משלו. הפרופילים נשמרים בדפדפן הזה, במחשב הזה, בלי סיסמה. כדי להעביר פריסות למחשב אחר, השתמש ב"גיבוי לקובץ".</p>
+    <div class="prof-list" id="profList"></div>
+    <p class="hint" id="profEmpty">עוד אין פרופילים. צור את הראשון:</p>
+    <div class="lay-save"><input id="profName" type="text" maxlength="30" placeholder="השם שלך" aria-label="שם לפרופיל חדש"><button id="profAdd">צור פרופיל</button></div>
+    <div id="profLays" hidden>
+      <h3 id="profLaysTitle" class="prof-h"></h3>
+      <div class="prof-list" id="profLayList"></div>
+      <p class="hint" id="profLaysEmpty">עוד אין פריסות שמורות בפרופיל הזה. אפשר ליצור אחת עכשיו:</p>
+      <div class="mact"><button id="profLaysAuto" class="go">✨ פריסה אוטומטית</button><button id="profLaysBuild">🖐 בנה בעצמך</button></div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="courseModal" hidden role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+  <div class="modal-box wz">
+    <div class="cm-head"><div><h2 id="cmTitle">🎓 למד לנגן: מפת הקורס</h2><p class="cm-who"><span id="cmWho"></span> <button id="cmSwitch" style="font-size:11.5px;padding:3px 8px">החלף פרופיל</button></p></div><button id="cmClose" aria-label="סגור">✕</button></div>
+    <p class="hint" style="margin-top:8px;font-size:13px">35 שלבים קטנים, מהפריטה הראשונה ועד מנגינה שלמה בשתי ידיים ועל שלושה מיתרים. כל שלב בנוי מסבבים קצרים. המערכת זוכרת איפה טעית ומתרגלת איתך בדיוק את זה, ועוברת לשלב הבא רק כשאתה שולט בשלב.</p>
+    <div class="cm-stats" id="cmStats"></div>
+    <div class="cm-acts"><button id="cmGo" class="go"></button><button id="cmReview">🔁 חזרה חכמה על התווים הקשים</button></div>
+    <p class="fwarn" id="cmWarn" style="color:var(--muted)"></p>
+    <div id="cmUnits"></div>
+    <div class="cm-foot"><button id="cmReset" class="danger">אפס את ההתקדמות</button></div>
+  </div>
+</div>
+<div class="modal" id="vidModal" hidden role="dialog" aria-modal="true" aria-labelledby="vidTitle">
+  <div class="modal-box vid-box">
+    <div class="cm-head"><h2 id="vidTitle">סרטון הדרכה</h2><button id="vidClose" aria-label="סגור">✕</button></div>
+    <video id="vidPlayer" src="tutorial.mp4" controls preload="metadata" playsinline></video>
+    <p class="hint">הסרטון מראה איך בונים מיתרים, בוחרים כלים, מנגנים ומתאמנים. הכפתורים החדשים, כמו הקורס, הפרופילים והאשף, עוד לא מופיעים בו.</p>
+  </div>
+</div>
 <div class="app">
   <div class="stage" id="stage">
     <video id="video" playsinline muted></video>
@@ -269,20 +356,48 @@ button:disabled{opacity:.45;cursor:default}
       <span id="coachText">הרם את יד ימין</span>
       <button id="tourSkip" hidden>דלג על המדריך</button>
     </div>
-    <div class="overlay" id="overlay">
+    <div class="overlay home" id="overlay">
       <h1>ידיים באוויר</h1>
-      <p>כלי נגינה שמנגנים עליו באוויר, בידיים מול המצלמה. כל העיבוד קורה במחשב שלך, ושום וידאו לא נשלח החוצה.</p>
-      <div class="demo-row">
-        <button class="primary" id="startBtn">הפעל מצלמה</button>
-        <button id="demoSound">השמע את ההדגמה</button>
-        <button id="demoNext">יצירה אחרת</button>
-        <a class="vid-link" href="tutorial.mp4" target="_blank" rel="noopener">▶ סרטון הדרכה</a>
+      <p id="homeSub">כלי נגינה שמנגנים עליו באוויר, בידיים מול המצלמה. כל העיבוד קורה במחשב שלך, ושום וידאו לא נשלח החוצה. במה תרצה להתחיל?</p>
+      <div class="home-menu" id="homeMenu">
+        <button class="hcard main" id="hBuild"><span class="hi" aria-hidden="true">🖐</span><b>בנה את כלי המיתרים שלך</b><small>מפעילים מצלמה, ומותחים מיתרים באוויר בין שתי הידיים.</small></button>
+        <button class="hcard" id="hAuto"><span class="hi" aria-hidden="true">✨</span><b>פריסה אוטומטית</b><small>עונים על כמה שאלות, והמערכת בונה את המיתרים בשבילך.</small></button>
+        <button class="hcard" id="hLayouts"><span class="hi" aria-hidden="true">📂</span><b>הפריסות שלי</b><small>נכנסים לפרופיל שלך, ובוחרים כלי ששמרת קודם.</small></button>
+        <button class="hcard learn" id="hCourse"><span class="hi" aria-hidden="true">🎓</span><b>למד לנגן</b><small>קורס מאפס ב-35 שלבים קטנים, עם מעקב אחרי ההתקדמות שלך.</small></button>
+        <button class="hcard" id="hDemo"><span class="hi" aria-hidden="true">🔊</span><b>השמע הדגמה</b><small>ידיים וירטואליות מנגנות מנגינה מוכרת, כדי לשמוע איך זה נשמע.</small></button>
+        <button class="hcard" id="hVideo"><span class="hi" aria-hidden="true">▶</span><b>סרטון הדרכה</b><small>ארבע דקות על בנייה, כלים, נגינה ואימון.</small></button>
+      </div>
+      <p id="homeStatus" class="home-status" hidden></p>
+      <div class="demo-row" id="homeDemoBar" hidden>
+        <button id="demoNext">החלף מנגינה</button>
+        <button id="demoBack">חזרה לתפריט</button>
       </div>
       <p id="err" class="hint" hidden></p>
     </div>
   </div>
 
   <aside class="side">
+    <div class="card course-card" id="courseCard">
+      <div class="cr-top"><h2 class="card-h">🎓 למד לנגן</h2><span class="cr-who"><span id="crWho"></span><button id="crWhoBtn">כניסה</button></span></div>
+      <div id="crIdle">
+        <div class="cr-bar"><i id="crBar"></i></div>
+        <p class="hint" id="crProg"></p>
+        <button id="crGo" class="auto-btn" style="background:var(--ok);color:#06210f"></button>
+        <button id="crMapBtn" class="wide-btn" style="margin-top:6px">מפת הקורס וההתקדמות</button>
+      </div>
+      <div id="crLive" hidden>
+        <p class="cr-stage" id="crStage"></p>
+        <p class="hint" id="crRound"></p>
+        <div class="cr-dots" id="crDots"></div>
+        <p class="tr-msg" id="crMsg"></p>
+        <button id="crStart" class="auto-btn" style="background:var(--ok);color:#06210f;margin-top:0">התחל</button>
+        <div class="lv-acts">
+          <button id="crAgain">שלב מחדש</button>
+          <button id="crMap2">מפת הקורס</button>
+          <button id="crExit">צא מהקורס</button>
+        </div>
+      </div>
+    </div>
     <div class="card">
       <div class="seg" role="group" aria-label="מצב">
         <button id="modeEdit" data-m="edit" aria-pressed="true">עריכה</button>
@@ -451,7 +566,6 @@ const HOLD = 25;           // frames a hand must stay visible to be confirmed
 const smooth = { Right: null, Left: null };
 const worldSeen = { Right: null, Left: null };   // 3D hand model in metres, not affected by perspective
 
-$("startBtn").onclick = start;
 $("swapBtn").onclick = () => { swap = !swap; };
 $("recalBtn").onclick = () => { phase = "right"; holdCount = 0; updateCoach(); };
 $("videoBtn").onclick = () => { showVideo = !showVideo; $("videoBtn").textContent = showVideo ? "הסתר וידאו" : "הצג וידאו"; };
@@ -759,7 +873,7 @@ INST_KEYS.forEach((k, i) => {
 $("toneAc").onclick = e => { setElectric(false); e.currentTarget.blur(); };
 $("toneEl").onclick = e => { setElectric(true); e.currentTarget.blur(); };
 document.addEventListener("keydown", e => {
-  if (e.target.closest && (e.target.closest("input, select, textarea") || !$("autoModal").hidden)) return;
+  if (e.target.closest && (e.target.closest("input, select, textarea") || document.querySelector(".modal:not([hidden])"))) return;
   const m = /^Digit([0-9])$/.exec(e.code);
   const k = m && INST_KEYS[(+m[1] + 9) % 10];   // 1 = first ... 0 = tenth
   if (k) setInstrument(k);
@@ -780,10 +894,15 @@ function stopVoices(l) {
   l.voices = [];
 }
 
+function homeBusy(t) {
+  $("homeStatus").textContent = t; $("homeStatus").hidden = !t;
+  for (const b of document.querySelectorAll("#homeMenu button")) b.disabled = !!t;
+}
 async function start() {
+  if (landmarker) return;
   initAudio();   // must run inside the click, before any await
-  const btn = $("startBtn"), err = $("err");
-  btn.disabled = true; btn.textContent = "טוען מודל…"; err.hidden = true;
+  const err = $("err");
+  homeBusy("טוען את זיהוי הידיים…"); err.hidden = true;
   try {
     const vision = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
     const opts = (delegate) => ({
@@ -794,19 +913,19 @@ async function start() {
     try { landmarker = await HandLandmarker.createFromOptions(vision, opts("GPU")); }
     catch { landmarker = await HandLandmarker.createFromOptions(vision, opts("CPU")); }
 
-    btn.textContent = "פותח מצלמה…";
+    homeBusy("פותח מצלמה… אשר לדפדפן להשתמש בה.");
     const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user", frameRate: { ideal: 60 } }, audio: false });
     video.srcObject = stream;
     await video.play();
     canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-    $("overlay").hidden = true;
+    $("overlay").hidden = true; modalClose(); homeBusy("");
     demoStop();
     $("coach").hidden = false;
     updateCoach();
     requestAnimationFrame(loop);
   } catch (e) {
     console.error(e);
-    btn.disabled = false; btn.textContent = "נסה שוב";
+    homeBusy(""); homeIntent = null;
     err.hidden = false;
     err.textContent = e.name === "NotAllowedError"
       ? "הדפדפן חסם את המצלמה. אפשר גישה למצלמה בסמל המנעול שליד הכתובת ונסה שוב."
@@ -1061,7 +1180,7 @@ function setMode(m) {
 $("modeEdit").onclick = e => { setMode("edit"); e.currentTarget.blur(); };
 $("modePlay").onclick = e => { setMode("play"); e.currentTarget.blur(); };
 document.addEventListener("keydown", e => {
-  if (e.target.closest && (e.target.closest("input, select, textarea") || !$("autoModal").hidden)) return;
+  if (e.target.closest && (e.target.closest("input, select, textarea") || document.querySelector(".modal:not([hidden])"))) return;
   if (e.code === "Space") { e.preventDefault(); setMode(mode === "play" ? "edit" : "play"); }
 });
 
@@ -1250,7 +1369,7 @@ function firePluck(pl) {
     lines.filter(x => x.group === l.group).sort((x, y) => d2(x) - d2(y))
       .forEach((m, i) => i === 0 ? pluckLine(m, tc, vel, s) : setTimeout(() => { if (lines.includes(m)) pluckLine(m, tc, vel, s); }, i * 28));
   } else pluckLine(l, tc, vel, s);
-  lessonPluck(l, tc, key);
+  lessonPluck(l, tc, key, s);
   tourEvent("pluck");
 }
 // called every frame for a fingertip that has a crossing waiting
@@ -1352,6 +1471,7 @@ function drawPreview() {
     ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 22;
     ctx.beginPath(); ctx.moveTo(...p0); ctx.lineTo(...p1); ctx.stroke();
     ctx.globalAlpha = 1;
+    if (les.on && les.course && (!les.hint.names || les.hint.ear)) continue;   // the stage asks you to find it yourself
     const name = semiName(posSemi(l, n.t));
     ctx.font = "800 20px Heebo, sans-serif"; ctx.textAlign = "center";
     const w = ctx.measureText(name).width + 18, bx = n.p[0], by = n.p[1] - 46;
@@ -1422,7 +1542,7 @@ function drawZones(l) {
       ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(x + nx * 12, y + ny * 12); ctx.lineTo(x - nx * 12, y - ny * 12); ctx.stroke();
     }
-    if (L / ZONES < 24) continue;
+    if (L / ZONES < 24 || (les.on && les.course && !les.hint.names)) continue;
     const tm = (i + 0.5) / ZONES, x = l.a[0] + ux * L * tm + nx * 24, y = l.a[1] + uy * L * tm + ny * 24 + 5;
     const name = PC_NAMES[pcOf(scaleUp(open, i))];
     ctx.strokeStyle = "rgba(13,15,20,.85)"; ctx.lineWidth = 4; ctx.strokeText(name, x, y);
@@ -1468,7 +1588,7 @@ function updateCoach() {
   else if (phase === "left") { text.textContent = "יד ימין זוהתה ✓  שלב 2: עכשיו הרם את יד שמאל"; ring.setAttribute("stroke", "#4fd1ff"); $("status").textContent = "מזהה יד שמאל"; coach.hidden = false; }
   else {
     text.textContent = "שתי הידיים זוהו ✓"; ring.setAttribute("stroke", "#5be38c");
-    setTimeout(() => { if (phase !== "play") return; if (!tourDone) tourStart(); else coach.hidden = true; }, 1800);
+    setTimeout(() => { if (phase !== "play") return; if (homeArrive()) { coach.hidden = true; return; } if (!tourDone) tourStart(); else coach.hidden = true; }, 1800);
   }
 }
 // ---------- instrument tools (edit mode) ----------
@@ -1699,9 +1819,10 @@ $("selAll").onclick = () => { for (const l of lines) toolUI.selected.add(l.id); 
 // ---------- saved layouts: kept in this browser, by name ----------
 const LAY_KEY = "airHandsLayouts";
 let layCurId = null, layDelArm = null, layRename = null;
-function layLoadAll() { try { return JSON.parse(localStorage.getItem(LAY_KEY)) || []; } catch { return []; } }
+function layKey() { const p = profCur(); return p ? LAY_KEY + ":" + p.id : LAY_KEY; }
+function layLoadAll() { try { return JSON.parse(localStorage.getItem(layKey())) || []; } catch { return []; } }
 function layStoreAll(all) {
-  try { localStorage.setItem(LAY_KEY, JSON.stringify(all)); return true; }
+  try { localStorage.setItem(layKey(), JSON.stringify(all)); return true; }
   catch { toast("לא הצלחתי לשמור: הדפדפן חוסם שמירה מקומית (למשל בחלון גלישה בסתר)."); return false; }
 }
 const layPack = () => lines.map(l => ({ a: l.a.map(Math.round), b: l.b.map(Math.round), inst: instOf(l), group: l.group ?? null }));
@@ -1747,7 +1868,8 @@ function layDelete(id) {
 function renderLayouts() {
   const all = layLoadAll(), box = $("layList"); box.textContent = "";
   const cur = all.find(x => x.id === layCurId);
-  $("layCur").textContent = cur ? `פריסה פעילה: ${cur.name}. שינויים נשמרים רק כשלוחצים "עדכן".` : "";
+  const who = profCur();
+  $("layCur").textContent = (who ? `הפריסות של ${who.name}. ` : "לא נכנסת לפרופיל, אז הפריסות נשמרות כאורח. ") + (cur ? `פריסה פעילה: ${cur.name}. שינויים נשמרים רק כשלוחצים "עדכן".` : "");
   if (!all.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = "עוד אין פריסות שמורות."; box.append(p); return; }
   for (const it of all) {
     const row = document.createElement("div"); row.className = "lay-row" + (it.id === layCurId ? " cur" : "");
@@ -2041,6 +2163,7 @@ function afBuild() {
   afClose();
   if (name) laySave(name);
   else { renderLayouts(); toast(`נוצרה פריסה של ${ls.length} מיתרים${nG ? ` עם ${nG} אקורדים` : ""}. אפשר לערוך אותה ידנית ולשמור בשם.`); }
+  if (!landmarker || phase !== "play") homeGo("auto");
 }
 $("autoOpen").onclick = afOpen;
 $("afCancel").onclick = afClose;
@@ -2228,7 +2351,7 @@ const songTime = () => audio.currentTime - les.a0;
 const lesLine = i => lines.find(l => l.lesIdx === i);
 const handHe = h => h === "Right" ? "יד ימין" : "יד שמאל";
 const zoneSemi = (l, z) => scaleUp(lengthToSemi(lineLen(l)), z);
-const zn = (i, z) => { const l = lesLine(i); return l ? PC_NAMES[pcOf(zoneSemi(l, z))] : ""; };
+const zn = (i, z) => { const l = lesLine(i); return l ? PC_NAMES[pcOf(zoneSemi(l, z))] + (les.course && z === 7 ? " גבוה" : "") : ""; };
 const strDesc = i => { const l = lesLine(i); return l ? "מיתר ה" + INSTRUMENTS[l.inst].name : ""; };
 const zonePt = (l, z) => { const t = (z + 0.5) / ZONES; return [l.a[0] + (l.b[0] - l.a[0]) * t, l.a[1] + (l.b[1] - l.a[1]) * t]; };
 
@@ -2250,6 +2373,7 @@ function lessonBuild(def) {
 function lessonStart(lv) {
   if (!landmarker || phase !== "play") return toast("האימון יתחיל אחרי שהמצלמה תזהה את שתי הידיים");
   if (les.on) lessonRestore();
+  les.course = false;
   initAudio();
   const def = lessonDef(lv), built = lessonBuild(def);
   if (mode !== "play") setMode("play");
@@ -2266,13 +2390,20 @@ function lessonStart(lv) {
 }
 function lessonRestore() {
   if (les.saved) lines = les.saved.lines;
-  les.saved = null; les.on = false; scaleOverride = null; sideMem.clear();
+  les.saved = null; les.on = false; les.course = false; les.replay = null; scaleOverride = null; sideMem.clear();
+  for (const k in pending) delete pending[k];
+  renderCourse();
 }
-function lessonStop() { lessonRestore(); renderTrain(); toast("האימון הסתיים, והמיתרים שלך חזרו"); }
+function lessonStop() {
+  const wasCourse = les.course;
+  if (wasCourse) crSave();
+  lessonRestore(); renderTrain();
+  toast(wasCourse ? "יצאת מהקורס. ההתקדמות נשמרה, ואפשר להמשיך מאותו מקום." : "האימון הסתיים, והמיתרים שלך חזרו");
+}
 
 function lessonSay(text, cls) {
   les.msg = text; les.msgCls = cls; les.msgT = performance.now();
-  const m = $("trMsg"); m.textContent = text; m.className = "tr-msg " + (cls || "");
+  for (const id of ["trMsg", "crMsg"]) { const m = $(id); m.textContent = text; m.className = "tr-msg " + (cls || ""); }
   if (cls === "bad" || cls === "warn") renderScore();
 }
 function moveHint(l, z, want) {
@@ -2291,8 +2422,10 @@ function lessonSemi(l, tc) {
   return tg ? zoneSemi(l, tg.zone) : null;
 }
 
-function lessonPluck(l, tc, key) {
-  if (!les.on || les.phase !== "play" || l.lesIdx == null) return;
+function lessonPluck(l, tc, key, s) {
+  if (!les.on || l.lesIdx == null) return;
+  if (les.course && ["intro", "summary", "done"].includes(les.phase)) return courseGate();
+  if (les.phase !== "play") return;
   const now = performance.now(), z = zoneOf(tc);
   les.lastPluckT = now; les.pendWarn = null;
   if (now < (les.lockUntil[l.id] || 0)) return;   // a second finger in the same stroke
@@ -2300,21 +2433,36 @@ function lessonPluck(l, tc, key) {
     const step = les.steps[les.i]; if (!step) return;
     const open = step.targets.filter(t => !t.done), tg = open.find(t => t.line === l.lesIdx);
     if (!tg) {
-      return lessonSay(step.targets.some(t => t.line === l.lesIdx)
+      const played = step.targets.some(t => t.line === l.lesIdx);
+      if (les.course && !played) { les.errors++; for (const o of open) courseMiss(o, "wrongStr"); }
+      return lessonSay(played
         ? `את התו ב${strDesc(l.lesIdx)} כבר ניגנת. עכשיו ${zn(open[0].line, open[0].zone)} ב${strDesc(open[0].line)}.`
-        : `זה ${strDesc(l.lesIdx)}. התו הבא הוא ב${strDesc(open[0].line)}, עם ${handHe(lesLine(open[0].line).hand)}.`, "warn");
+        : `זה ${strDesc(l.lesIdx)}. התו הבא הוא ב${strDesc(open[0].line)}, עם ${handHe(lesLine(open[0].line).hand)}.`, les.course ? "bad" : "warn");
     }
-    if (Math.abs(z - tg.zone) > l.snap) {
+    if (tg.dir && s && s !== tg.dir) {
+      les.errors++; courseMiss(tg, "dir");
+      return lessonSay(`פרטת ${s > 0 ? "מלמעלה למטה" : "מלמטה למעלה"}. הפעם ${tg.dir > 0 ? "מלמעלה למטה: התחל עם האצבע מעל המיתר." : "מלמטה למעלה: התחל עם האצבע מתחת למיתר."}`, "bad");
+    }
+    if (!tg.any && Math.abs(z - tg.zone) > l.snap) {
       les.errors++;
+      courseMiss(tg, Math.abs(z - tg.zone) === 1 ? "neighbor" : "far", z);
+      if (les.course && les.hint.ear) { setTimeout(() => { if (les.on && les.course && les.steps[les.i] === step) courseEar(); }, 900);
+        return lessonSay(`זה ${zn(tg.line, z)}, לא התו ששמעת. הקשב שוב.${tg.err >= 2 ? " העיגול הירוק מראה איפה הוא." : ""}`, "bad"); }
       return lessonSay(`ניגנת ${zn(tg.line, z)} במקום ${zn(tg.line, tg.zone)}. ${moveHint(l, z, tg.zone)}`, "bad");
     }
-    tg.done = true; les.lockUntil[l.id] = now + 180; les.flash = { l, z: tg.zone, t: now };
+    let note = "";
+    if (les.course && course.st?.precise && !tg.any) {
+      const off = tc * ZONES - (tg.zone + 0.5);
+      if (Math.abs(off) > 0.3) { courseMiss(tg, "offcenter", null, off); note = `, אבל קרוב לקצה ה${off < 0 ? "שמאלי" : "ימני"} של המשבצת. כוון לאמצע.`; }
+    }
+    tg.done = true; les.lockUntil[l.id] = now + 180; les.flash = { l, z: tg.any ? zoneOf(tc) : tg.zone, t: now };
+    const nm = tg.any ? "" : zn(tg.line, tg.zone);
     if (open.length > 1) {
       const o = open.find(t => !t.done);
-      lessonSay(`✓ ${zn(tg.line, tg.zone)}. עכשיו גם ${zn(o.line, o.zone)} ב${strDesc(o.line)}.`, "ok");
+      lessonSay(`✓ ${nm}${note ? note : `. עכשיו גם ${zn(o.line, o.zone)} ב${strDesc(o.line)}.`}`, note ? "warn" : "ok");
     } else {
       les.i++; les.stepT = now; les.hits++;
-      lessonSay("✓ " + ["יפה!", "מצוין!", "נכון!", "בדיוק!"][les.i % 4], "ok");
+      lessonSay(note ? `✓ ${nm}${note}` : "✓ " + ["יפה!", "מצוין!", "נכון!", "בדיוק!"][les.i % 4], note ? "warn" : "ok");
       if (les.i >= les.steps.length) lessonDone();
     }
     return renderTrain();
@@ -2324,13 +2472,14 @@ function lessonPluck(l, tc, key) {
                            .sort((x, y) => Math.abs(x.t - st) - Math.abs(y.t - st));
   if (!cands.length) {
     const soon = les.targets.find(t => !t.done && !t.missed && t.line === l.lesIdx && t.t > st);
-    if (soon && soon.t - st < 1.2) { les.errors++; lessonSay("מוקדם מדי. חכה שהעיגול ייסגר על הסימון.", "warn"); }
+    if (soon && soon.t - st < 1.2) { les.errors++; courseIssue("early"); lessonSay("מוקדם מדי. חכה שהעיגול ייסגר על הסימון.", "warn"); }
     return;
   }
   const tg = cands.find(t => Math.abs(z - t.zone) <= l.snap);
-  if (!tg) { les.errors++; return lessonSay(`תו לא נכון: ${zn(l.lesIdx, z)} במקום ${zn(l.lesIdx, cands[0].zone)}. ${moveHint(l, z, cands[0].zone)}`, "bad"); }
+  if (!tg) { les.errors++; courseMiss(cands[0], Math.abs(z - cands[0].zone) === 1 ? "neighbor" : "far", z); return lessonSay(`תו לא נכון: ${zn(l.lesIdx, z)} במקום ${zn(l.lesIdx, cands[0].zone)}. ${moveHint(l, z, cands[0].zone)}`, "bad"); }
   tg.done = true; les.hits++; les.lockUntil[l.id] = now + 150; les.flash = { l, z: tg.zone, t: now };
   const d = st - tg.t;
+  if (Math.abs(d) >= 0.15) courseIssue(d < 0 ? "early" : "late");
   lessonSay(Math.abs(d) < 0.1 ? "✓ בדיוק בזמן!" : d < 0 ? "✓ קצת מוקדם" : "✓ קצת מאוחר", "ok");
   renderTrain();
 }
@@ -2348,6 +2497,7 @@ function trainLost(key) {
 function lessonWarn(reason, key) { trainReject(reason, null, key); }
 
 function lessonDone() {
+  if (les.course) return courseRoundDone();
   les.phase = "done";
   const N = les.targets.length, timed = les.def.timed;
   const pct = timed ? Math.round(100 * les.hits / N) : Math.round(100 * N / (N + les.errors));
@@ -2380,7 +2530,7 @@ function lessonTick(now) {
     if (les.phase === "count" && st >= -0.05) { les.phase = "play"; renderTrain(); }
     if (les.phase === "play") {
       for (const tg of les.targets) if (!tg.done && !tg.missed && st > tg.t + WIN) {
-        tg.missed = true; les.missed++;
+        tg.missed = true; les.missed++; courseIssue("miss");
         lessonSay(`פוספס: ${zn(tg.line, tg.zone)} ב${strDesc(tg.line)}`, "bad"); renderTrain();
       }
       if (st > les.endT + 0.8) lessonDone();
@@ -2389,13 +2539,14 @@ function lessonTick(now) {
   if (les.phase === "play" && les.pendWarn && now - les.pendWarn.t > 350) {
     const w = les.pendWarn; les.pendWarn = null;
     // a folded finger crossing just after (or before) a good pluck is the rest of the same hand, not a miss
-    if (les.lastPluckT < w.t - 600 && now - les.lastWarnT > 1500) { les.lastWarnT = now; lessonSay("לא נקלט. " + MISS[w.reason](w.key), "bad"); }
+    if (les.lastPluckT < w.t - 600 && now - les.lastWarnT > 1500) { les.lastWarnT = now; courseIssue(w.reason); lessonSay("לא נקלט. " + MISS[w.reason](w.key), "bad"); }
   }
-  if (les.phase === "play" && !les.def.timed && now - les.stepT > 12000) {
+  if (les.phase === "play" && !les.def.timed && now - les.stepT > 12000 && !(les.course && !les.hint.circle)) {
     les.stepT = now;
     lessonSay("לא זוהתה פריטה. העבר את קצה האצבע המורה דרך העיגול הירוק, מצד אחד של המיתר לצד השני, ושמור את האצבע ישרה.", "warn");
   }
-  if (les.phase === "done" && les.replay) {   // play back what you just played, in time
+  courseTick(now);
+  if ((les.phase === "done" || les.phase === "summary") && les.replay) {   // play back what you just played, in time
     const r = les.replay, st = (now - r.t0) / 1000;
     while (r.k < les.targets.length && les.targets[r.k].t <= st) {
       const tg = les.targets[r.k++], l = lesLine(tg.line);
@@ -2497,6 +2648,7 @@ function lessonMarks() {
     const u = (now - les.flash.t) / 450;
     ringAt(zonePt(les.flash.l, les.flash.z), 30 + u * 50, GREEN, 6, 1 - u, null);
   }
+  if (les.course && courseMarks()) return;
   if (les.phase === "intro") {
     const s = les.steps[0];
     if (s) { pairMarks(s, 0.45, "התו הראשון"); if (s.targets.length > 1) pairNote(s.targets, 0.7); }
@@ -2546,6 +2698,7 @@ function wrapText(text, maxW) {
   return out;
 }
 function lessonText() {
+  if (les.course) { const c = courseText(); if (c) return c; }
   const d = les.def, N = les.steps.length;
   if (les.phase === "intro") return [`רמה ${d.name}: ${d.piece}`, d.intro];
   if (les.phase === "count") {
@@ -2583,7 +2736,7 @@ function lessonBanner() {
   ctx.font = "800 29px Heebo, sans-serif"; ctx.fillStyle = "#ffffff"; ctx.fillText(title, W / 2, y0 + 40);
   ctx.font = "500 19px Heebo, sans-serif"; ctx.fillStyle = "rgba(232,236,243,.92)";
   rows.forEach((r, k) => ctx.fillText(r, W / 2, y0 + 72 + k * 27));
-  if (les.phase === "intro") {   // how long until it starts
+  if (les.phase === "intro" && !les.course) {   // how long until it starts
     const u = 1 - Math.max(0, les.introUntil - now) / INTRO_MS[les.def.lv];
     ctx.fillStyle = "rgba(255,255,255,.15)"; ctx.fillRect(x0 + 24, y0 + bh - 10, bw - 48, 4);
     ctx.fillStyle = "#ffb347"; ctx.fillRect(x0 + bw - 24 - (bw - 48) * u, y0 + bh - 10, (bw - 48) * u, 4);
@@ -2593,7 +2746,7 @@ function lessonBanner() {
     ctx.fillStyle = GREEN; ctx.fillRect(x0 + bw - 24 - (bw - 48) * u, y0 + bh - 10, (bw - 48) * u, 4);
   }
   const age = now - les.msgT;
-  if (les.msg && age < 2800 && les.phase !== "done") {   // feedback on the last pluck
+  if (les.msg && age < 2800 && les.phase !== "done" && les.phase !== "summary") {   // feedback on the last pluck
     ctx.globalAlpha = Math.min(1, (2800 - age) / 500);
     ctx.font = "700 20px Heebo, sans-serif";
     const col = { ok: GREEN, bad: "#ff8a8a", warn: "#ffb347" }[les.msgCls] || "#ffffff";
@@ -2608,9 +2761,10 @@ function lessonBanner() {
 }
 // the tune as a row of note names, read right to left: green = played, white = now, grey = still to come
 function notesStrip(W, H) {
+  if (les.course && (les.phase === "summary" || les.phase === "done" || (les.phase === "intro" && les.round?.n === 1))) return;
   let items, cur;
   if (!les.def.timed) {
-    items = les.steps.map((s, k) => ({ label: s.targets.map(t => zn(t.line, t.zone)).join("+"), st: k < les.i ? "done" : k === les.i ? "now" : "todo" }));
+    items = les.steps.map((s, k) => ({ label: s.targets.some(t => t.any) ? "●" : les.course && les.hint.ear && k >= les.i ? "?" : s.targets.map(t => zn(t.line, t.zone)).join("+"), st: k < les.i ? "done" : k === les.i ? "now" : "todo" }));
     cur = les.phase === "done" ? items.length - 1 : les.i;
   } else {
     const mel = les.targets.filter(t => t.line === 0), st = les.phase === "play" ? songTime() : -1;
@@ -2636,6 +2790,7 @@ function notesStrip(W, H) {
 
 // ---- side panel ----
 function renderTrain() {
+  if (les.on && les.course) { $("lvBtns").hidden = true; $("lvHint").hidden = true; $("trBox").hidden = true; renderCourse(); return; }
   $("lvBtns").hidden = les.on; $("lvHint").hidden = les.on; $("trBox").hidden = !les.on;
   if (!les.on) return;
   const [title] = lessonText();
@@ -2646,6 +2801,7 @@ function renderTrain() {
 }
 function renderScore() {
   if (!les.on) return;
+  if (les.course) return renderCourse();
   $("trScore").textContent = les.def.timed
     ? `נקלטו ${les.hits} · פוספסו ${les.missed} · מתוך ${les.targets.length} תווים`
     : `${les.i} מתוך ${les.steps.length} תווים · ${les.errors === 0 ? "בלי טעויות" : les.errors === 1 ? "טעות אחת" : les.errors + " טעויות"}`;
@@ -2966,18 +3122,637 @@ function demoFrame() {
   ctx.font = "800 26px Heebo, sans-serif"; ctx.fillStyle = "#ffffff";
   ctx.fillText("מנגן עכשיו: " + p.name, W / 2, H - 58);
   ctx.font = "500 16px Heebo, sans-serif"; ctx.fillStyle = "rgba(232,236,243,.75)";
-  ctx.fillText(p.by + (demo.sound ? "" : " · ההדגמה שקטה, לחץ \"השמע את ההדגמה\""), W / 2, H - 30);
+  ctx.fillText(p.by, W / 2, H - 30);
 }
 function demoStop() {
   demo.on = false;
   for (const k in fingerOpen) delete fingerOpen[k];
 }
-$("demoSound").onclick = () => {
-  demo.sound = !demo.sound;
-  if (demo.sound) { initAudio(); prefetch("harp", false); prefetch("bass", false); }
-  $("demoSound").textContent = demo.sound ? "השתק את ההדגמה" : "השמע את ההדגמה";
-};
 $("demoNext").onclick = () => { demo.piece = (demo.piece + 1) % PIECES.length; demoBuild(); };
+// ---------- learner profiles: each one keeps its own layouts and course progress, in this browser ----------
+function profAll() { try { const p = JSON.parse(localStorage.getItem("airHandsProfiles")); if (p && Array.isArray(p.list)) return p; } catch {} return { list: [], cur: null }; }
+function profStore(p) { try { localStorage.setItem("airHandsProfiles", JSON.stringify(p)); return true; } catch { toast("הדפדפן חוסם שמירה מקומית (למשל בחלון גלישה בסתר), ולכן אי אפשר לשמור פרופיל."); return false; } }
+function profCur() { const p = profAll(); return p.list.find(x => x.id === p.cur) || null; }
+function profCreate(name) {
+  name = (name || "").trim().slice(0, 30);
+  if (!name) { toast("כתוב שם לפרופיל"); return null; }
+  const p = profAll();
+  if (p.list.some(x => x.name === name)) { toast(`כבר יש פרופיל בשם "${name}". בחר אותו מהרשימה.`); return null; }
+  const it = { id: "P" + Date.now().toString(36), name, created: Date.now() };
+  // the first profile takes the layouts saved before profiles existed
+  if (!p.list.length) { try { const old = localStorage.getItem("airHandsLayouts"); if (old) localStorage.setItem("airHandsLayouts:" + it.id, old); } catch {} }
+  p.list.push(it); p.cur = it.id;
+  if (!profStore(p)) return null;
+  return it;
+}
+function profUse(id) { const p = profAll(); if (!p.list.some(x => x.id === id)) return; p.cur = id; profStore(p); CR = crLoad(); layCurId = null; renderLayouts(); renderCourse(); }
+function profOut() { const p = profAll(); p.cur = null; profStore(p); CR = crLoad(); layCurId = null; renderLayouts(); renderCourse(); }
+
+// ---------- course: learn to play from zero, one small step at a time ----------
+// Every stage is played in rounds. A round counts toward mastery only when it is played at full difficulty;
+// after a failed round comes a round that drills exactly what went wrong, and then a full round again.
+// A stage is mastered after `need` passing rounds in a row.
+const crKey = () => { const p = profCur(); return p ? "airHandsCourse:" + p.id : null; };
+function crLoad() {
+  const k = crKey(), base = { v: 1, cur: 0, max: 0, stages: {}, skills: {}, time: 0 };
+  if (!k) return base;
+  try { return Object.assign(base, JSON.parse(localStorage.getItem(k)) || {}); } catch { return base; }
+}
+function crSave() { const k = crKey(); if (!k) return; try { localStorage.setItem(k, JSON.stringify(CR)); } catch {} }
+let CR = crLoad();
+
+const C_STR = {
+  R: { a: [600, 300], b: [1240, 300], inst: "harp", role: "מנגינה", hand: "Right" },
+  L: { a: [80, 470], b: [400, 470], inst: "bass", role: "בס", hand: "Left" },
+  K: { a: [80, 250], b: [400, 250], inst: "kalimba", role: "הרמוניה", hand: "Left" },
+};
+// every course string has C on its blue end (640 px = C4, 320 px = C5; the bass sounds an octave lower)
+const C_SETUPS = {
+  one: [{ a: [440, 360], b: [1080, 360], inst: "harp", role: "המיתר שלך", hand: "Right" }],
+  two: [C_STR.R, C_STR.L],
+  three: [C_STR.R, C_STR.L, C_STR.K],
+};
+const LINE_KEY = ["R", "L", "K"];
+const LINE_NAME = { R: "מיתר הנבל", L: "מיתר הבס", K: "מיתר הקלימבה" };
+const ZN = ["דו", "רה", "מי", "פה", "סול", "לה", "סי", "דו גבוה"];
+const Z = (line, zs, extra) => zs.map(zone => ({ line, zone, ...extra }));
+const seqOf = (zs, beats = 1) => zs.map(z => [z, beats]);
+// tunes in [zone, beats]. Chords per bar as in the intro demo: C, F and G
+const TW = [...twinkleA, ...twinkleB, ...twinkleA];
+const TW_BARS = [[0, 0], [3, 0], [3, 0], [0, 4], [0, 3], [0, 0], [0, 3], [0, 4], [0, 0], [3, 0], [3, 0], [0, 4]];   // [bass root bar start, chord in the middle]
+const C_HARM = { 0: 2, 3: 5, 4: 1 };   // the chord's note on the kalimba: C -> E5, F -> A5, G -> D5
+const twBass = TW_BARS.flatMap(([r]) => [[r, 2], [null, 2]]);
+const twHarm = TW_BARS.flatMap(([, h]) => [[null, 2], [C_HARM[h], 2]]);
+const ODE = PIECES[0].melody, ODE_CH = [0, 4, 0, 4, 0, 4, 0, 0];
+const odeBass = ODE_CH.flatMap(c => [[c, 2], [null, 2]]);
+const odeHarm = ODE_CH.flatMap(c => [[null, 2], [C_HARM[c], 2]]);
+
+const UNITS = ["היכרות עם המיתר", "התווים הראשונים", "דיוק ומנח היד", "מנגינות ראשונות", "קצב", "שתי ידיים", "שלושה מיתרים"];
+// hint: circle = the green circle shows where; labels = note names under the string; name = only the name in the instruction;
+// ear = the app plays the note, you find it by sound
+const CSTAGES = [
+  { u: 0, t: "פריטה ראשונה", g: "להרגיש איך פורטים על מיתר באוויר", set: "one", hint: "circle", gen: "any", len: 6, need: 1, thr: 0.8,
+    x: "הרם את יד ימין מול המיתר. ישר את האצבע המורה וקפל את שאר האצבעות. פריטה היא תנועה קצרה: קצה האצבע עובר דרך המיתר ונעצר ממש אחריו. פרוט 6 פעמים, בכל מקום על המיתר." },
+  { u: 0, t: "מלמעלה ומלמטה", g: "לפרוט בשני הכיוונים", set: "one", hint: "circle", gen: "dir", len: 8, need: 1, thr: 0.8,
+    x: "אפשר לפרוט מלמעלה למטה, וגם מלמטה למעלה. החץ על המיתר מראה מאיזה צד להתחיל. שמור על תנועה קצרה, שנעצרת קרוב למיתר." },
+  { u: 0, t: "נמוך וגבוה", g: "לשמוע איפה הצלילים הנמוכים ואיפה הגבוהים", set: "one", hint: "circle", pool: Z(0, [0, 7]), len: 8, need: 2, snap: 1,
+    x: "המיתר מחולק לשמונה משבצות. בקצה הכחול, משמאל, נמצא הצליל הכי נמוך. בקצה הכתום, מימין, נמצא הצליל הכי גבוה. פרוט בעיגול הירוק, והקשב איך הצליל משתנה." },
+  { u: 1, t: "דו ורה", g: "שני התווים הראשונים", set: "one", hint: "circle", pool: Z(0, [0, 1]), len: 8, need: 2,
+    x: "לכל משבצת יש שם של תו. המשבצת הראשונה, בקצה הכחול, היא דו. המשבצת שאחריה היא רה. העיגול הירוק מראה איפה התו, והשם שלו כתוב עליו." },
+  { u: 1, t: "מי", g: "התו השלישי", set: "one", hint: "circle", pool: Z(0, [0, 1, 2]), newZ: [2], len: 10, need: 2,
+    x: "אחרי רה בא מי, במשבצת השלישית. עכשיו יש שלושה תווים: דו, רה, מי. המערכת תבקש אותם בסדר משתנה." },
+  { u: 1, t: "דו, רה, מי בלי עיגול", g: "למצוא תו לפי השם שלו", set: "one", hint: "labels", pool: Z(0, [0, 1, 2]), len: 10, need: 2,
+    x: "מעכשיו אין עיגול ירוק. שם כל משבצת כתוב מתחת למיתר, וההוראה למעלה אומרת איזה תו לנגן. מצא אותו ופרוט עליו. אם תתקשה, העיגול יחזור לעזור." },
+  { u: 1, t: "פה וסול", g: "שני תווים חדשים", set: "one", hint: "labels", pool: Z(0, [0, 1, 2, 3, 4]), newZ: [3, 4], len: 10, need: 2,
+    x: "אחרי מי באים פה וסול, במשבצת הרביעית והחמישית. חפש אותם לפי השמות שמתחת למיתר. התווים החדשים יופיעו יותר פעמים." },
+  { u: 1, t: "חמישה תווים בעל פה", g: "לנגן בלי לקרוא את השמות", set: "one", hint: "name", pool: Z(0, [0, 1, 2, 3, 4]), len: 10, need: 2,
+    x: "השמות מתחת למיתר נעלמו. זכור: דו בקצה הכחול, ובכל משבצת עולים תו אחד: דו, רה, מי, פה, סול. ספור משבצות מהקצה." },
+  { u: 1, t: "לה, סי ודו גבוה", g: "כל שמונת התווים", set: "one", hint: "labels", pool: Z(0, [0, 1, 2, 3, 4, 5, 6, 7]), newZ: [5, 6, 7], len: 12, need: 2,
+    x: "שלוש המשבצות האחרונות הן לה, סי ודו גבוה. דו גבוה נשמע כמו דו, רק גבוה יותר. עכשיו כל המיתר שלך, והשמות שוב כתובים מתחת." },
+  { u: 1, t: "כל המיתר בעל פה", g: "שמונה תווים בלי עזרה", set: "one", hint: "name", pool: Z(0, [0, 1, 2, 3, 4, 5, 6, 7]), len: 12, need: 2,
+    x: "שוב בלי שמות על המיתר. זכור את הסדר: דו, רה, מי, פה, סול, לה, סי, דו גבוה. אם תטעה פעמיים באותו תו, יופיע עיגול שיעזור לך." },
+  { u: 1, t: "אוזן ראשונה", g: "לזהות תו לפי הצליל", set: "one", hint: "ear", pool: Z(0, [0, 2, 4]), len: 8, need: 2,
+    x: "המערכת תנגן תו אחד: דו, מי או סול. הקשב, ונגן את אותו התו. השמות כתובים מתחת למיתר. הצליל חוזר כל כמה שניות, וגם אחרי כל ניסיון לא נכון." },
+  { u: 1, t: "אוזן: חמישה תווים", g: "להבחין בין תווים קרובים", set: "one", hint: "ear", pool: Z(0, [0, 1, 2, 3, 4]), len: 10, need: 2,
+    x: "עכשיו התו יכול להיות כל אחד מחמשת התווים הראשונים, מדו עד סול. תווים קרובים נשמעים דומים, אז הקשב היטב לפני שאתה פורט." },
+  { u: 2, t: "מרכז המשבצת", g: "לפרוט בדיוק", set: "one", hint: "circle", pool: Z(0, [0, 1, 2, 3, 4, 5, 6, 7]), len: 10, need: 2, thr: 0.8, precise: true,
+    x: "פריטה בקצה של משבצת יכולה ליפול על התו שליד. בשלב הזה צריך לפגוע במרכז המשבצת, בתוך העיגול. פריטה קרובה לקצה תתקבל, אבל לא תיחשב הצלחה מלאה." },
+  { u: 2, t: "אצבע ישרה ויד יציבה", g: "מנח יד נכון", set: "one", hint: "labels", gen: "repeat", pool: Z(0, [0, 1, 2, 3, 4, 5, 6]), len: 12, need: 2, maxClosed: 1,
+    x: "שמור את האצבע המורה ישרה עד הסוף ואת שאר האצבעות מקופלות. הזז רק את כף היד, בתנועה קטנה. כל תו חוזר שלוש פעמים ברצף. המטרה: בלי פריטות שלא נקלטו." },
+  { u: 2, t: "קפיצות גדולות", g: "לעבור בין תווים רחוקים", set: "one", hint: "labels", gen: "jumps", pool: Z(0, [0, 1, 2, 3, 4, 5, 6, 7]), len: 12, need: 2,
+    x: "בשירים צריך לקפוץ בין תווים רחוקים, כמו דו וסול. הזז את היד מעל המיתר, לא דרכו, ופרוט רק כשאתה מעל המשבצת הנכונה." },
+  { u: 2, t: "סולם עולה ויורד", g: "כל התווים ברצף", set: "one", hint: "labels", song: [[0, seqOf([0, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 0])]], need: 2,
+    x: "סולם הוא כל התווים בסדר: מדו עד דו גבוה, ובחזרה. זו בדיוק התנועה שתצטרך במנגינות. נגן משבצת אחרי משבצת, בלי למהר." },
+  { u: 3, t: "נצנץ: המשפט הראשון", g: "המנגינה הראשונה שלך", set: "one", hint: "circle", song: [[0, twinkleA.slice(0, 7)]], need: 2,
+    x: "עכשיו התווים יוצרים מנגינה: נצנץ נצנץ כוכב קטן. העיגול הירוק מראה כל תו, והתו הבא מסומן בעיגול מקווקו, כדי שתוכל להתכונן אליו." },
+  { u: 3, t: "נצנץ: הבית הראשון", g: "מנגינה שלמה ראשונה", set: "one", hint: "circle", song: [[0, twinkleA]], need: 1,
+    x: "הבית הראשון כולו, 14 תווים. בסוף הסבב תשמע את מה שניגנת, ברצף ובקצב." },
+  { u: 3, t: "נצנץ לפי שמות", g: "לנגן מנגינה לפי שמות התווים", set: "one", hint: "labels", song: [[0, TW]], need: 1,
+    x: "הפעם בלי עיגולים. בתחתית המסך מופיעים שמות התווים של השיר, והתו הנוכחי מודגש בלבן. מצא כל תו לפי השם שלו. זה כל השיר: שלושה משפטים." },
+  { u: 3, t: "יונתן הקטן", g: "שיר שני לפי שמות", set: "one", hint: "labels", song: [[0, yonatan]], need: 1,
+    x: "יונתן הקטן, 24 תווים, לפי השמות בתחתית המסך. שים לב לקפיצות: מסול למי, ומדו לסול." },
+  { u: 3, t: "שיר השמחה", g: "מנגינה של בטהובן", set: "one", hint: "labels", song: [[0, ODE]], need: 1,
+    x: "שיר השמחה של בטהובן, 30 תווים. רוב התווים צמודים זה לזה, אז התנועה קטנה ומדויקת." },
+  { u: 4, t: "פעימה קבועה", g: "לפרוט בדיוק על הנקישה", set: "one", hint: "circle", timed: true, bpm: 60, song: [[0, seqOf([0, 0, 0, 0, 0, 0, 0, 0])]], need: 2, thr: 0.75,
+    x: "מעכשיו השיר לא מחכה לך. תשמע נקישות קבועות. עיגול לבן מתכווץ אל העיגול הירוק, ופורטים ברגע שהוא נסגר. מתחילים בתו אחד: דו." },
+  { u: 4, t: "תווים בקצב", g: "להחליף תווים בלי לאבד את הקצב", set: "one", hint: "circle", timed: true, bpm: 60, song: [[0, seqOf([0, 1, 2, 3, 4, 3, 2, 1, 0])]], need: 2, thr: 0.75,
+    x: "עולים ויורדים: דו, רה, מי, פה, סול ובחזרה, תו בכל נקישה. הזז את היד לתו הבא מיד אחרי הפריטה, כדי להיות מוכן בזמן." },
+  { u: 4, t: "נצנץ בקצב", g: "מנגינה בקצב איטי", set: "one", hint: "circle", timed: true, bpm: 63, song: [[0, twinkleA]], need: 1, thr: 0.8,
+    x: "הבית הראשון של נצנץ, בקצב איטי. אם פספסת תו, אל תעצור: המשך מהתו הבא." },
+  { u: 4, t: "יונתן הקטן בקצב", g: "מנגינה שלמה בקצב", set: "one", hint: "circle", timed: true, bpm: 69, song: [[0, yonatan]], need: 1, thr: 0.8,
+    x: "יונתן הקטן בקצב. אחרי השלב הזה אתה כבר מנגן מנגינה שלמה ביד אחת, בקצב קבוע." },
+  { u: 5, t: "יד שמאל מתעוררת", g: "להכיר את מיתר הבס", set: "two", hint: "circle", pool: Z(1, [0, 2, 4]), len: 10, need: 2,
+    x: "נוסף מיתר בס משמאל, ליד שמאל. התווים בו מסודרים בדיוק כמו במיתר הראשון: דו בקצה הכחול. פרוט באצבע המורה של יד שמאל, ויד ימין נחה." },
+  { u: 5, t: "יד שמאל לפי שמות", g: "למצוא תווים בבס בלי עיגול", set: "two", hint: "labels", pool: Z(1, [0, 1, 2, 3, 4]), len: 10, need: 2,
+    x: "עכשיו בלי עיגול: מצא את התווים במיתר הבס לפי השמות שמתחת למיתר." },
+  { u: 5, t: "ימין, שמאל, ימין", g: "להעביר את המנגינה בין הידיים", set: "two", hint: "labels", gen: "alt", lines: [0, 1], pool: [...Z(0, [0, 1, 2, 3, 4]), ...Z(1, [0, 3, 4])], len: 12, need: 2,
+    x: "התווים עוברים בין הידיים: פעם יד ימין ופעם יד שמאל. בזמן שיד אחת פורטת, השנייה כבר מתכוננת מעל המשבצת הבאה." },
+  { u: 5, t: "שתי ידיים יחד", g: "שני תווים בבת אחת", set: "two", hint: "circle", gen: "pairs", pool: [...Z(0, [0, 1, 2, 3, 4]), ...Z(1, [0, 3, 4])], len: 8, need: 2,
+    x: "שני עיגולים מופיעים יחד, אחד בכל מיתר. פרוט את שניהם, ביחד או אחד מיד אחרי השני. כך נשמע תו של מנגינה עם בס מתחתיו." },
+  { u: 5, t: "נצנץ בשתי ידיים", g: "מנגינה ובס", set: "two", hint: "circle", song: [[0, TW], [1, twBass]], need: 1,
+    x: "נצנץ עם בס: יד ימין מנגנת את המנגינה, ויד שמאל מנגנת תו בס בתחילת כל תיבה. כשיש שני עיגולים, פרוט את שניהם." },
+  { u: 5, t: "שיר השמחה בשתי ידיים", g: "שתי ידיים לפי שמות", set: "two", hint: "labels", song: [[0, ODE], [1, odeBass]], need: 1,
+    x: "שיר השמחה, עם בס ביד שמאל. הפעם בלי עיגולים: שמות התווים בתחתית המסך, והמיתר שצריך לפרוט עליו מואר." },
+  { u: 6, t: "המיתר השלישי", g: "לעבור בין שני מיתרים באותה יד", set: "three", hint: "circle", gen: "alt", lines: [1, 2], pool: [...Z(1, [0, 2, 3, 4]), ...Z(2, [0, 1, 2, 5])], len: 12, need: 2,
+    x: "נוסף מיתר קלימבה מעל מיתר הבס, וגם הוא ליד שמאל. כדי לעבור למיתר השני, הזז את היד בתנועה רצופה: מעבר דרך מיתר בדרך לא מנגן. רק תנועה קצרה שנעצרת ליד המיתר מנגנת." },
+  { u: 6, t: "נצנץ בשלושה מיתרים", g: "מנגינה, בס והרמוניה", set: "three", hint: "circle", song: [[0, TW], [1, twBass], [2, twHarm]], need: 1,
+    x: "נצנץ בשלושה מיתרים: יד ימין מנגנת את המנגינה. יד שמאל מנגנת בס בתחילת כל תיבה, וקלימבה באמצעה. כך נשמעת הרמוניה מלאה." },
+  { u: 6, t: "שיר השמחה בשלושה מיתרים", g: "שלושה מיתרים לפי שמות", set: "three", hint: "labels", song: [[0, ODE], [1, odeBass], [2, odeHarm]], need: 1,
+    x: "שיר השמחה בשלושה מיתרים, לפי השמות בתחתית המסך. יד שמאל עוברת בין הבס לקלימבה בכל תיבה." },
+  { u: 6, t: "הגמר: שיר השמחה בקצב", g: "מנגינה שלמה בשתי ידיים, בקצב", set: "three", hint: "circle", timed: true, bpm: 56, song: [[0, ODE], [1, odeBass], [2, odeHarm]], need: 1, thr: 0.75,
+    x: "המבחן האחרון: שיר השמחה בשלושה מיתרים, בקצב קבוע. אם תעבור אותו, אתה מנגן מנגינה שלמה בשתי ידיים." },
+];
+CSTAGES.forEach((s, i) => { s.id = "c" + (i + 1); });
+const REVIEW = { id: "review", u: -1, t: "חזרה חכמה", g: "התווים שהיו לך הכי קשים", set: "one", hint: "name", pool: Z(0, [0, 1, 2, 3, 4, 5, 6, 7]), len: 12, need: 1, review: true,
+  x: "סבב חזרה על התווים שהיו לך הכי קשים עד עכשיו. מה שטעית בו יותר, יופיע יותר. בלי שמות על המיתר." };
+
+const course = { st: null, idx: -1, n: 0, streak: 0, fails: 0, next: null, accs: [], lastTick: 0, pendingIdx: null };
+const HINTS = { circle: { circle: 1, names: 1 }, labels: { circle: 0, names: 1 }, name: { circle: 0, names: 0 }, ear: { circle: 0, names: 1, ear: 1 } };
+const EASIER = { name: "labels", labels: "circle", ear: "ear", circle: "circle" };
+const ckey = t => t.any ? "any" : LINE_KEY[t.line] + t.zone;
+const cz = t => ZN[t.zone] ?? "";
+function skillRec(key, ok) {
+  if (key === "any") return;
+  const s = CR.skills[key] ??= { n: 0, bad: 0, r: [] };
+  s.n++; if (!ok) s.bad++;
+  s.r.push(ok ? 1 : 0); if (s.r.length > 10) s.r.shift();
+}
+const errRate = key => { const s = CR.skills[key]; return s && s.r.length ? 1 - s.r.reduce((a, b) => a + b, 0) / s.r.length : 0.25; };
+function wpick(items, w, avoid) {
+  const c = items.length > 1 && avoid ? items.filter(x => x !== avoid) : items;
+  const ws = c.map(w), tot = ws.reduce((a, b) => a + b, 0);
+  let r = Math.random() * tot;
+  for (let i = 0; i < c.length; i++) { r -= ws[i]; if (r <= 0) return c[i]; }
+  return c[c.length - 1];
+}
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// a drill round: a list of steps, each a list of targets. What went wrong lately comes up more often.
+function drillSteps(st, fix, focus) {
+  const pool = st.pool || [], len = st.len || 10, out = [];
+  const w = it => 1 + 5 * errRate(ckey(it)) + (focus.has(ckey(it)) ? (fix ? 14 : 4) : 0) + (st.newZ && st.newZ.includes(it.zone) ? 2 : 0);
+  if (st.gen === "any") { for (let k = 0; k < len; k++) out.push([{ line: 0, any: true }]); return out; }
+  if (st.gen === "dir") { for (let k = 0; k < len; k++) out.push([{ line: 0, any: true, dir: k % 2 ? -1 : 1 }]); return out; }
+  if (st.gen === "pairs") {
+    const R = pool.filter(x => x.line === 0), L = pool.filter(x => x.line === 1); let a = null, b = null;
+    for (let k = 0; k < len; k++) { a = wpick(R, w, a); b = wpick(L, w, b); out.push([a, b]); }
+    return out;
+  }
+  let last = null;
+  if (st.gen === "repeat") {
+    while (out.length < len) { last = wpick(pool, w, last); for (let r = 0; r < 3 && out.length < len; r++) out.push([last]); }
+    return out;
+  }
+  if (st.gen === "alt") {
+    for (let k = 0; k < len; k++) { const ln = st.lines[k % 2]; last = wpick(pool.filter(x => x.line === ln), w, last); out.push([last]); }
+    return out;
+  }
+  if (st.gen === "jumps") {
+    for (let k = 0; k < len; k++) { const c = pool.filter(x => !last || Math.abs(x.zone - last.zone) >= 3); last = wpick(c.length ? c : pool, w, last); out.push([last]); }
+    return out;
+  }
+  // first every note once (so nothing is skipped), then by weight
+  if (!fix && pool.length <= len * 0.7) for (const it of shuffle([...pool])) { if (it === last && pool.length > 1) continue; out.push([it]); last = it; }
+  while (out.length < len) { last = wpick(pool, w, last); out.push([last]); }
+  return out;
+}
+// after a failed song round: the places that went wrong, slowly, each twice
+function songFixSteps(steps, bad) {
+  const wins = [];
+  for (const k of bad) { const a = Math.max(0, k - 2), b = Math.min(steps.length, k + 2); const lw = wins[wins.length - 1]; if (lw && a <= lw[1]) lw[1] = Math.max(lw[1], b); else wins.push([a, b]); }
+  const out = [];
+  for (const [a, b] of wins) for (let r = 0; r < 2; r++) for (let k = a; k < b; k++) out.push(steps[k].targets.map(t => ({ line: t.line, zone: t.zone })));
+  return out.slice(0, 32);
+}
+
+// where to continue: the stage you were on if it is not mastered yet, else the first open one that is not
+function courseResume() {
+  const max = Math.min(CR.max || 0, CSTAGES.length - 1), cur = CR.cur || 0;
+  if (cur <= max && !CR.stages[CSTAGES[cur].id]?.done) return cur;
+  for (let k = 0; k <= max; k++) if (!CR.stages[CSTAGES[k].id]?.done) return k;
+  return max;
+}
+function courseCanStart() { return landmarker && phase === "play"; }
+function courseStartStage(st) {
+  if (!profCur()) { profOpen("course"); return; }
+  if (!courseCanStart()) {
+    course.pendingIdx = CSTAGES.indexOf(st); homeIntent = "course";
+    if (!landmarker) { toast("מפעילים את המצלמה. אחרי שתי הידיים יזוהו, השלב יתחיל."); start(); }
+    else toast("הרם את שתי הידיים מול המצלמה. השלב יתחיל מיד אחרי שהן יזוהו.");
+    return;
+  }
+  initAudio();
+  if (les.on && !les.course) lessonRestore();
+  if (mode !== "play") setMode("play");
+  if (!les.on) les.saved = { lines };
+  lines = C_SETUPS[st.set].map((d, i) => ({ a: [...d.a], b: [...d.b], id: -200 - i, inst: d.inst, note: 0, born: 0, pluckT: 0, amp: 0,
+    last: {}, near: null, lesIdx: i, snap: st.snap ?? 0, role: d.role, hand: d.hand }));
+  scaleOverride = "major";
+  for (const d of C_SETUPS[st.set]) prefetch(d.inst, false);
+  sideMem.clear(); for (const k in pending) delete pending[k];
+  Object.assign(course, { st, idx: CSTAGES.indexOf(st), n: 0, streak: 0, fails: 0, next: null, accs: [] });
+  if (course.idx >= 0) { CR.cur = course.idx; crSave(); }
+  courseNewRound();
+}
+function courseNewRound() {
+  const st = course.st, nx = course.next || { fix: false, focus: new Set(), bad: [] }, now = performance.now();
+  course.n++;
+  const r = { n: course.n, fix: nx.fix, scaffold: nx.fix && course.fails >= 2, focus: nx.focus, issues: {}, conf: {}, nb: 0, off: 0, offN: 0, brief: "" };
+  const hint = HINTS[r.scaffold ? EASIER[st.hint] : st.hint];
+  let built;
+  const mkSteps = seqs => {
+    const steps = seqs.map((ts, k) => ({ t: k, targets: ts.map(x => ({ line: x.line, zone: x.zone ?? null, any: !!x.any, dir: x.dir || 0, t: k, dur: 1, done: false, missed: false, err: 0 })) }));
+    return { steps, targets: steps.flatMap(s => s.targets), beat: 1, endT: steps.length };
+  };
+  let timed = false;
+  if (st.song) {
+    const full = lessonBuild({ bpm: st.bpm || 90, parts: st.song });
+    if (r.fix && nx.bad.length) built = mkSteps(songFixSteps(full.steps, nx.bad));
+    else { built = full; timed = !!st.timed; for (const t of built.targets) t.err = 0; }
+  } else built = mkSteps(drillSteps(st, r.fix, r.focus));
+  const names = [...r.focus].filter(k => k !== "any").map(k => ZN[+k.slice(1)] + (st.set !== "one" ? ` ב${LINE_NAME[k[0]]}` : ""));
+  if (r.fix) r.brief = st.song
+    ? `סבב חיזוק: נתרגל ${st.timed ? "לאט, בלי קצב, " : ""}את הקטעים שבהם היו טעויות. כל קטע פעמיים. אחר כך ננגן שוב את כל השיר.`
+    : names.length ? `סבב חיזוק: נתרגל דווקא את מה שהיה קשה: ${names.slice(0, 4).join(", ")}.` : "סבב חיזוק: עוד תרגול, בלי לחץ.";
+  else r.brief = st.song ? "עוד פעם, את כל השיר." : names.length ? `עוד סבב. ${names.slice(0, 3).join(", ")} יופיעו קצת יותר.` : "עוד סבב, בסדר אחר.";
+  if (r.scaffold) r.brief += " הוספנו קצת עזרה בסבב הזה, והוא לא נספר לשליטה.";
+  for (const id of ["crMsg", "trMsg"]) { $(id).textContent = ""; $(id).className = "tr-msg"; }
+  const def = { lv: "course", name: "", piece: st.t, bpm: st.bpm || 90, timed, strings: C_SETUPS[st.set], parts: [] };
+  Object.assign(les, built, { on: true, course: true, def, i: 0, hits: 0, missed: 0, errors: 0, lockUntil: {}, replay: null, flash: null,
+    phase: "intro", introUntil: Infinity, stepT: now, msg: "", msgT: 0, pendWarn: null, round: r, hint, gateT: now + (course.n === 1 ? 2500 : 1200), earI: -1, earT: 0 });
+  renderTrain();
+}
+function courseBegin() {
+  const now = performance.now();
+  if (les.def.timed) { les.phase = "count"; les.a0 = audio.currentTime + 4 * les.beat + 0.05; les.clickK = 0; }
+  else { les.phase = "play"; les.stepT = now; }
+  renderTrain();
+}
+// a pluck while the screen shows an explanation or a result moves on
+function courseGate() {
+  const now = performance.now();
+  if (now < les.gateT) return;
+  les.gateT = now + 1500;
+  if (les.phase === "intro") return courseBegin();
+  if (les.phase === "summary") return courseNewRound();
+  if (les.phase === "done") return courseAfterDone();
+}
+function courseAfterDone() {
+  const st = course.st;
+  if (st.review || course.idx < 0) { lessonStop(); courseMapOpen(); return; }
+  const nx = CSTAGES[course.idx + 1];
+  if (nx) courseStartStage(nx); else { lessonStop(); courseMapOpen(); }
+}
+function courseIssue(kind) { if (les.course && les.round) les.round.issues[kind] = (les.round.issues[kind] || 0) + 1; }
+function courseMiss(tg, kind, played, off) {
+  if (!les.course || !tg) return;
+  tg.err = (tg.err || 0) + 1; courseIssue(kind);
+  const r = les.round;
+  if ((kind === "far" || kind === "neighbor") && played != null && tg.zone != null) {
+    const k = `${tg.zone}>${played}`; r.conf[k] = (r.conf[k] || 0) + 1;
+    if (kind === "neighbor") r.nb += Math.sign(played - tg.zone);
+  }
+  if (kind === "offcenter") { r.off += off; r.offN++; }
+  if (!les.hint.circle && tg.err >= (r.scaffold ? 1 : 2)) tg.help = true;   // two misses on the same note: show where it is
+}
+function courseAdvice(r) {
+  const top = Object.entries(r.issues).sort((a, b) => b[1] - a[1])[0];
+  if (!top) return "";
+  const [k, n] = top, sideTxt = v => v > 0 ? "ימינה מדי, לכיוון הקצה הכתום" : "שמאלה מדי, לכיוון הקצה הכחול";
+  const conf = Object.entries(r.conf).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([c]) => { const [a, b] = c.split(">").map(Number); return `${ZN[a]} ו${ZN[b]}`; });
+  const ADV = {
+    far: () => `התבלבלת בין ${conf.join(", ובין ") || "תווים"}. זכור את הסדר מהקצה הכחול: דו, רה, מי, פה, סול, לה, סי.`,
+    neighbor: () => `רוב הטעויות היו במשבצת שליד${Math.abs(r.nb) >= Math.max(2, n * 0.6) ? `, בדרך כלל ${sideTxt(r.nb)}` : ""}. כוון לאמצע המשבצת, ופרוט רק כשהאצבע ממש מעליה.`,
+    offcenter: () => `${n} פריטות היו קרובות לקצה המשבצת${r.offN >= 2 && Math.abs(r.off / r.offN) > 0.15 ? `, בדרך כלל ${sideTxt(r.off)}` : ""}. כוון לאמצע.`,
+    wrongStr: () => "פרטת על מיתר לא נכון. בדוק איזה מיתר מואר, ואיזו יד כתובה בהוראה.",
+    dir: () => "הכיוון התבלבל. החץ מראה מאיפה להתחיל: מעל המיתר או מתחתיו.",
+    closed: () => `האצבע זוהתה כמקופלת ${n === 1 ? "פעם אחת" : n + " פעמים"}. ישר את האצבע המורה עד הסוף, וקפל את שאר האצבעות.`,
+    lost: () => "היד נעלמה למצלמה באמצע תנועה. נסה תנועה קצת יותר איטית, ותאורה טובה מלפנים.",
+    end: () => "עברת מחוץ לקצה המיתר. שמור את הפריטות בתוך המיתר.",
+    edge: () => "היד יצאה מהתמונה. התרחק מעט מהמצלמה.",
+    early: () => "נטית לפרוט מוקדם מדי. חכה שהעיגול הלבן ייסגר לגמרי.",
+    late: () => "נטית לפרוט מאוחר. הכן את היד מעל התו הבא מוקדם יותר.",
+    miss: () => "פוספסו תווים. הזז את היד לתו הבא מיד אחרי הפריטה הקודמת.",
+  };
+  return ADV[k] ? ADV[k]() : "";
+}
+function courseRoundDone() {
+  const st = course.st, r = les.round, timed = les.def.timed;
+  const items = timed ? les.targets.map(t => ({ ok: t.done && !t.err, ts: [t] })) : les.steps.map(s => ({ ok: s.targets.every(t => !t.err), ts: s.targets }));
+  const okN = items.filter(i => i.ok).length, acc = items.length ? okN / items.length : 0, pct = Math.round(acc * 100);
+  for (const it of items) for (const t of it.ts) skillRec(ckey(t), t.done && !t.err);
+  const thr = st.thr ?? 0.85, closed = r.issues.closed || 0;
+  const pass = acc >= thr && (st.maxClosed == null || closed <= st.maxClosed);
+  const counts = !r.fix;
+  const rec = course.idx >= 0 ? (CR.stages[st.id] ??= { rounds: 0, best: 0, done: false, stars: 0 }) : null;
+  if (rec) { rec.rounds++; rec.best = Math.max(rec.best, pct); rec.t = Date.now(); }
+  const badKeys = new Set(), badSteps = [];
+  items.forEach((it, k) => { if (it.ok) return; for (const t of it.ts) if (t.err || !t.done) badKeys.add(ckey(t)); });
+  if (st.song) les.steps.forEach((s, k) => { if (s.targets.some(t => t.err || !t.done)) badSteps.push(k); });
+  if (counts) { if (pass) { course.streak++; course.fails = 0; course.accs.push(acc); } else { course.streak = 0; course.fails++; } }
+  const need = st.need || 2, mastered = counts && pass && course.streak >= need;
+  r.title = `${pass && counts ? "✓ " : ""}סבב ${r.n}${r.fix ? " (חיזוק)" : ""}: ${okN} מתוך ${items.length} נכונים, ${pct}%`;
+  if (mastered) {
+    const avg = course.accs.slice(-need).reduce((a, b) => a + b, 0) / need, stars = avg >= 0.97 ? 3 : avg >= 0.9 ? 2 : 1;
+    if (rec) { rec.done = true; rec.stars = Math.max(rec.stars || 0, stars); CR.max = Math.max(CR.max, course.idx + 1); CR.cur = Math.min(CSTAGES.length - 1, course.idx + 1); }
+    les.phase = "done"; r.stars = stars; r.avg = Math.round(avg * 100);
+  } else {
+    les.phase = "summary";
+    const adv = courseAdvice(r);
+    let txt;
+    if (r.fix) txt = pass ? "יפה, החיזוק עבד. עכשיו סבב רגיל, שנספר לשליטה." : "עדיין קשה, וזה בסדר. עכשיו סבב רגיל, ואחריו עוד חיזוק אם צריך.";
+    else if (pass) txt = `עברת את הסבב. עוד ${need - course.streak === 1 ? "סבב מוצלח אחד" : need - course.streak + " סבבים מוצלחים"} ברצף, והשלב מאחוריך.`;
+    else if (st.maxClosed != null && closed > st.maxClosed && acc >= thr) txt = `התווים היו נכונים, אבל האצבע זוהתה כמקופלת ${closed} פעמים. בשלב הזה מותר עד ${st.maxClosed}.`;
+    else txt = `כדי לעבור צריך ${Math.round(thr * 100)}%.`;
+    r.text = [txt, adv].filter(Boolean).join(" ");
+    course.next = counts && !pass ? { fix: true, focus: badKeys, bad: badSteps } : { fix: false, focus: badKeys, bad: [] };
+    if (counts && !pass) r.text += st.song ? " עכשיו נתרגל את הקטעים הקשים." : " עכשיו נתרגל בדיוק את מה שהיה קשה.";
+  }
+  crSave();
+  if (st.song && !r.fix && les.targets.length) les.replay = { t0: performance.now() + 1200, k: 0 };   // hear what you just played
+  les.gateT = performance.now() + 2500;
+  lessonSay(r.title, pass ? "ok" : "warn");
+  renderTrain();
+}
+function courseText() {
+  const st = course.st, r = les.round, num = course.idx + 1, tot = CSTAGES.length;
+  const head = st.review ? st.t : `שלב ${num} מתוך ${tot}: ${st.t}`;
+  if (les.phase === "intro") {
+    if (r.n === 1) return [head, st.x + " כשתהיה מוכן, פרוט פעם אחת על המיתר כדי להתחיל."];
+    return [`${st.t} · סבב ${r.n}${r.fix ? ", חיזוק" : ""}`, r.brief + " פרוט פעם אחת כדי להתחיל."];
+  }
+  if (les.phase === "summary") return [r.title, r.text + " פרוט פעם אחת כדי להמשיך."];
+  if (les.phase === "done") {
+    if (st.review) return ["✓ החזרה הסתיימה", `דיוק: ${r.avg}%. פרוט פעם אחת כדי לחזור למפת הקורס.`];
+    const nx = CSTAGES[course.idx + 1];
+    return [`${"⭐".repeat(r.stars)} שלב ${num} הושלם!`, nx
+      ? `שלטת ב"${st.t}", בדיוק ממוצע של ${r.avg}%. השלב הבא: ${nx.t}. פרוט פעם אחת כדי להמשיך.`
+      : `סיימת את כל הקורס, בדיוק ממוצע של ${r.avg}% בגמר! אתה מנגן מנגינות שלמות בשתי ידיים ועל שלושה מיתרים. המשך לנגן במצב נגינה, או בנה כלי משלך.`];
+  }
+  if (les.def.timed) return null;
+  const step = les.steps[les.i], N = les.steps.length; if (!step) return [head, ""];
+  const open = step.targets.filter(t => !t.done), H = les.hint, t0 = open[0];
+  const where = t => `${cz(t)}${st.set !== "one" ? ` ב${strDesc(t.line)} (${handHe(lesLine(t.line).hand)})` : ""}`;
+  if (t0.any) return [`פריטה ${les.i + 1} מתוך ${N}`, t0.dir
+    ? `פרוט ${t0.dir > 0 ? "מלמעלה למטה: התחל עם האצבע מעל המיתר, ועבור דרכו למטה." : "מלמטה למעלה: התחל עם האצבע מתחת למיתר, ועבור דרכו למעלה."}`
+    : "פרוט על המיתר בכל מקום: אצבע מורה ישרה, תנועה קצרה דרך המיתר, ועצירה ממש אחריו."];
+  if (H.ear) return [`תו ${les.i + 1} מתוך ${N}: איזה תו שמעת?`, "הקשב לתו שהמערכת מנגנת, ונגן את אותו התו על המיתר. הצליל חוזר כל כמה שניות."];
+  const title = `תו ${les.i + 1} מתוך ${N}: ` + step.targets.map(cz).join(" + ");
+  if (open.length > 1) return [title, "פרוט את שני התווים, יחד או אחד אחרי השני: " + open.map(where).join(", וגם ") + "."];
+  if (H.circle || t0.help) return [title, `העבר את האצבע המורה של ${handHe(lesLine(t0.line).hand)} דרך העיגול הירוק ב${strDesc(t0.line)}, מצד אחד של המיתר לצד השני.`];
+  if (H.names) return [title, `מצא את ${where(t0)} לפי השמות שמתחת למיתר, ופרוט עליו.`];
+  return [title, `איפה ${cz(t0)}? השמות לא כתובים. ספור משבצות מהקצה הכחול: דו, רה, מי, פה, סול, לה, סי, דו גבוה.`];
+}
+function stringGlow(l, alpha) {
+  ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 34; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(...l.a); ctx.lineTo(...l.b); ctx.stroke(); ctx.restore();
+}
+function dirArrow(p, dir) {
+  const k = 0.5 + 0.5 * Math.sin(performance.now() / 200), y0 = p[1] - dir * 80, y1 = p[1] + dir * (55 + 10 * k);
+  ctx.save(); ctx.strokeStyle = GREEN; ctx.fillStyle = GREEN; ctx.lineWidth = 7; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(p[0], y0); ctx.lineTo(p[0], y1); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(p[0], y1 + dir * 18); ctx.lineTo(p[0] - 16, y1 - dir * 4); ctx.lineTo(p[0] + 16, y1 - dir * 4); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+// the marks on the strings for a course round; false = let the timed drawing do it
+function courseMarks() {
+  if (les.phase !== "play") return les.phase !== "count";
+  if (les.def.timed) return false;
+  const step = les.steps[les.i]; if (!step) return true;
+  const H = les.hint, open = step.targets.filter(t => !t.done);
+  if (H.circle) {   // what comes next, faintly
+    const nxt = les.steps[les.i + 1];
+    if (nxt) for (const tg of nxt.targets) {
+      if (tg.any) continue;
+      const l = lesLine(tg.line); if (!l) continue;
+      const p = zonePt(l, tg.zone), same = step.targets.some(c => c.line === tg.line && c.zone === tg.zone);
+      ringAt(p, same ? 44 : 24, "#ffffff", 3, 0.55, [6, 6]);
+    }
+  }
+  const shown = open.filter(t => !t.any && (H.circle || t.help));
+  if (shown.length) { pairMarks({ targets: step.targets.filter(t => !t.done && shown.includes(t)) }, 1, null); if (shown.length > 1) pairNote(shown, 1); }
+  for (const t of open) {
+    if (shown.includes(t)) continue;
+    const l = lesLine(t.line); if (!l) continue;
+    const c = centerOf(l);
+    if (t.any) {
+      stringGlow(l, 0.16 + 0.08 * Math.sin(performance.now() / 180));
+      if (t.dir) dirArrow(c, t.dir); else throughArrow(c, 0.85, l);
+      bubble(t.dir ? (t.dir > 0 ? "מלמעלה למטה" : "מלמטה למעלה") : "פרוט כאן", "בכל מקום על המיתר", c[0], c[1] - (t.dir ? 110 : 84), GREEN);
+      continue;
+    }
+    stringGlow(l, 0.12);
+    bubble(H.ear ? "🔊 ?" : cz(t), H.ear ? "הקשב ונגן" : `${handHe(l.hand)} · מצא את התו`, c[0], Math.min(l.a[1], l.b[1]) - 62, "#ffffff");
+  }
+  return true;
+}
+function courseEar() {
+  const step = les.steps[les.i]; if (!step) return;
+  les.earI = les.i; les.earT = performance.now();
+  for (const t of step.targets) if (!t.done && !t.any) {
+    const l = lesLine(t.line); if (!l) continue;
+    pluckSound(zoneSemi(l, t.zone), 0.85, ((l.a[0] + l.b[0]) / canvas.width) - 1, l.inst);
+  }
+}
+function courseTick(now) {
+  if (!les.on || !les.course) return;
+  const dt = Math.min(200, now - (course.lastTick || now)); course.lastTick = now;
+  if (les.phase === "play" || les.phase === "count") CR.time = (CR.time || 0) + dt;
+  if (les.phase !== "play" || les.def.timed) return;
+  const step = les.steps[les.i]; if (!step) return;
+  if (les.hint.ear && now - les.stepT > 600 && (les.earI !== les.i || (now - les.earT > 6500 && now - les.lastPluckT > 2500))) courseEar();
+  if (!les.hint.circle && now - les.stepT > 11000) for (const t of step.targets) if (!t.done && !t.help && !t.any) {
+    t.help = true; t.err = (t.err || 0) + 1; les.stepT = now;
+    lessonSay("הנה עזרה: העיגול הירוק מראה איפה התו. בפעם הבאה נסה למצוא אותו לבד.", "warn");
+  }
+}
+
+// ---- side panel card ----
+function renderCourse() {
+  const p = profCur(), live = les.on && les.course;
+  $("crWho").textContent = p ? `👤 ${p.name}` : "";
+  $("crWhoBtn").textContent = p ? "החלף" : "כניסה";
+  $("crIdle").hidden = live; $("crLive").hidden = !live;
+  if (!live) {
+    const done = CSTAGES.filter(s => CR.stages[s.id]?.done).length;
+    $("crBar").style.width = (100 * done / CSTAGES.length) + "%";
+    if (!p) { $("crProg").textContent = "35 שלבים, מזיהוי התווים ועד מנגינות שלמות בשתי ידיים. היכנס לפרופיל שלך כדי שההתקדמות תישמר."; $("crGo").textContent = "🎓 התחל ללמוד"; return; }
+    const i = courseResume();
+    $("crProg").textContent = done ? `השלמת ${done} מתוך ${CSTAGES.length} שלבים.` : "עוד לא התחלת. השלב הראשון מחכה לך.";
+    $("crGo").textContent = done === CSTAGES.length ? "🎓 הקורס הושלם · למפה" : `🎓 ${done ? "המשך" : "התחל"}: שלב ${i + 1} · ${CSTAGES[i].t}`;
+    return;
+  }
+  const st = course.st, r = les.round, need = st.need || 2;
+  $("crStage").textContent = st.review ? st.t : `שלב ${course.idx + 1} מתוך ${CSTAGES.length} · ${st.t}`;
+  $("crRound").textContent = `סבב ${r.n}${r.fix ? " · חיזוק, לא נספר לשליטה" : ""}` + (les.phase === "play" && !les.def.timed ? ` · ${les.i} מתוך ${les.steps.length}` : "");
+  const dots = $("crDots"); dots.textContent = "";
+  for (let k = 0; k < need; k++) { const b = document.createElement("b"); if (k < course.streak || les.phase === "done") b.className = "on"; dots.append(b); }
+  dots.append(document.createTextNode(` שליטה: ${Math.min(course.streak, need)} מתוך ${need} ${need === 1 ? "סבב מוצלח" : "סבבים מוצלחים ברצף"}`));
+  $("crStart").hidden = !["intro", "summary", "done"].includes(les.phase);
+  $("crStart").textContent = les.phase === "intro" ? "התחל" : les.phase === "summary" ? "לסבב הבא" : st.review ? "למפת הקורס" : "לשלב הבא";
+}
+$("crGo").onclick = () => {
+  if (!profCur()) return profOpen("course");
+  const done = CSTAGES.filter(s => CR.stages[s.id]?.done).length;
+  if (done === CSTAGES.length) return courseMapOpen();
+  courseStartStage(CSTAGES[courseResume()]);
+};
+$("crMapBtn").onclick = () => profCur() ? courseMapOpen() : profOpen("course");
+$("crMap2").onclick = () => courseMapOpen();
+$("crWhoBtn").onclick = () => { if (les.on && les.course) lessonStop(); profOpen("course"); };
+$("crStart").onclick = () => { les.gateT = 0; courseGate(); };
+$("crAgain").onclick = () => { if (course.st) courseStartStage(course.st); };
+$("crExit").onclick = () => lessonStop();
+
+// ---- the course map ----
+const fmtTime = ms => { const m = Math.round(ms / 60000); return m < 60 ? `${m} דק׳` : `${Math.floor(m / 60)} שע׳ ו-${m % 60} דק׳`; };
+let cmResetArm = false;
+function courseMapOpen() {
+  if (!profCur()) return profOpen("course");
+  modalClose();
+  renderCourseMap();
+  $("courseModal").hidden = false;
+  setTimeout(() => $("cmGo").focus());
+}
+function renderCourseMap() {
+  const p = profCur(); if (!p) return;
+  $("cmWho").textContent = `👤 ${p.name}`;
+  const done = CSTAGES.filter(s => CR.stages[s.id]?.done).length, stars = CSTAGES.reduce((a, s) => a + (CR.stages[s.id]?.stars || 0), 0);
+  const weak = Object.entries(CR.skills).filter(([k, s]) => s.r.length >= 4 && errRate(k) >= 0.25).sort((a, b) => errRate(b[0]) - errRate(a[0])).slice(0, 4)
+    .map(([k]) => `${ZN[+k.slice(1)]}${k[0] !== "R" ? ` (${LINE_NAME[k[0]]})` : ""}`);
+  const stats = $("cmStats"); stats.textContent = "";
+  const stat = (big, small) => { const d = document.createElement("div"); d.className = "cm-stat"; const b = document.createElement("b"); b.textContent = big; const s = document.createElement("span"); s.textContent = small; d.append(b, s); stats.append(d); };
+  stat(`${done} / ${CSTAGES.length}`, "שלבים שהושלמו");
+  stat(`${stars} ⭐`, "כוכבים");
+  stat(fmtTime(CR.time || 0), "זמן תרגול");
+  stat(weak.length ? weak.join(", ") : "אין עדיין", "תווים שכדאי לחזק");
+  const i = courseResume();
+  $("cmGo").textContent = done === CSTAGES.length ? "הקורס הושלם! נגן שוב את הגמר" : `${done ? "המשך" : "התחל"}: שלב ${i + 1} · ${CSTAGES[i].t}`;
+  $("cmGo").onclick = () => { modalClose(); courseStartStage(done === CSTAGES.length ? CSTAGES[CSTAGES.length - 1] : CSTAGES[i]); };
+  const hasSkills = Object.values(CR.skills).some(s => s.n >= 3);
+  $("cmReview").disabled = !hasSkills;
+  $("cmReview").title = hasSkills ? "" : "החזרה החכמה נפתחת אחרי כמה שלבים, כשיש מספיק נתונים על התווים שלך";
+  $("cmWarn").textContent = courseCanStart() ? "" : "כשתבחר שלב, המצלמה תופעל. הרם את שתי הידיים, והשלב יתחיל.";
+  const box = $("cmUnits"); box.textContent = "";
+  UNITS.forEach((u, ui) => {
+    const sec = document.createElement("section"); sec.className = "cm-unit";
+    const ss = CSTAGES.filter(s => s.u === ui), ud = ss.filter(s => CR.stages[s.id]?.done).length;
+    const h = document.createElement("h3"); h.textContent = `יחידה ${ui + 1}: ${u}`;
+    const sm = document.createElement("small"); sm.textContent = `${ud} מתוך ${ss.length}`; h.append(sm);
+    const grid = document.createElement("div"); grid.className = "tiles";
+    for (const s of ss) {
+      const k = CSTAGES.indexOf(s), rec = CR.stages[s.id], open = k <= (CR.max || 0);
+      const b = document.createElement("button"); b.className = "tile" + (rec?.done ? " done" : "") + (k === i && open ? " cur" : "");
+      b.disabled = !open;
+      const tn = document.createElement("span"); tn.className = "tn";
+      const n1 = document.createElement("span"); n1.textContent = `שלב ${k + 1}`;
+      const n2 = document.createElement("span"); n2.textContent = !open ? "🔒" : rec?.done ? "⭐".repeat(rec.stars || 1) : k === i ? "▶ כאן" : rec?.rounds ? `${rec.best}%` : "";
+      tn.append(n1, n2);
+      const t = document.createElement("b"); t.textContent = s.t;
+      const g = document.createElement("small"); g.textContent = s.g;
+      b.append(tn, t, g);
+      b.setAttribute("aria-label", `שלב ${k + 1}: ${s.t}. ${!open ? "נעול" : rec?.done ? "הושלם" : "פתוח"}`);
+      b.onclick = () => { modalClose(); courseStartStage(s); };
+      grid.append(b);
+    }
+    sec.append(h, grid); box.append(sec);
+  });
+  cmResetArm = false; $("cmReset").textContent = "אפס את ההתקדמות של " + p.name; $("cmReset").classList.remove("armed");
+}
+$("cmClose").onclick = () => modalClose();
+$("cmSwitch").onclick = () => profOpen("course");
+$("cmReview").onclick = () => { modalClose(); courseStartStage(REVIEW); };
+$("cmReset").onclick = () => {
+  if (!cmResetArm) { cmResetArm = true; $("cmReset").textContent = "בטוח? כל ההתקדמות תימחק"; $("cmReset").classList.add("armed"); return; }
+  const k = crKey(); try { if (k) localStorage.removeItem(k); } catch {}
+  CR = crLoad(); renderCourseMap(); renderCourse(); toast("ההתקדמות אופסה");
+};
+
+// ---- profiles window ----
+let profFor = "course";
+function profOpen(forWhat) {
+  profFor = forWhat || "course";
+  modalClose();
+  renderProf();
+  $("profModal").hidden = false;
+  setTimeout(() => ($("profList").querySelector("button") || $("profName")).focus());
+}
+function renderProf() {
+  const p = profAll(), box = $("profList"); box.textContent = "";
+  $("profTitle").textContent = profFor === "layouts" ? "הפריסות שלי: כניסה לפרופיל" : "למד לנגן: כניסה לפרופיל";
+  $("profEmpty").hidden = p.list.length > 0;
+  for (const it of p.list) {
+    const b = document.createElement("button"); b.className = "prof" + (it.id === p.cur ? " cur" : "");
+    let lays = 0, done = 0;
+    try { lays = (JSON.parse(localStorage.getItem("airHandsLayouts:" + it.id)) || []).length; } catch {}
+    try { const c = JSON.parse(localStorage.getItem("airHandsCourse:" + it.id)); done = c ? Object.values(c.stages || {}).filter(s => s.done).length : 0; } catch {}
+    const n = document.createElement("b"); n.textContent = it.name;
+    const s = document.createElement("small"); s.textContent = `${lays === 1 ? "פריסה אחת" : lays + " פריסות"} · ${done} מתוך ${CSTAGES.length} שלבים בקורס`;
+    b.append(n, s);
+    b.onclick = () => { profUse(it.id); profNext(); };
+    box.append(b);
+  }
+  $("profLays").hidden = true;
+}
+function profDoCreate() { const it = profCreate($("profName").value); if (!it) return; $("profName").value = ""; CR = crLoad(); renderLayouts(); renderCourse(); toast(`שלום ${it.name}! הפרופיל נוצר.`); profNext(); }
+$("profAdd").onclick = profDoCreate;
+$("profName").onkeydown = e => { if (e.key === "Enter") profDoCreate(); };
+$("profClose").onclick = () => modalClose();
+// after choosing a profile: the course map, or the list of saved layouts to play
+function profNext() {
+  if (profFor === "course") { courseMapOpen(); return; }
+  const all = layLoadAll(), box = $("profLays"), list = $("profLayList");
+  list.textContent = ""; box.hidden = false;
+  $("profLaysTitle").textContent = `הפריסות של ${profCur().name}`;
+  $("profLaysEmpty").hidden = all.length > 0;
+  for (const it of all) {
+    const b = document.createElement("button"); b.className = "prof";
+    const n = document.createElement("b"); n.textContent = it.name;
+    const s = document.createElement("small"); const nG = new Set(it.lines.map(l => l.group).filter(g => g != null)).size;
+    s.textContent = `${it.lines.length} מיתרים${nG ? ` · ${nG} אקורדים` : ""}`;
+    b.append(n, s);
+    b.onclick = () => { modalClose(); layLoad(it.id); homeGo("layout"); };
+    list.append(b);
+  }
+  setTimeout(() => (list.querySelector("button") || $("profLaysAuto")).focus());
+}
+$("profLaysAuto").onclick = () => { modalClose(); afOpen(); };
+$("profLaysBuild").onclick = () => { modalClose(); homeGo("build"); };
+
+// ---- the home screen: six clear ways in ----
+let homeIntent = null;
+function modalClose() { for (const m of document.querySelectorAll(".modal")) m.hidden = true; const v = $("vidPlayer"); if (v && !v.paused) v.pause(); }
+// open the camera, unless it is already on; what happens once both hands are seen depends on how you came in
+function homeGo(intent) {
+  homeIntent = intent;
+  if (!landmarker) { start(); return; }
+  if (phase === "play") homeArrive();
+}
+function homeArrive() {
+  const it = homeIntent; homeIntent = null;
+  if (it === "course") { const k = course.pendingIdx; course.pendingIdx = null; courseStartStage(k != null && k >= 0 ? CSTAGES[k] : CSTAGES[courseResume()]); return true; }
+  if (it === "layout" || it === "auto") { if (lines.length) { setMode("play"); toast("הכלי מוכן. העבר אצבע ישרה דרך מיתר כדי לנגן. רווח עובר לעריכה."); } return true; }
+  return false;
+}
+function homeDemo(on) {
+  $("homeMenu").hidden = on; $("homeDemoBar").hidden = !on;
+  $("overlay").classList.toggle("home", !on); $("homeSub").hidden = on;
+  demo.sound = on;
+  if (on) { initAudio(); prefetch("harp", false); prefetch("bass", false); demoBuild(); }
+}
+$("hBuild").onclick = () => homeGo("build");
+$("hAuto").onclick = () => afOpen();
+$("hLayouts").onclick = () => profOpen("layouts");
+$("hCourse").onclick = () => profCur() ? courseMapOpen() : profOpen("course");
+$("hDemo").onclick = () => homeDemo(true);
+$("hVideo").onclick = () => { modalClose(); $("vidModal").hidden = false; setTimeout(() => $("vidPlayer").focus()); };
+$("demoBack").onclick = () => homeDemo(false);
+$("vidClose").onclick = () => modalClose();
+for (const m of document.querySelectorAll(".modal")) {
+  m.addEventListener("keydown", e => { if (e.key === "Escape") modalClose(); });
+  m.addEventListener("click", e => { if (e.target === m) modalClose(); });
+}
+renderCourse();
+
 demoBuild();
 requestAnimationFrame(demoFrame);
 
