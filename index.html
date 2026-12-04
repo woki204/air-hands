@@ -94,6 +94,45 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
 .mact{display:flex;gap:8px;justify-content:flex-start;margin-top:14px}
 .mact .go{background:var(--ok);color:#06210f;border-color:transparent;font-weight:800}
 @media (max-width:600px){.fgrid{grid-template-columns:1fr}}
+.modal-box.wz{width:min(900px,100%)}
+.wz-step{font-size:12px;color:var(--ok);font-weight:700;margin:0 0 2px}
+.wz-dots{display:flex;gap:6px;margin:8px 0 14px}
+.wz-dots span{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.wz-dots span.on{background:var(--ok)}
+.goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.goal{display:flex;flex-direction:column;align-items:flex-start;text-align:right;gap:6px;padding:14px;border-radius:14px;min-height:140px}
+.goal .gi{font-size:26px;line-height:1}
+.goal b{font-size:16px}
+.goal small{font-size:12.5px;color:var(--muted);font-weight:400;line-height:1.55}
+.goal:hover,.goal:focus-visible{border-color:var(--ok)}
+.wz-pv{width:auto;max-width:100%;height:min(32vh,300px);aspect-ratio:16/9;margin-inline:auto;display:block;background:#07090d;border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
+.wz-top{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-bottom:12px}
+.wz-top label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.wz-top select{font:inherit;font-size:14px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px 8px}
+.wz-top small{font-size:11.5px;line-height:1.5}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;font-size:13px;padding:8px 6px}
+.seg button[aria-pressed=true]{background:var(--ok);color:#06210f;border-color:transparent}
+.hands{display:grid;grid-template-columns:1fr 1fr;gap:12px;direction:ltr}
+.hcol{direction:rtl}
+.hands.one{grid-template-columns:1fr}
+.hcol{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}
+.hcol h3{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;align-items:baseline}
+.hcol h3 small{font-size:11px;color:var(--muted);font-weight:400}
+.hcol.Left h3 span{color:var(--left)} .hcol.Right h3 span{color:var(--right)}
+.blk{display:grid;grid-template-columns:auto 1fr 1fr auto auto;gap:5px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.blk:last-of-type{border-bottom:0}
+.blk .kind{font-size:12px;font-weight:700;min-width:44px}
+.blk select{font:inherit;font-size:13px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:7px;padding:5px 4px;min-width:0;width:100%}
+.blk button{font-size:12px;padding:5px 7px}
+.blk .sz{width:auto}
+.hadd{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.hadd button{font-size:12.5px;padding:7px 4px}
+.wz-sum{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.7;margin:0}
+.wz-sum li{margin-inline-start:16px}
+.lay-io{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.lay-io button{font-size:12.5px;padding:8px 4px}
+@media (max-width:700px){.hands,.wz-top{grid-template-columns:1fr}}
 .selbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;padding:8px;border:1px dashed var(--ok);border-radius:10px;font-size:13px}
 .selbar span{flex:1 1 100%}
 .selbar button{padding:7px 10px;font-size:13px}
@@ -174,36 +213,47 @@ button:disabled{opacity:.45;cursor:default}
 </head>
 <body>
 <div class="modal" id="autoModal" hidden role="dialog" aria-modal="true" aria-labelledby="autoTitle">
-  <div class="modal-box">
+  <div class="modal-box wz">
+    <p class="wz-step" id="wzStepTxt"></p>
     <h2 id="autoTitle">צור פריסה אוטומטית</h2>
-    <p class="hint">ענה על השאלות, והמערכת תבנה את המיתרים בשבילך. אחר כך אפשר לערוך אותם ידנית ולשמור.</p>
-    <div class="fgrid">
-      <label class="wide">שם לפריסה (לא חובה, אם תכתוב שם היא תישמר מיד)
-        <input id="afName" type="text" maxlength="40" placeholder="למשל: אקורדים לשיר ערש"></label>
-      <label>כמה מיתרים?
-        <input id="afCount" type="number" min="1" max="10" value="4"></label>
-      <label>איך לסדר אותם על המסך?
-        <select id="afLayout">
-          <option value="two">שתי ידיים: חצי משמאל ליד שמאל, חצי מימין ליד ימין</option>
-          <option value="one">עמודה אחת במרכז המסך</option>
-        </select></label>
-      <label>סולם
-        <select id="afScale"></select></label>
-      <label>כלי נגינה לכל המיתרים (אפשר לשנות לכל מיתר בטבלה)
-        <select id="afAllInst"></select></label>
-      <label class="fchk wide"><input type="checkbox" id="afChords"> כן, אני רוצה אקורדים (כמה מיתרים שמנגנים יחד בפריטה אחת)</label>
-      <label id="afChordSizeL" hidden>כמה מיתרים בכל אקורד?
-        <select id="afChordSize"><option>2</option><option selected>3</option><option>4</option></select></label>
-      <label id="afChordNumL" hidden>כמה אקורדים?
-        <select id="afChordNum"></select></label>
-    </div>
-    <table class="stbl">
-      <thead><tr><th>מיתר</th><th>יד</th><th>תו בסיס (קובע את האורך)</th><th>כלי נגינה</th><th>אקורד</th></tr></thead>
-      <tbody id="afRows"></tbody>
-    </table>
-    <p class="fwarn" id="afWarn"></p>
+    <div class="wz-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+    <!-- step 1: the goal -->
+    <section id="wz1">
+      <p class="hint" style="font-size:13.5px;margin-bottom:12px">מה תרצה לנגן? בחר נקודת התחלה. בשלב הבא תוכל לשנות הכול: כמה מיתרים, אילו כלים ואילו אקורדים.</p>
+      <div class="goals" id="wzGoals"></div>
+    </section>
+    <!-- step 2: the strings, with a live preview -->
+    <section id="wz2" hidden>
+      <canvas class="wz-pv" id="wzPv" width="960" height="540" aria-label="תצוגה מקדימה של הפריסה"></canvas>
+      <div class="wz-top">
+        <label>איך לסדר את המיתרים?
+          <div class="seg" role="group" aria-label="סידור">
+            <button type="button" id="wzTwo">שתי ידיים: שמאל וימין</button>
+            <button type="button" id="wzOne">עמודה אחת במרכז</button>
+          </div>
+          <small>בשתי ידיים כל יד מנגנת על המיתרים בצד שלה. עמודה אחת נותנת מיתרים ארוכים יותר.</small></label>
+        <label>סולם (אילו תווים יהיו על המיתרים)
+          <select id="wzScale"></select>
+          <small>לא בטוח? בחר פנטטוני: כל צירוף של תווים נשמע בו טוב.</small></label>
+      </div>
+      <p class="hint" style="margin-bottom:8px">כל שורה היא מיתר או אקורד. הסדר ברשימה הוא הסדר על המסך, מלמעלה למטה. מיתר ארוך נשמע נמוך, וקצר נשמע גבוה. באקורד, פריטה על מיתר אחד מנגנת את כל המיתרים שלו יחד.</p>
+      <div class="hands" id="wzHands"></div>
+      <p class="fwarn" id="afWarn"></p>
+    </section>
+    <!-- step 3: name and build -->
+    <section id="wz3" hidden>
+      <canvas class="wz-pv" id="wzPv3" width="960" height="540" aria-label="תצוגה מקדימה של הפריסה"></canvas>
+      <div class="fgrid">
+        <label class="wide">שם לפריסה (לא חובה. אם תכתוב שם, היא תישמר ב"הפריסות שלי")
+          <input id="afName" type="text" maxlength="40" placeholder="למשל: אקורדים לשיר ערש"></label>
+      </div>
+      <ul class="wz-sum" id="wzSum"></ul>
+      <p class="hint" style="margin-top:8px">אחרי היצירה אפשר להזיז, לקצר ולשנות כל מיתר ידנית, ולשמור שוב.</p>
+    </section>
     <div class="mact">
-      <button id="afGo" class="go">צור את הפריסה</button>
+      <button id="wzNext" class="go">המשך</button>
+      <button id="afGo" class="go" hidden>צור את הפריסה</button>
+      <button id="wzBack" hidden>חזרה</button>
       <button id="afCancel">ביטול</button>
     </div>
   </div>
@@ -271,6 +321,12 @@ button:disabled{opacity:.45;cursor:default}
       </div>
       <p class="hint" id="layCur" style="margin-top:6px"></p>
       <div class="lay-list" id="layList"></div>
+      <div class="lay-io">
+        <button id="layExport">⬇ גיבוי לקובץ</button>
+        <button id="layImport">⬆ טעינה מקובץ</button>
+      </div>
+      <input type="file" id="layFile" accept=".json,application/json" hidden>
+      <p class="hint" style="margin-top:6px">הפריסות נשמרות בדפדפן הזה, במחשב הזה. כדי להעביר אותן למחשב אחר, לשלוח לחבר או לשמור גיבוי, לחץ "גיבוי לקובץ", ובמחשב השני "טעינה מקובץ".</p>
     </div>
     <div class="card" id="playCard" hidden>
       <h2 class="card-h">אימון: נגן מנגינה מוכרת</h2>
@@ -1727,122 +1783,276 @@ function renderLayouts() {
 $("laySave").onclick = () => laySave($("layName").value);
 $("layName").onkeydown = e => { if (e.key === "Enter") laySave($("layName").value); };
 
-// ---------- automatic layout: a form, then the strings are built for you ----------
-const AF = { rows: [] };   // per string: { note, inst }
-function afNoteRange() {   // the notes whose length fits the chosen layout
-  const maxL = $("afLayout").value === "two" ? 540 : 1080, minL = 150, sc = $("afScale").value;
-  const keep = scaleOverride; scaleOverride = sc;
-  const out = [];
-  for (let n = -12; n <= 24; n++) { if (!inScale(n)) continue; const L = semiToLength(n); if (L <= maxL && L >= minL) out.push(n); }
-  scaleOverride = keep;
+// ---------- export / import: the layouts as a file, to move them between computers ----------
+function layExport() {
+  const all = layLoadAll();
+  if (!all.length) return toast("אין פריסות שמורות לגבות. שמור פריסה קודם.");
+  const d = new Date(), stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  saveBlob(new Blob([JSON.stringify({ app: "air-hands-layouts", v: 1, layouts: all }, null, 1)], { type: "application/json" }), `פריסות ידיים באוויר ${stamp}.json`);
+  toast(`${all.length} פריסות נשמרו לקובץ, בתיקיית ההורדות`);
+}
+function layClean(o) {   // anything read from a file is checked before it is used
+  if (!o || typeof o !== "object" || !Array.isArray(o.lines)) return null;
+  const pt = v => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) ? v.map(x => Math.max(-500, Math.min(2000, Math.round(x)))) : null;
+  const ls = [];
+  for (const l of o.lines.slice(0, 40)) {
+    const a = pt(l && l.a), b = pt(l && l.b); if (!a || !b) continue;
+    ls.push({ a, b, inst: INSTRUMENTS[l.inst] ? l.inst : sound.inst, group: Number.isInteger(l.group) && l.group > 0 ? l.group : null });
+  }
+  if (!ls.length) return null;
+  const name = String(o.name || "פריסה מיובאת").trim().slice(0, 40) || "פריסה מיובאת";
+  return { name, lines: ls, scale: SCALES[o.scale] ? o.scale : sound.scale, t: Number.isFinite(o.t) ? o.t : Date.now() };
+}
+async function layImportFile(f) {
+  let data;
+  try { data = JSON.parse(await f.text()); } catch { return toast("הקובץ הזה הוא לא קובץ פריסות של ידיים באוויר"); }
+  const list = Array.isArray(data) ? data : Array.isArray(data && data.layouts) ? data.layouts : [data];
+  const all = layLoadAll(); let added = 0, same = 0;
+  for (const raw of list.slice(0, 200)) {
+    const it = layClean(raw); if (!it) continue;
+    const sig = JSON.stringify(it.lines);
+    if (all.some(x => x.name === it.name && JSON.stringify(x.lines.map(l => ({ a: l.a, b: l.b, inst: l.inst, group: l.group ?? null }))) === sig)) { same++; continue; }
+    let name = it.name, k = 2;
+    while (all.some(x => x.name === name)) name = `${it.name} (${k++})`;
+    all.unshift({ id: "L" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...it, name });
+    added++;
+  }
+  if (!added && !same) return toast("לא נמצאו בקובץ פריסות שאפשר לטעון");
+  if (added && !layStoreAll(all)) return;
+  renderLayouts();
+  toast(added ? `${added === 1 ? "נטענה פריסה אחת" : `נטענו ${added} פריסות`}${same ? ` (${same === 1 ? "אחת" : same} כבר היו אצלך)` : ""}. לחץ "טען" ליד פריסה כדי להשתמש בה.` : "כל הפריסות שבקובץ כבר שמורות אצלך");
+}
+$("layExport").onclick = layExport;
+$("layImport").onclick = () => { $("layFile").value = ""; $("layFile").click(); };
+$("layFile").onchange = () => { const f = $("layFile").files[0]; if (f) layImportFile(f); };
+
+// ---------- automatic layout: a guided wizard with a live preview ----------
+// The layout is a list of blocks per hand. A block is one string, or a chord: several strings
+// that sound together. A chord's strings are built from its root by stacking every other note of the scale.
+const WZ = { step: 1, two: true, scale: "major", Left: [], Right: [], Both: [] };
+const WZ_MAX = 6;   // strings in one column, so they stay far enough apart to pluck one at a time
+const withScale = (sc, fn) => { const k = scaleOverride; scaleOverride = sc; try { return fn(); } finally { scaleOverride = k; } };
+const wzMaxL = () => WZ.two ? 540 : 1080;
+function wzNotes() {   // single notes whose string fits the layout, low to high
+  return withScale(WZ.scale, () => { const o = []; for (let n = -12; n <= 24; n++) if (inScale(n) && semiToLength(n) <= wzMaxL() && semiToLength(n) >= 150) o.push(n); return o; });
+}
+function wzStack(root, size) {   // root, then every other scale note: a chord in this scale
+  return withScale(WZ.scale, () => { const o = [root]; let n = root; while (o.length < size) { n = scaleUp(n, 2); o.push(n); } return o; });
+}
+const wzFits = notes => notes.every(n => n <= 24 && semiToLength(n) <= wzMaxL() && semiToLength(n) >= 150);
+function wzRoots(size) { return wzNotes().filter(r => wzFits(wzStack(r, size))); }
+const nearestOf = (arr, t) => arr.reduce((b, n) => Math.abs(n - t) < Math.abs(b - t) ? n : b, arr[0]);
+const pcName = n => PC_NAMES[pcOf(n)];
+function chordLabel(root, size, oct) {
+  const ns = wzStack(root, size);
+  const q = size >= 3 ? ({ "0,4,7": " מז׳ור", "0,3,7": " מינור", "0,3,6": " מוקטן", "0,4,8": " מוגדל" })[ns.slice(0, 3).map(n => n - root).join(",")] || "" : "";
+  return `${pcName(root)}${q}${oct ? " " + (4 + Math.floor(root / 12)) : ""} · ${ns.map(pcName).join("·")}`;
+}
+const noteLabel = n => `${semiName(n)}`;
+const wzSides = () => WZ.two ? ["Left", "Right"] : ["Both"];
+const wzCount = side => WZ[side].reduce((c, b) => c + (b.kind === "chord" ? b.size : 1), 0);
+const sideHe = s => s === "Both" ? "כל המיתרים" : handHe(s);
+
+const GOALS = [
+  { id: "melody", icon: "🎵", name: "מנגינה", text: "שני מיתרים לכל יד, בצליל נבל. מנגנים תו אחרי תו, כמו בשירים מהאימון.",
+    make: () => ({ Left: [N(9, "harp"), N(5, "harp")], Right: [N(19, "harp"), N(14, "harp")] }) },
+  { id: "chords", icon: "🎸", name: "ליווי באקורדים", text: "אקורד אחד לכל יד, בצליל גיטרה. פריטה אחת מנגנת אקורד שלם, כמו ליווי לשיר.",
+    make: () => ({ Left: [C(12, 3, "guitar")], Right: [C(7, 3, "guitar")] }) },
+  { id: "song", icon: "🎤", name: "אקורד ומנגינה", text: "יד שמאל מלווה באקורד גיטרה, ויד ימין מנגנת מנגינה על שלושה מיתרי נבל.",
+    make: () => ({ Left: [C(12, 3, "guitar")], Right: [N(19, "harp"), N(14, "harp"), N(9, "harp")] }) },
+  { id: "bass", icon: "🎶", name: "בס ומנגינה", text: "יד שמאל מנגנת בס על שני מיתרים נמוכים, ויד ימין מנגנת מנגינה בקלימבה.",
+    make: () => ({ Left: [N(7, "bass"), N(4, "bass")], Right: [N(19, "kalimba"), N(14, "kalimba"), N(9, "kalimba")] }) },
+  { id: "custom", icon: "✏️", name: "מותאם אישית", text: "מיתר אחד לכל יד, בכלי שבחרת בכרטיס צליל. מוסיפים מיתרים ואקורדים בעצמך.",
+    make: () => ({ Left: [N(9, sound.inst)], Right: [N(14, sound.inst)] }) },
+];
+function N(t, inst) { return { kind: "note", t, inst }; }
+function C(t, size, inst) { return { kind: "chord", t, size, inst }; }
+function wzFix() {   // every note and chord root is moved to the nearest one the scale and layout allow
+  const notes = wzNotes();
+  for (const s of ["Left", "Right", "Both"]) for (const b of WZ[s]) {
+    const pool = b.kind === "chord" ? wzRoots(b.size) : notes;
+    if (!pool.length) { b.kind = "note"; b.n = nearestOf(notes, b.n ?? b.t); continue; }
+    b.n = pool.includes(b.n) ? b.n : nearestOf(pool, b.n ?? b.t ?? 12);
+  }
+}
+function wzGoal(g) {
+  const m = g.make();
+  WZ.two = true; WZ.Left = m.Left; WZ.Right = m.Right; WZ.Both = [];
+  wzFix(); wzGo(2);
+}
+function wzSetTwo(two) {
+  if (two === WZ.two) return;
+  if (two) {   // the top half of the column goes to the left hand
+    const all = WZ.Both, cut = Math.ceil(all.length / 2);
+    WZ.Left = all.slice(0, cut); WZ.Right = all.slice(cut); WZ.Both = [];
+  } else { WZ.Both = [...WZ.Left, ...WZ.Right]; WZ.Left = []; WZ.Right = []; }
+  WZ.two = two; wzFix(); wzRender();
+}
+// the strings, as the app will place them: [{a, b, inst, group, n, side}]
+function wzLines() {
+  const W = 1280, out = []; let g = 0;
+  const cols = WZ.two ? [["Left", W * 0.25], ["Right", W * 0.75]] : [["Both", W / 2]];
+  for (const [side, cx] of cols) {
+    const strs = [];
+    for (const b of WZ[side]) {
+      if (b.kind === "chord") { g++; for (const n of wzStack(b.n, b.size).reverse()) strs.push({ n, inst: b.inst, group: g }); }
+      else strs.push({ n: b.n, inst: b.inst, group: null });
+    }
+    const k = strs.length, top = 140, bot = 610;
+    strs.forEach((st, i) => {
+      const y = k === 1 ? 375 : top + (bot - top) * i / (k - 1), L = semiToLength(st.n);
+      out.push({ a: [cx - L / 2, y], b: [cx + L / 2, y], inst: st.inst, group: st.group, n: st.n, side });
+    });
+  }
   return out;
 }
-function afDefaults(count) {   // low to high in thirds, so neighbouring strings make chords
-  const notes = afNoteRange(), out = [];
-  let i = 0;
-  for (let k = 0; k < count; k++) { out.push(notes[Math.min(notes.length - 1, i)]); i += 2; if (i >= notes.length) i = k % 2; }
-  return out;
+function wzDraw(cv) {
+  const c = cv.getContext("2d"), W = cv.width, H = cv.height, k = W / 1280;
+  c.clearRect(0, 0, W, H);
+  if (WZ.two) {
+    c.fillStyle = "rgba(79,209,255,.06)"; c.fillRect(0, 0, W / 2, H);
+    c.fillStyle = "rgba(255,179,71,.06)"; c.fillRect(W / 2, 0, W / 2, H);
+    c.strokeStyle = "#262c38"; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(W / 2, 10); c.lineTo(W / 2, H - 10); c.stroke(); c.setLineDash([]);
+  }
+  c.font = `700 ${Math.round(26 * k)}px system-ui, sans-serif`; c.textBaseline = "top";
+  const head = (t, x, col) => { c.fillStyle = col; c.textAlign = "center"; c.fillText(t, x, 22 * k); };
+  if (WZ.two) { head("יד שמאל", W * 0.25, "#4fd1ff"); head("יד ימין", W * 0.75, "#ffb347"); } else head("שתי הידיים", W / 2, "#e8ecf3");
+  const ls = wzLines();
+  // chord brackets
+  const groups = {}; for (const l of ls) if (l.group) (groups[l.group] ??= []).push(l);
+  let gi = 0;
+  for (const g of Object.values(groups)) {
+    gi++;
+    const x = Math.min(...g.map(l => l.a[0])) * k - 16 * k, y0 = Math.min(...g.map(l => l.a[1])) * k, y1 = Math.max(...g.map(l => l.a[1])) * k;
+    c.strokeStyle = "#e8ecf3"; c.lineWidth = 3 * k; c.beginPath(); c.moveTo(x + 8 * k, y0); c.lineTo(x, y0); c.lineTo(x, y1); c.lineTo(x + 8 * k, y1); c.stroke();
+    c.fillStyle = "#e8ecf3"; c.textAlign = "right"; c.textBaseline = "middle"; c.font = `700 ${Math.round(22 * k)}px system-ui, sans-serif`;
+    c.fillText("אקורד " + groupLetter(gi), x - 6 * k, (y0 + y1) / 2);
+  }
+  for (const l of ls) {
+    const col = INST_COLORS[l.inst] || "#ccc", ax = l.a[0] * k, bx = l.b[0] * k, y = l.a[1] * k;
+    c.strokeStyle = col; c.lineWidth = 7 * k; c.lineCap = "round"; c.beginPath(); c.moveTo(ax, y); c.lineTo(bx, y); c.stroke();
+    c.fillStyle = "#4fd1ff"; c.beginPath(); c.arc(ax, y, 7 * k, 0, 7); c.fill();
+    c.fillStyle = "#ffb347"; c.beginPath(); c.arc(bx, y, 7 * k, 0, 7); c.fill();
+    c.fillStyle = "#e8ecf3"; c.textAlign = "center"; c.textBaseline = "bottom"; c.font = `600 ${Math.round(19 * k)}px system-ui, sans-serif`;
+    c.fillText(`${semiName(l.n)} · ${INSTRUMENTS[l.inst].name}`, (ax + bx) / 2, y - 9 * k);
+  }
+  if (!ls.length) { c.fillStyle = "#8a93a6"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `${Math.round(24 * k)}px system-ui, sans-serif`; c.fillText("עוד אין מיתרים. הוסף מיתר או אקורד.", W / 2, H / 2); }
 }
-function afSide(i, count) { return $("afLayout").value === "two" ? (i < Math.ceil(count / 2) ? "Left" : "Right") : null; }
-function afChordPlan(count) {
-  if (!$("afChords").checked) return [];
-  const size = +$("afChordSize").value, num = +$("afChordNum").value || 0, groups = [];
-  // chords never cross from one hand's side to the other
-  const sides = $("afLayout").value === "two" ? [[0, Math.ceil(count / 2)], [Math.ceil(count / 2), count]] : [[0, count]];
-  for (const [s0, s1] of sides) for (let st = s0; st + size <= s1 && groups.length < num; st += size) groups.push([st, st + size]);
-  return groups;
+function wzSel(label, opts, val, on) {
+  const s = document.createElement("select"); s.setAttribute("aria-label", label);
+  for (const [v, t] of opts) { const o = document.createElement("option"); o.value = v; o.textContent = t; s.append(o); }
+  s.value = String(val); s.onchange = () => on(s.value); return s;
 }
-function afMaxChords(count) {
-  const size = +$("afChordSize").value;
-  if ($("afLayout").value !== "two") return Math.floor(count / size);
-  const a = Math.ceil(count / 2), b = count - a;
-  return Math.floor(a / size) + Math.floor(b / size);
+function wzRender() {
+  $("wzTwo").setAttribute("aria-pressed", WZ.two); $("wzOne").setAttribute("aria-pressed", !WZ.two);
+  $("wzScale").value = WZ.scale;
+  const box = $("wzHands"); box.textContent = ""; box.className = "hands" + (WZ.two ? "" : " one");
+  const notes = wzNotes();
+  let gi = 0;
+  for (const side of wzSides()) {
+    const col = document.createElement("div"); col.className = "hcol " + side;
+    const h = document.createElement("h3"), hs = document.createElement("span"), hc = document.createElement("small");
+    hs.textContent = sideHe(side); hc.textContent = `${wzCount(side)} מיתרים`; h.append(hs, hc); col.append(h);
+    WZ[side].forEach((b, i) => {
+      const row = document.createElement("div"); row.className = "blk";
+      const kind = document.createElement("span"); kind.className = "kind";
+      if (b.kind === "chord") { gi++; kind.textContent = "אקורד " + groupLetter(gi); } else kind.textContent = "מיתר";
+      const dot = document.createElement("span"); dot.className = "dot"; dot.style.cssText = `width:10px;height:10px;border-radius:50%;display:inline-block;margin-inline-end:5px;background:${INST_COLORS[b.inst]}`;
+      kind.prepend(dot);
+      const pos = `${sideHe(side)}, שורה ${i + 1}`;
+      const main = b.kind === "chord"
+        ? wzSel(`איזה אקורד, ${pos}`, wzRoots(b.size).map((r, _, a) => [r, chordLabel(r, b.size, a.some(o => o !== r && pcOf(o) === pcOf(r)))]), b.n, v => { b.n = +v; wzRender(); })
+        : wzSel(`איזה תו, ${pos}`, notes.map(n => [n, noteLabel(n)]), b.n, v => { b.n = +v; wzRender(); });
+      const inst = wzSel(`כלי נגינה, ${pos}`, INST_KEYS.map(k => [k, INSTRUMENTS[k].name]), b.inst, v => { b.inst = v; wzRender(); });
+      const x = document.createElement("button"); x.textContent = "✕"; x.setAttribute("aria-label", `הסר את ${b.kind === "chord" ? "האקורד" : "המיתר"}, ${pos}`);
+      x.onclick = () => { WZ[side].splice(i, 1); wzRender(); };
+      row.append(kind, main, inst);
+      if (b.kind === "chord") {
+        const sz = wzSel(`כמה מיתרים באקורד, ${pos}`, [[2, "2 מיתרים"], [3, "3 מיתרים"], [4, "4 מיתרים"]], b.size, v => {
+          const old = b.size; b.size = +v;
+          if (wzCount(side) > WZ_MAX) { b.size = old; toast(`אפשר עד ${WZ_MAX} מיתרים ב${sideHe(side)}`); }
+          wzFix(); wzRender();
+        });
+        sz.classList.add("sz"); row.append(sz);
+      } else row.append(document.createElement("span"));
+      row.append(x); col.append(row);
+    });
+    const add = document.createElement("div"); add.className = "hadd";
+    const ab = (t, fn, n) => { const b = document.createElement("button"); b.textContent = t; b.onclick = () => {
+      if (wzCount(side) + n > WZ_MAX) return toast(`אפשר עד ${WZ_MAX} מיתרים ב${sideHe(side)}, כדי שיהיה מרווח לפרוט על כל אחד`);
+      fn(); wzFix(); wzRender(); }; add.append(b); };
+    const lastInst = WZ[side].length ? WZ[side][WZ[side].length - 1].inst : sound.inst;
+    ab("+ מיתר", () => WZ[side].push({ kind: "note", t: WZ[side].length ? WZ[side][WZ[side].length - 1].n - 4 : 14, inst: lastInst }), 1);
+    ab("+ אקורד", () => WZ[side].push({ kind: "chord", t: 12, size: 3, inst: lastInst }), 3);
+    col.append(add); box.append(col);
+  }
+  const total = wzSides().reduce((c, s) => c + wzCount(s), 0);
+  $("afWarn").textContent = total ? "" : "הוסף לפחות מיתר אחד כדי להמשיך.";
+  $("wzNext").disabled = !total;
+  wzDraw($("wzPv"));
 }
-function afRender(resetNotes) {
-  const count = Math.max(1, Math.min(10, Math.round(+$("afCount").value || 1)));
-  const notes = afNoteRange(), defs = afDefaults(count);
-  while (AF.rows.length < count) AF.rows.push({ note: null, inst: $("afAllInst").value });
-  AF.rows.length = count;
-  AF.rows.forEach((r, i) => { if (resetNotes || r.note == null || !notes.includes(r.note)) r.note = defs[i]; });
-  // chords
-  const chk = $("afChords").checked;
-  $("afChordSizeL").hidden = $("afChordNumL").hidden = !chk;
-  const maxC = afMaxChords(count), keepNum = +$("afChordNum").value || 1;
-  $("afChordNum").textContent = "";
-  for (let k = 1; k <= Math.max(1, maxC); k++) { const o = document.createElement("option"); o.value = k; o.textContent = k; $("afChordNum").append(o); }
-  $("afChordNum").value = String(Math.min(Math.max(1, maxC), keepNum));
-  const plan = afChordPlan(count), chordOf = i => plan.findIndex(([a, b]) => i >= a && i < b);
-  // rows
-  const tb = $("afRows"); tb.textContent = "";
-  const keep = scaleOverride; scaleOverride = $("afScale").value;
-  AF.rows.forEach((r, i) => {
-    const tr = document.createElement("tr");
-    const td = () => { const c = document.createElement("td"); tr.append(c); return c; };
-    const c0 = td(); const dot = document.createElement("span"); dot.className = "dot"; dot.style.background = INST_COLORS[r.inst] || "#888";
-    c0.append(dot, document.createTextNode(String(i + 1)));
-    const side = afSide(i, count); td().textContent = side ? handHe(side) : "שתיהן";
-    const ns = document.createElement("select"); ns.setAttribute("aria-label", `תו בסיס למיתר ${i + 1}`);
-    for (const n of notes) { const o = document.createElement("option"); o.value = n; o.textContent = `${semiName(n)} · ${Math.round(semiToLength(n))} נק׳`; ns.append(o); }
-    ns.value = String(r.note); ns.onchange = () => { r.note = +ns.value; };
-    td().append(ns);
-    const is = document.createElement("select"); is.setAttribute("aria-label", `כלי למיתר ${i + 1}`);
-    for (const k of INST_KEYS) { const o = document.createElement("option"); o.value = k; o.textContent = INSTRUMENTS[k].name; is.append(o); }
-    is.value = r.inst; is.onchange = () => { r.inst = is.value; dot.style.background = INST_COLORS[r.inst]; };
-    td().append(is);
-    const ci = chordOf(i); td().textContent = ci >= 0 ? "אקורד " + groupLetter(ci + 1) : "—";
-    tb.append(tr);
-  });
-  scaleOverride = keep;
-  $("afWarn").textContent = chk && maxC < 1 ? `אין מספיק מיתרים בכל צד לאקורד של ${$("afChordSize").value}. הגדל את מספר המיתרים או הקטן את האקורד.` : "";
+function wzSummary() {
+  const ul = $("wzSum"); ul.textContent = ""; let gi = 0;
+  const li = t => { const e = document.createElement("li"); e.textContent = t; ul.append(e); };
+  li(`סולם: ${SCALES[WZ.scale].name}. סידור: ${WZ.two ? "שתי ידיים" : "עמודה אחת במרכז"}.`);
+  for (const side of wzSides()) {
+    if (!WZ[side].length) { li(`${sideHe(side)}: אין מיתרים`); continue; }
+    li(`${sideHe(side)}: ` + WZ[side].map(b => b.kind === "chord" ? `אקורד ${groupLetter(++gi)} (${chordLabel(b.n, b.size)}) ב${INSTRUMENTS[b.inst].name}` : `מיתר ${semiName(b.n)} ב${INSTRUMENTS[b.inst].name}`).join(", "));
+  }
+}
+const WZ_STEPS = ["מה תרצה לנגן?", "המיתרים והכלים", "שם ויצירה"];
+function wzGo(n) {
+  WZ.step = n;
+  for (let i = 1; i <= 3; i++) $("wz" + i).hidden = i !== n;
+  $("wzStepTxt").textContent = `שלב ${n} מתוך 3 · ${WZ_STEPS[n - 1]}`;
+  document.querySelectorAll(".wz-dots span").forEach((d, i) => d.classList.toggle("on", i < n));
+  $("wzBack").hidden = n === 1; $("wzNext").hidden = n !== 2; $("afGo").hidden = n !== 3;
+  if (n === 2) { wzRender(); setTimeout(() => $("wzTwo").focus()); }
+  if (n === 3) { wzDraw($("wzPv3")); wzSummary(); setTimeout(() => $("afName").focus()); }
+  if (n === 1) setTimeout(() => $("wzGoals").querySelector("button").focus());
 }
 function afOpen() {
   if (les.on) return toast("סיים קודם את האימון");
-  if (!$("afScale").options.length) {
-    for (const [k, v] of Object.entries(SCALES)) { const o = document.createElement("option"); o.value = k; o.textContent = v.name; $("afScale").append(o); }
-    for (const k of INST_KEYS) { const o = document.createElement("option"); o.value = k; o.textContent = INSTRUMENTS[k].name; $("afAllInst").append(o); }
+  if (!$("wzScale").options.length) for (const [k, v] of Object.entries(SCALES)) { const o = document.createElement("option"); o.value = k; o.textContent = v.name; $("wzScale").append(o); }
+  if (!$("wzGoals").children.length) for (const g of GOALS) {
+    const b = document.createElement("button"); b.className = "goal"; b.type = "button";
+    const i = document.createElement("span"); i.className = "gi"; i.textContent = g.icon; i.setAttribute("aria-hidden", "true");
+    const t = document.createElement("b"); t.textContent = g.name;
+    const d = document.createElement("small"); d.textContent = g.text;
+    b.append(i, t, d); b.onclick = () => wzGoal(g); $("wzGoals").append(b);
   }
-  $("afScale").value = sound.scale; $("afAllInst").value = sound.inst;
-  AF.rows = []; $("afName").value = "";
-  afRender(true);
+  WZ.scale = sound.scale; $("afName").value = "";
   $("autoModal").hidden = false;
-  setTimeout(() => $("afCount").focus());
+  wzGo(1);
 }
 function afClose() { $("autoModal").hidden = true; $("autoOpen").focus(); }
 function afBuild() {
-  const count = AF.rows.length, two = $("afLayout").value === "two", W = canvas.width;
-  const plan = afChordPlan(count);
-  if ($("afChords").checked && !plan.length) return;
-  const cols = two ? [[0, Math.ceil(count / 2), W * 0.25], [Math.ceil(count / 2), count, W * 0.75]] : [[0, count, W / 2]];
-  const now = performance.now(), out = [];
-  for (const [i0, i1, cx] of cols) {
-    const n = i1 - i0, top = 150, bot = 600;
-    for (let i = i0; i < i1; i++) {
-      const y = n === 1 ? 375 : top + (bot - top) * (i - i0) / (n - 1), L = semiToLength(AF.rows[i].note);
-      out.push({ a: [cx - L / 2, y], b: [cx + L / 2, y], id: nextLineId++, note: i, inst: AF.rows[i].inst, born: now, pluckT: 0, amp: 0, last: {}, group: null });
-    }
-  }
-  plan.forEach(([a, b], g) => { for (let i = a; i < b; i++) out[i].group = g + 1; });
+  const ls = wzLines(); if (!ls.length) return;
+  const now = performance.now();
   if (les.on) lessonStop();
   if (mode !== "edit") setMode("edit");
   snapshot();
-  if ($("afScale").value !== sound.scale) { sound.scale = $("afScale").value; renderSoundUI(); }
-  lines = out;
+  if (WZ.scale !== sound.scale) { sound.scale = WZ.scale; renderSoundUI(); }
+  lines = ls.map((l, i) => ({ a: l.a, b: l.b, id: nextLineId++, note: i, inst: l.inst, born: now, pluckT: 0, amp: 0, last: {}, group: l.group }));
   for (const k of new Set(lines.map(instOf))) prefetch(k, false);
   sideMem.clear(); renderList(true);
   layCurId = null;
-  const name = $("afName").value.trim();
+  const name = $("afName").value.trim(), nG = new Set(ls.map(l => l.group).filter(Boolean)).size;
   afClose();
   if (name) laySave(name);
-  else { renderLayouts(); toast(`נוצרה פריסה של ${count} מיתרים${plan.length ? ` עם ${plan.length} אקורדים` : ""}. אפשר לערוך אותה ידנית ולשמור בשם.`); }
+  else { renderLayouts(); toast(`נוצרה פריסה של ${ls.length} מיתרים${nG ? ` עם ${nG} אקורדים` : ""}. אפשר לערוך אותה ידנית ולשמור בשם.`); }
 }
 $("autoOpen").onclick = afOpen;
 $("afCancel").onclick = afClose;
 $("afGo").onclick = afBuild;
+$("wzNext").onclick = () => wzGo(3);
+$("wzBack").onclick = () => wzGo(WZ.step - 1);
+$("wzTwo").onclick = () => wzSetTwo(true);
+$("wzOne").onclick = () => wzSetTwo(false);
+$("wzScale").onchange = () => { WZ.scale = $("wzScale").value; wzFix(); wzRender(); };
+$("afName").onkeydown = e => { if (e.key === "Enter") afBuild(); };
 $("autoModal").addEventListener("keydown", e => { if (e.key === "Escape") afClose(); });
 $("autoModal").addEventListener("click", e => { if (e.target === $("autoModal")) afClose(); });
-for (const id of ["afCount", "afLayout", "afScale", "afChords", "afChordSize", "afChordNum"])
-  $(id).addEventListener(id === "afCount" ? "input" : "change", () => afRender(id === "afLayout" || id === "afScale"));
-$("afAllInst").onchange = () => { for (const r of AF.rows) r.inst = $("afAllInst").value; afRender(false); };
 renderLayouts();
 
 // list of strings in the side panel: number, note, length (with arrows in length mode), V when selecting
