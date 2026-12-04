@@ -1246,6 +1246,7 @@ function loop() {
   drawBadges();
   if (mode === "edit" && now - listT > 250) { listT = now; renderList(); }
   for (const [label, lm] of Object.entries(seen)) drawHand(lm, label);
+  timedMarks();
   drawPending();
   lessonBanner();
   updatePanels(seen);
@@ -2659,7 +2660,7 @@ function lessonDef(lv) {
     parts: [[0, PIECES[0].melody], [1, PIECES[0].bass],
             [2, chords.flatMap(c => [[null, 1], [HARM[c], 1], [null, 2]])],
             [3, [[null, 15], [4, 1], [null, 15], [0, 1]]]],
-    intro: "ארבעה מיתרים וארבעה כלים. מימין, ליד ימין: גיטרה למנגינה למעלה, ופעמונים קצרים למטה לסוף כל משפט. משמאל, ליד שמאל: כינורות פיציקטו למעלה להרמוניה, ובס למטה. הפעם השיר לא מחכה: פרוט כשהעיגול המתכווץ נסגר על הסימון." };
+    intro: "ארבעה מיתרים וארבעה כלים. מימין, ליד ימין: גיטרה למנגינה למעלה, ופעמונים קצרים למטה לסוף כל משפט. משמאל, ליד שמאל: כינורות פיציקטו למעלה להרמוניה, ובס למטה. הפעם השיר לא מחכה: פרוט כשהכדור הירוק נוחת על המשבצת." };
 }
 const LEVELS = ["easy", "medium", "hard"];
 const INTRO_MS = { easy: 7500, medium: 11000, hard: 15000 };
@@ -2807,7 +2808,7 @@ function lessonPluck(l, tc, key, s, tx) {
                            .sort((x, y) => Math.abs(x.t - st) - Math.abs(y.t - st));
   if (!cands.length) {
     const soon = les.targets.find(t => !t.done && !t.missed && t.line === l.lesIdx && t.t > st);
-    if (soon && soon.t - st < 1.2) { les.errors++; courseIssue("early"); lessonSay("מוקדם מדי. חכה שהעיגול ייסגר על הסימון.", "warn"); }
+    if (soon && soon.t - st < 1.2) { les.errors++; courseIssue("early"); lessonSay("מוקדם מדי. חכה שהכדור הירוק ינחת על המיתר.", "warn"); }
     return;
   }
   const tg = cal ? cands[0] : cands.find(t => Math.abs(z - t.zone) <= l.snap);
@@ -2935,6 +2936,59 @@ function bubbleAt(l, p) {
   return [p[0] + (p[0] < canvas.width / 2 ? 96 : -96), p[1] + 20];
 }
 const GREEN = "#5be38c";
+// ---- rhythm marks: drawn on top of the hands. Above the string, away from the hand, a label with the note's name;
+// a green ball drops from it onto the note's square, and lands at the moment to pluck. The next note is marked faintly.
+function awayNormal(l, p) {   // a unit vector across the string, pointing up (or toward the middle for a standing string)
+  const L = lineLen(l) || 1; let n = [-(l.b[1] - l.a[1]) / L, (l.b[0] - l.a[0]) / L];
+  if (isVert(l)) { if ((p[0] < canvas.width / 2) !== (n[0] > 0)) n = [-n[0], -n[1]]; }
+  else if (n[1] > 0) n = [-n[0], -n[1]];
+  if (p[1] + n[1] * 150 < 40) n = [-n[0], -n[1]];   // no room above: below
+  return n;
+}
+const DROP = 1.6;   // seconds the ball takes to fall
+function beatMark(l, tg, dt) {
+  const p = zonePt(l, tg.zone), n = awayNormal(l, p), q = [p[0] + n[0] * 150, p[1] + n[1] * 150];
+  const now = Math.abs(dt) < 0.15, name = zn(tg.line, tg.zone);
+  zoneBand(l, tg.zone, GREEN, 44, now ? 0.8 : 0.45);   // the whole square, wider than a fingertip
+  ctx.save();
+  ctx.globalAlpha = 0.8; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3; ctx.setLineDash([6, 8]);
+  ctx.beginPath(); ctx.moveTo(q[0] - n[0] * 34, q[1] - n[1] * 34); ctx.lineTo(p[0] + n[0] * 26, p[1] + n[1] * 26); ctx.stroke(); ctx.setLineDash([]);
+  // the ball: at the label DROP seconds before, on the string at the beat
+  const u = Math.max(0, Math.min(1, 1 - dt / DROP)), e = u * u;
+  const b = [q[0] + (p[0] - q[0]) * e, q[1] + (p[1] - q[1]) * e];
+  if (dt > -0.05) { ctx.globalAlpha = 1; ctx.fillStyle = GREEN; ctx.strokeStyle = "#0d0f14"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(b[0], b[1], 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  // the label
+  ctx.globalAlpha = 1; ctx.fillStyle = now ? GREEN : "rgba(13,15,20,.92)"; ctx.strokeStyle = GREEN; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(q[0], q[1], 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.textAlign = "center"; ctx.direction = "rtl"; ctx.fillStyle = now ? "#0d0f14" : "#ffffff";
+  ctx.font = `800 ${name.length > 3 ? 17 : 22}px Heebo, sans-serif`; ctx.fillText(name, q[0], q[1] + 8);
+  const beats = Math.ceil((dt - 0.15) / les.beat);
+  ctx.font = "700 15px Heebo, sans-serif"; ctx.fillStyle = now ? GREEN : "rgba(255,255,255,.85)";
+  ctx.textAlign = "left"; ctx.font = `800 ${now ? 22 : 15}px Heebo, sans-serif`;   // beside the label, clear of the messages above
+  ctx.fillText(now ? "עכשיו!" : beats >= 1 ? `בעוד ${beats === 1 ? "נקישה" : beats + " נקישות"}` : "", q[0] + 44, q[1] + 6);
+  ctx.restore();
+}
+function nextMark(l, tg) {
+  const p = zonePt(l, tg.zone), n = awayNormal(l, p), q = [p[0] + n[0] * 80, p[1] + n[1] * 80];
+  zoneBand(l, tg.zone, "#ffffff", 30, 0.25);
+  ctx.save(); ctx.textAlign = "center"; ctx.direction = "rtl"; ctx.font = "700 15px Heebo, sans-serif";
+  const t = "אחר כך: " + zn(tg.line, tg.zone), w = ctx.measureText(t).width + 16;
+  ctx.fillStyle = "rgba(13,15,20,.75)"; ctx.beginPath(); ctx.roundRect(q[0] - w / 2, q[1] - 14, w, 26, 8); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fillText(t, q[0], q[1] + 5); ctx.restore();
+}
+function timedMarks() {
+  if (!les.on || !les.def?.timed || (les.phase !== "play" && les.phase !== "count") || mode !== "play") return;
+  const st = songTime(), cur = new Set(), nxt = new Set();
+  for (const tg of les.targets) {
+    if (tg.done || tg.missed) continue;
+    const dt = tg.t - st;
+    if (dt < -WIN || dt > 3.2) continue;
+    const l = lesLine(tg.line); if (!l) continue;
+    if (!cur.has(tg.line)) { cur.add(tg.line); beatMark(l, tg, dt); }
+    else if (!nxt.has(tg.line)) { nxt.add(tg.line); nextMark(l, tg); }
+  }
+}
 function markTarget(tg, strength, sub) {
   const l = lesLine(tg.line); if (!l) return;
   const p = zonePt(l, tg.zone), k = 0.5 + 0.5 * Math.sin(performance.now() / 160);
@@ -3006,22 +3060,7 @@ function lessonMarks() {
     if (step.targets.length > 1) pairNote(step.targets, 1);
     return;
   }
-  // challenging level: rings close in on the mark, landing on it at the moment to pluck
-  const st = songTime(), shown = new Set();
-  for (const tg of les.targets) {
-    if (tg.done || tg.missed) continue;
-    const dt = tg.t - st;
-    if (dt < -WIN || dt > 2.4) continue;
-    const l = lesLine(tg.line); if (!l) continue;
-    const p = zonePt(l, tg.zone), a = Math.max(0.15, 1 - dt / 2.4);
-    if (!shown.has(tg.line)) {   // the next note on each string gets the full mark
-      shown.add(tg.line);
-      zoneBand(l, tg.zone, GREEN, 30, Math.abs(dt) < 0.15 ? 0.85 : 0.35 * a);
-      ringAt(p, 30, GREEN, 5, a, null);
-      bubble(zn(tg.line, tg.zone), handHe(l.hand), ...bubbleAt(l, p), GREEN);
-    } else ringAt(p, 22, "#ffffff", 3, 0.5 * a, [5, 5]);
-    if (dt > 0) ringAt(p, 30 + dt * 70, "#ffffff", 3, a, null);
-  }
+  // in rhythm, the marks are drawn after the hands, by timedMarks(), so a hand never hides them
 }
 
 // ---- drawing: the instruction banner at the top, the feedback line, and the notes strip at the bottom ----
@@ -3040,7 +3079,7 @@ function lessonText() {
   if (les.phase === "intro") return [`רמה ${d.name}: ${d.piece}`, d.intro];
   if (les.phase === "count") {
     const n = Math.max(1, Math.ceil((-songTime() - 0.06) / les.beat));
-    return [`מתחילים בעוד ${n}…`, "הכן את שתי הידיים, כל אחת ליד המיתר שלה. העיגול המתכווץ מראה מתי לפרוט."];
+    return [`מתחילים בעוד ${n}…`, "הכן את היד ליד המיתר. מעל המיתר כתוב איזה תו, וכדור ירוק יורד ממנו אל המשבצת: פורטים כשהכדור נוחת."];
   }
   if (les.phase === "done") return [les.pct >= 80 ? `כל הכבוד! ניגנת את ${d.piece}` : les.pct >= 50 ? `סיימת את ${d.piece}. יפה, אפשר עוד יותר טוב` : `סיימת את ${d.piece}. כדאי לנסות שוב, אולי ברמה קלה יותר`,
     (les.replay ? "עכשיו תשמע את מה שניגנת, ברצף ובקצב. " : "") + les.result + " להמשך: התחל מחדש, לרמה הבאה או סיים אימון, בפאנל שבצד."];
@@ -3054,7 +3093,7 @@ function lessonText() {
   }
   const st = songTime(), next = les.targets.find(t => !t.done && !t.missed && t.t > st - WIN);
   return [`${d.piece} · ${d.bpm} פעימות לדקה`,
-    next ? `הבא: ${zn(next.line, next.zone)} ב${strDesc(next.line)} (${handHe(lesLine(next.line).hand)}). פרוט כשהעיגול הלבן נסגר על העיגול הירוק.` : "כמעט סיימת…"];
+    next ? `הבא: ${zn(next.line, next.zone)} ב${strDesc(next.line)} (${handHe(lesLine(next.line).hand)}). פרוט כשהכדור הירוק נוחת על המיתר.` : "כמעט סיימת…"];
 }
 function lessonProgress() {
   if (les.phase === "done") return 1;
@@ -3571,7 +3610,7 @@ const CSTAGES = [
   { u: 3, t: "שיר השמחה", g: "מנגינה של בטהובן", set: "one", hint: "labels", song: [[0, ODE]], need: 1,
     x: "שיר השמחה של בטהובן, 30 תווים. רוב התווים צמודים זה לזה, אז התנועה קטנה ומדויקת." },
   { u: 4, t: "פעימה קבועה", g: "לפרוט בדיוק על הנקישה", set: "one", hint: "circle", timed: true, bpm: 60, song: [[0, seqOf([0, 0, 0, 0, 0, 0, 0, 0])]], need: 2, thr: 0.75,
-    x: "מעכשיו השיר לא מחכה לך. תשמע נקישות קבועות. עיגול לבן מתכווץ אל העיגול הירוק, ופורטים ברגע שהוא נסגר. מתחילים בתו אחד: דו." },
+    x: "מעכשיו השיר לא מחכה לך. תשמע נקישות קבועות. מעל המיתר מופיע שם התו, וממנו יורד כדור ירוק אל המשבצת. פורטים ברגע שהכדור נוחת על המיתר. מתחת לשם כתוב בעוד כמה נקישות. מתחילים בתו אחד: דו." },
   { u: 4, t: "תווים בקצב", g: "להחליף תווים בלי לאבד את הקצב", set: "one", hint: "circle", timed: true, bpm: 60, song: [[0, seqOf([0, 1, 2, 3, 4, 3, 2, 1, 0])]], need: 2, thr: 0.75,
     x: "עולים ויורדים: דו, רה, מי, פה, סול ובחזרה, תו בכל נקישה. הזז את היד לתו הבא מיד אחרי הפריטה, כדי להיות מוכן בזמן." },
   { u: 4, t: "נצנץ בקצב", g: "מנגינה בקצב איטי", set: "one", hint: "circle", timed: true, bpm: 63, song: [[0, twinkleA]], need: 1, thr: 0.8,
@@ -3840,7 +3879,7 @@ function courseAdvice(r) {
     lost: () => "היד נעלמה למצלמה באמצע תנועה. נסה תנועה קצת יותר איטית, ותאורה טובה מלפנים.",
     end: () => "עברת מחוץ לקצה המיתר. שמור את הפריטות בתוך המיתר.",
     edge: () => "היד יצאה מהתמונה. התרחק מעט מהמצלמה.",
-    early: () => "נטית לפרוט מוקדם מדי. חכה שהעיגול הלבן ייסגר לגמרי.",
+    early: () => "נטית לפרוט מוקדם מדי. חכה שהכדור הירוק ינחת על המיתר.",
     late: () => "נטית לפרוט מאוחר. הכן את היד מעל התו הבא מוקדם יותר.",
     miss: () => "פוספסו תווים. הזז את היד לתו הבא מיד אחרי הפריטה הקודמת.",
   };
