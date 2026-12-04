@@ -185,6 +185,16 @@ button.danger.armed{background:#c0392b;color:#fff;border-color:transparent}
 .overlay.home{background:rgba(13,15,20,.86)}
 @media (max-width:900px){.home-menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.home-menu{grid-template-columns:1fr}}
+.stage-btns{position:absolute;bottom:14px;left:14px;display:flex;gap:8px;z-index:5}
+.stage-btns button{font-size:15px;padding:10px 16px;background:rgba(13,15,20,.88)}
+.stage-btns #crStop{font-size:17px;font-weight:800;padding:12px 20px;border-color:#ff8a8a;color:#fff}
+.pause-card{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(13,15,20,.9);text-align:center;padding:24px}
+.pause-card h2{margin:0;font-size:30px}
+.pause-card p{margin:0;max-width:56ch;line-height:1.7;color:var(--fg);font-size:15px}
+.pause-card .go{background:var(--ok);color:#06210f;border-color:transparent;font-weight:800}
+.sync-box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:14px}
+.sync-box h3{margin:0 0 4px;font-size:15px}
+.sync-box .mact{margin-top:8px}
 .lay-io{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
 .lay-io button{font-size:12.5px;padding:8px 4px}
 @media (max-width:700px){.hands,.wz-top{grid-template-columns:1fr}}
@@ -319,6 +329,8 @@ button:disabled{opacity:.45;cursor:default}
     <div class="prof-list" id="profList"></div>
     <p class="hint" id="profEmpty">עוד אין פרופילים. צור את הראשון:</p>
     <div class="lay-save"><input id="profName" type="text" maxlength="30" placeholder="השם שלך" aria-label="שם לפרופיל חדש"><button id="profAdd">צור פרופיל</button></div>
+    <p class="hint" style="margin-top:10px">כבר התחלת במחשב אחר? <button id="profImport" style="font-size:12.5px;padding:5px 10px">⬆ טען פרופיל מקובץ</button></p>
+    <input type="file" id="profFile" accept=".json,application/json" hidden>
     <div id="profLays" hidden>
       <h3 id="profLaysTitle" class="prof-h"></h3>
       <div class="prof-list" id="profLayList"></div>
@@ -335,6 +347,11 @@ button:disabled{opacity:.45;cursor:default}
     <div class="cm-acts"><button id="cmGo" class="go"></button><button id="cmReview">🔁 חזרה חכמה על התווים הקשים</button></div>
     <p class="fwarn" id="cmWarn" style="color:var(--muted)"></p>
     <div id="cmUnits"></div>
+    <div class="sync-box">
+      <h3>ממשיכים במחשב אחר?</h3>
+      <p class="hint">ההתקדמות והפריסות נשמרות בדפדפן הזה בלבד. כדי להמשיך במחשב אחר: שמור את הפרופיל לקובץ, העבר אותו (במייל, בדיסק און קי או בענן), ובמחשב השני לחץ "טען פרופיל מקובץ". תמשיך בדיוק מאותו שלב.</p>
+      <div class="mact"><button id="cmExport">⬇ שמור את הפרופיל לקובץ</button><button id="cmImport">⬆ טען פרופיל מקובץ</button></div>
+    </div>
     <div class="cm-foot"><button id="cmReset" class="danger">אפס את ההתקדמות</button></div>
   </div>
 </div>
@@ -351,6 +368,20 @@ button:disabled{opacity:.45;cursor:default}
     <canvas id="canvas" width="1280" height="720"></canvas>
     <div class="toast" id="toast" hidden></div>
     <div class="hud"><span class="pill" id="fps">-- FPS</span><span class="pill rec-pill" id="recPill" hidden>● מקליט 0:00</span><span class="pill" id="status">ממתין</span></div>
+    <div class="stage-btns">
+      <button id="crStop" hidden>⏸ עצור את השיעור</button>
+      <button id="homeBtn" hidden>🏠 מסך הבית</button>
+    </div>
+    <div class="pause-card" id="pauseCard" hidden role="dialog" aria-labelledby="pauseTitle">
+      <h2 id="pauseTitle">⏸ השיעור נעצר</h2>
+      <p id="pauseTxt"></p>
+      <div class="demo-row">
+        <button class="go" id="pauseResume">▶ המשך את השיעור</button>
+        <button id="pauseMap">מפת הקורס</button>
+        <button id="pausePlay">נגינה חופשית</button>
+        <button id="pauseHome">🏠 מסך הבית</button>
+      </div>
+    </div>
     <div class="coach" id="coach" hidden>
       <svg class="ring" id="ringSvg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#262c38" stroke-width="4"/><circle id="ringFg" cx="20" cy="20" r="16" fill="none" stroke="#ffb347" stroke-width="4" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="100.5" transform="rotate(-90 20 20)"/></svg>
       <span id="coachText">הרם את יד ימין</span>
@@ -1928,7 +1959,17 @@ function layClean(o) {   // anything read from a file is checked before it is us
 async function layImportFile(f) {
   let data;
   try { data = JSON.parse(await f.text()); } catch { return toast("הקובץ הזה הוא לא קובץ פריסות של ידיים באוויר"); }
+  if (data && data.app === "air-hands-profile") return profImportData(data);
   const list = Array.isArray(data) ? data : Array.isArray(data && data.layouts) ? data.layouts : [data];
+  const r = layMerge(list);
+  if (!r) return;
+  const { added, same } = r;
+  if (!added && !same) return toast("לא נמצאו בקובץ פריסות שאפשר לטעון");
+  renderLayouts();
+  toast(added ? `${added === 1 ? "נטענה פריסה אחת" : `נטענו ${added} פריסות`}${same ? ` (${same === 1 ? "אחת" : same} כבר היו אצלך)` : ""}. לחץ "טען" ליד פריסה כדי להשתמש בה.` : "כל הפריסות שבקובץ כבר שמורות אצלך");
+}
+// adds layouts that are not saved yet; a name already taken gets a number
+function layMerge(list) {
   const all = layLoadAll(); let added = 0, same = 0;
   for (const raw of list.slice(0, 200)) {
     const it = layClean(raw); if (!it) continue;
@@ -1939,10 +1980,8 @@ async function layImportFile(f) {
     all.unshift({ id: "L" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...it, name });
     added++;
   }
-  if (!added && !same) return toast("לא נמצאו בקובץ פריסות שאפשר לטעון");
-  if (added && !layStoreAll(all)) return;
-  renderLayouts();
-  toast(added ? `${added === 1 ? "נטענה פריסה אחת" : `נטענו ${added} פריסות`}${same ? ` (${same === 1 ? "אחת" : same} כבר היו אצלך)` : ""}. לחץ "טען" ליד פריסה כדי להשתמש בה.` : "כל הפריסות שבקובץ כבר שמורות אצלך");
+  if (added && !layStoreAll(all)) return null;
+  return { added, same };
 }
 $("layExport").onclick = layExport;
 $("layImport").onclick = () => { $("layFile").value = ""; $("layFile").click(); };
@@ -2163,7 +2202,7 @@ function afBuild() {
   afClose();
   if (name) laySave(name);
   else { renderLayouts(); toast(`נוצרה פריסה של ${ls.length} מיתרים${nG ? ` עם ${nG} אקורדים` : ""}. אפשר לערוך אותה ידנית ולשמור בשם.`); }
-  if (!landmarker || phase !== "play") homeGo("auto");
+  homeGo("auto");
 }
 $("autoOpen").onclick = afOpen;
 $("afCancel").onclick = afClose;
@@ -3341,6 +3380,7 @@ function courseStartStage(st) {
     return;
   }
   initAudio();
+  $("overlay").hidden = true; $("pauseCard").hidden = true;
   if (les.on && !les.course) lessonRestore();
   if (mode !== "play") setMode("play");
   if (!les.on) les.saved = { lines };
@@ -3725,12 +3765,14 @@ function modalClose() { for (const m of document.querySelectorAll(".modal")) m.h
 function homeGo(intent) {
   homeIntent = intent;
   if (!landmarker) { start(); return; }
+  $("overlay").hidden = true;
+  if (intent === "build" && phase === "play") { homeIntent = null; setMode("edit"); return; }
   if (phase === "play") homeArrive();
 }
 function homeArrive() {
   const it = homeIntent; homeIntent = null;
   if (it === "course") { const k = course.pendingIdx; course.pendingIdx = null; courseStartStage(k != null && k >= 0 ? CSTAGES[k] : CSTAGES[courseResume()]); return true; }
-  if (it === "layout" || it === "auto") { if (lines.length) { setMode("play"); toast("הכלי מוכן. העבר אצבע ישרה דרך מיתר כדי לנגן. רווח עובר לעריכה."); } return true; }
+  if (it === "layout" || it === "auto") { $("overlay").hidden = true; if (lines.length) { setMode("play"); toast("הכלי מוכן. העבר אצבע ישרה דרך מיתר כדי לנגן. רווח עובר לעריכה."); } return true; }
   return false;
 }
 function homeDemo(on) {
@@ -3751,6 +3793,91 @@ for (const m of document.querySelectorAll(".modal")) {
   m.addEventListener("keydown", e => { if (e.key === "Escape") modalClose(); });
   m.addEventListener("click", e => { if (e.target === m) modalClose(); });
 }
+// ---- stopping a lesson: nothing is lost, the course goes on from the same stage next time ----
+function coursePause() {
+  if (!les.on || !les.course) return;
+  const st = course.st, p = profCur(), num = course.idx + 1;
+  lessonStop();
+  $("pauseTxt").textContent = (st.review ? "החזרה החכמה נעצרה. " : `עצרת בשלב ${num}: ${st.t}. `) +
+    `ההתקדמות שלך שמורה${p ? ` בפרופיל של ${p.name}` : ""}, וכשתחזור, השיעור ימשיך מהשלב הזה. סבב שלא הסתיים לא נספר, ולא נחשב ככישלון.`;
+  $("pauseResume").textContent = st.review ? "▶ המשך את החזרה" : `▶ המשך את שלב ${num}`;
+  $("pauseResume").onclick = () => { $("pauseCard").hidden = true; courseStartStage(st); };
+  $("pauseCard").hidden = false;
+  setTimeout(() => $("pauseResume").focus());
+}
+function homeShow() {
+  if (les.on) lessonStop();
+  $("pauseCard").hidden = true; modalClose();
+  $("overlay").hidden = false; homeDemo(false);
+  $("hDemo").hidden = !!landmarker;   // the demo uses the stage, so it is only on the start screen
+  $("homeSub").textContent = landmarker ? "המצלמה פועלת. במה תרצה להמשיך?" : $("homeSub").textContent;
+  setTimeout(() => $("hBuild").focus());
+}
+function stageBtns() {
+  const live = les.on && les.course;
+  $("crStop").hidden = !live;
+  $("homeBtn").hidden = !landmarker || live || !$("overlay").hidden;
+}
+$("crStop").onclick = coursePause;
+$("homeBtn").onclick = homeShow;
+$("pauseMap").onclick = () => { $("pauseCard").hidden = true; courseMapOpen(); };
+$("pausePlay").onclick = () => { $("pauseCard").hidden = true; setMode("play"); toast(lines.length ? "חזרת למיתרים שלך, במצב נגינה" : "אין לך עדיין מיתרים משלך. לחץ רווח למצב עריכה, ומתח מיתר."); };
+$("pauseHome").onclick = homeShow;
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || document.querySelector(".modal:not([hidden])")) return;
+  if (les.on && les.course) { e.preventDefault(); coursePause(); }
+});
+setInterval(stageBtns, 300);
+
+// ---- a whole profile in one file: progress, practice record and layouts ----
+function profExport() {
+  const p = profCur(); if (!p) return profOpen("course");
+  crSave();
+  const data = { app: "air-hands-profile", v: 1, name: p.name, saved: Date.now(), course: CR, layouts: layLoadAll() };
+  saveBlob(new Blob([JSON.stringify(data)], { type: "application/json" }), `ידיים באוויר - ${p.name}.json`);
+  toast(`הפרופיל של ${p.name} נשמר לקובץ, בתיקיית ההורדות. במחשב השני לחץ "טען פרופיל מקובץ".`);
+}
+function crClean(c) {   // anything read from a file is checked before it is used
+  const out = { stages: {}, skills: {}, max: 0, cur: 0, time: 0 };
+  if (!c || typeof c !== "object") return out;
+  const ids = new Set(CSTAGES.map(x => x.id)), num = (v, lo, hi) => Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : lo;
+  for (const [id, r] of Object.entries(c.stages || {})) if (ids.has(id) && r && typeof r === "object")
+    out.stages[id] = { rounds: num(r.rounds, 0, 1e5), best: num(r.best, 0, 100), done: r.done === true, stars: num(r.stars, 0, 3), t: num(r.t, 0, 9e15) };
+  for (const [k, r] of Object.entries(c.skills || {})) if (/^[RLK][0-7]$/.test(k) && r && Array.isArray(r.r))
+    out.skills[k] = { n: num(r.n, 0, 1e6), bad: num(r.bad, 0, 1e6), r: r.r.slice(-10).map(x => x ? 1 : 0) };
+  out.max = num(c.max, 0, CSTAGES.length); out.cur = num(c.cur, 0, CSTAGES.length - 1); out.time = num(c.time, 0, 1e12);
+  return out;
+}
+function profImportData(d) {
+  if (!d || d.app !== "air-hands-profile" || typeof d.name !== "string") return toast("הקובץ הזה הוא לא קובץ פרופיל של ידיים באוויר");
+  const name = d.name.trim().slice(0, 30) || "לומד";
+  const ex = profAll().list.find(x => x.name === name);
+  if (ex) profUse(ex.id); else if (!profCreate(name)) return;
+  const inc = crClean(d.course);
+  // merge with what is already here: the further progress wins, nothing is lost
+  for (const [id, r] of Object.entries(inc.stages)) {
+    const o = CR.stages[id];
+    CR.stages[id] = o ? { rounds: Math.max(o.rounds || 0, r.rounds), best: Math.max(o.best || 0, r.best), done: !!o.done || r.done, stars: Math.max(o.stars || 0, r.stars), t: Math.max(o.t || 0, r.t) } : r;
+  }
+  for (const [k, r] of Object.entries(inc.skills)) if (!CR.skills[k] || (CR.skills[k].n || 0) < r.n) CR.skills[k] = r;
+  if (inc.max >= (CR.max || 0)) CR.cur = inc.cur;
+  CR.max = Math.max(CR.max || 0, inc.max); CR.time = Math.max(CR.time || 0, inc.time);
+  crSave();
+  const r = Array.isArray(d.layouts) ? layMerge(d.layouts) : { added: 0 };
+  renderLayouts(); renderCourse();
+  const done = CSTAGES.filter(x => CR.stages[x.id]?.done).length;
+  toast(`שלום ${name}! הפרופיל נטען: ${done === 1 ? "שלב אחד" : done + " שלבים"} בקורס${r && r.added ? `, ${r.added === 1 ? "פריסה אחת" : r.added + " פריסות"}` : ""}.`);
+  if (!$("profModal").hidden) profNext(); else if (!$("courseModal").hidden) renderCourseMap();
+}
+async function profImportFile(f) {
+  let d; try { d = JSON.parse(await f.text()); } catch { return toast("הקובץ הזה הוא לא קובץ פרופיל של ידיים באוויר"); }
+  profImportData(d);
+}
+$("cmExport").onclick = profExport;
+const pickProfFile = () => { $("profFile").value = ""; $("profFile").click(); };
+$("cmImport").onclick = pickProfFile;
+$("profImport").onclick = pickProfFile;
+$("profFile").onchange = () => { const f = $("profFile").files[0]; if (f) profImportFile(f); };
 renderCourse();
 
 demoBuild();
