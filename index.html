@@ -394,7 +394,7 @@ button.primary:hover,.mact .go:hover,.cm-acts .go:hover,.pause-card .go:hover,.s
 .auto-btn{border-radius:16px;font-family:var(--serif);font-weight:500;font-size:17px!important;letter-spacing:0}
 .tools .tool-main{background:var(--right);color:#fff;border-color:var(--right)}
 .tools button[aria-pressed=true],.inst-grid button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
-.inst-grid button.active kbd{color:#fff;border-color:rgba(255,255,255,.5)}
+.inst-grid button.active kbd{color:#fff;background:transparent;border-color:rgba(255,255,255,.5)}
 button.danger{color:var(--rose)}
 button.danger.armed,.lay-acts button.danger.armed{background:var(--rose);color:#fff;border-color:var(--rose)}
 .lay-acts button.danger{color:var(--rose)}
@@ -462,6 +462,18 @@ kbd{background:#fff;border-color:var(--hair2);color:var(--ink);border-radius:6px
 .place-box span{font-size:13px;color:var(--ink2);line-height:1.6}
 .place-box button{background:#7A5CFF;color:#fff;border-color:#7A5CFF}
 #crPlace{color:#5B3FE0}
+.iicon{display:inline-grid;place-items:center;flex:none;border-radius:50%;background:var(--ic);box-shadow:inset 0 0 0 1px rgba(24,23,28,.12);transition:transform .4s var(--spring)}
+.iicon svg{width:64%;height:64%;fill:none;stroke:#18171C;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.inst-grid{grid-template-columns:1fr 1fr!important}
+.inst-grid button{justify-content:space-between;padding:7px 10px 7px 8px;border-radius:14px;white-space:nowrap}
+.inst-grid button:hover .iicon{transform:rotate(-10deg) scale(1.1)}
+.inst-grid button.active .iicon{box-shadow:0 0 0 2px #fff}
+.inst-grid .iname{gap:8px}
+.srow{flex-wrap:wrap;row-gap:6px}
+.srow .lenctl{flex:1 1 100%;display:flex;align-items:center;gap:5px;padding-inline-start:30px}
+.srow .lenlbl{font-size:11.5px;color:var(--ink2);margin-inline-end:2px}
+.srow .lenctl input{width:62px}
+.srow .dupbtn{margin-inline-start:auto;font-size:15px;line-height:1;width:30px;height:30px;padding:0;display:grid;place-items:center;white-space:nowrap}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes modalIn{from{opacity:0;transform:translateY(24px) scale(.97);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
@@ -653,7 +665,7 @@ kbd{background:#fff;border-color:var(--hair2);color:var(--ink);border-radius:6px
       <div class="tools">
         <button id="tOrganize" class="tool-main">ארגן אוטומטית</button>
         <button id="tSpace">רווח שווה</button>
-        <button id="tLength" aria-pressed="false">שנה אורך</button>
+        <button id="tDup">⧉ שכפל מיתר</button>
         <button id="tRight">יישר לימין</button>
         <button id="tLeft">יישר לשמאל</button>
         <button id="tRow" class="tool-wide">יישר לשורה אחת</button>
@@ -923,6 +935,25 @@ const INST_COLORS = { harp: "#ffd166", guitar: "#ff6b6b", oud: "#d4a373", bass: 
                       kalimba: "#06d6a0", bells: "#4cc9f0", sitar: "#ff9f1c", pizz: "#a3e635", synth: "#b8b8ff" };
 const instOf = l => (l && INSTRUMENTS[l.inst]) ? l.inst : sound.inst;
 const instColor = l => INST_COLORS[instOf(l)];
+const INST_ICONS = {
+  harp: '<path d="M6 21V4c6 0 11 4 13 9L6 21"/><path d="M9 6.5v12.6M12 7.6v9.6M15 9.8v5.2"/>',
+  guitar: '<path d="M12.2 9.3c-1.5-1.5-4-1-4.6.8-.3.9-1.2 1.2-2 1.4-2.3.6-3 3.6-1.3 5.3l1 1c1.7 1.7 4.7 1 5.3-1.3.2-.8.5-1.7 1.4-2 1.8-.6 2.3-3.1.8-4.6z"/><path d="M12.6 10.9 19.5 4"/><path d="m18.2 2.7 3.1 3.1"/><circle cx="8.6" cy="15.2" r="1.1"/>',
+  oud: '<ellipse cx="9.5" cy="14.5" rx="5" ry="6.8" transform="rotate(45 9.5 14.5)"/><path d="m13.8 10.2 4-4 2.4 1.6"/><circle cx="9.3" cy="14.7" r="1.3"/>',
+  bass: '<path d="M12 2.5v6.3"/><path d="M12 8.8c-3 0-4 2-3 4-2 1-2.5 4-1 6 1 1.3 2.5 2 4 2s3-.7 4-2c1.5-2 1-5-1-6 1-2 0-4-3-4z"/><path d="M12 12.5v6M10.5 2.5h3"/>',
+  harpsi: '<rect x="2.5" y="6" width="19" height="12" rx="1.6"/><path d="M6.4 6v12M10.2 6v12M14 6v12M17.8 6v12"/><path d="M5.2 6v6.5M9 6v6.5M15.2 6v6.5M19 6v6.5" stroke-width="2.2"/>',
+  kalimba: '<rect x="4.5" y="3.5" width="15" height="17.5" rx="3.2"/><path d="M8 3.5v7M10.6 3.5v9M13.4 3.5v9M16 3.5v7"/><circle cx="12" cy="16.6" r="1.7"/>',
+  bells: '<path d="M5.8 17.2c1.1-1.1 1.7-3.1 1.7-6.2a4.5 4.5 0 0 1 9 0c0 3.1.6 5.1 1.7 6.2z"/><path d="M10.4 20a1.6 1.6 0 0 0 3.2 0"/><path d="M12 4.4V2.8"/>',
+  sitar: '<circle cx="7.8" cy="16.8" r="4.3"/><path d="M10.9 13.8 20.5 3.6"/><path d="m14.6 9.2 1.9 1.8M16.9 6.7l1.9 1.8"/><circle cx="7.8" cy="16.8" r="1.2"/>',
+  pizz: '<path d="M12 8.6c-2 0-3 1-3 2.3 0 .8.6 1.2.6 1.7s-1.7 1-1.7 3c0 2.3 1.9 3.7 4.1 3.7s4.1-1.4 4.1-3.7c0-2-1.7-2.5-1.7-3s.6-.9.6-1.7c0-1.3-1-2.3-3-2.3z"/><path d="M12 8.6V2.8M12 12.6v4.6M10.4 2.8h3.2"/>',
+  synth: '<path d="M2.5 12h3l2.2-5.5 3.2 11 3.2-11 3.2 11 2.2-5.5h2"/>',
+};
+// a small round chip with the instrument's drawing, in its color. The markup is fixed, never from input.
+function instIcon(k, size = 26) {
+  const sp = document.createElement("span"); sp.className = "iicon"; sp.style.setProperty("--ic", INST_COLORS[k] || "#ccc");
+  sp.style.width = sp.style.height = size + "px";
+  sp.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${INST_ICONS[k] || ""}</svg>`;
+  return sp;
+}
 
 const sound = { inst: "harp", electric: false, scale: "major" };
 try { Object.assign(sound, JSON.parse(localStorage.getItem("airHandsSound") || "{}")); } catch {}
@@ -1097,8 +1128,7 @@ INST_KEYS.forEach((k, i) => {
   const b = document.createElement("button");
   b.dataset.inst = k;
   const name = document.createElement("span"); name.className = "iname";
-  const dot = document.createElement("i"); dot.className = "idot"; dot.style.background = INST_COLORS[k];
-  name.append(dot, document.createTextNode(INSTRUMENTS[k].name));
+  name.append(instIcon(k), document.createTextNode(INSTRUMENTS[k].name));
   const key = document.createElement("kbd"); key.textContent = (i + 1) % 10;
   b.append(name, key);
   b.onclick = e => { setInstrument(k); e.currentTarget.blur(); };
@@ -1979,9 +2009,14 @@ function alignSelected(side) {
 }
 
 function startSelect(side) {
-  if (lines.length < 2) return toast(side === "chord" ? "צריך לפחות 2 מיתרים כדי ליצור אקורד" : "צריך לפחות 2 מיתרים כדי ליישר");
+  if (side === "dup") {
+    if (!lines.length) return toast("אין עדיין מיתרים לשכפל");
+    if (lines.length === 1) return dupLines(lines);
+  }
+  else if (lines.length < 2) return toast(side === "chord" ? "צריך לפחות 2 מיתרים כדי ליצור אקורד" : "צריך לפחות 2 מיתרים כדי ליישר");
   toolUI.selecting = side; toolUI.selected.clear();
-  $("selText").textContent = side === "chord"
+  $("selText").textContent = side === "dup" ? "סמן V ליד המיתרים שתרצה לשכפל: ברשימה כאן או בלחיצה על המיתר במסך. כל עותק יופיע מתחת למקור, מיושר איתו."
+    : side === "chord"
     ? "סמן V ליד המיתרים שיתנגנו יחד כאקורד: ברשימה כאן או בלחיצה על המיתר במסך."
     : side === "row" ? "סמן V ליד המיתרים שיעמדו באותה שורה, אופקיים ובאותו גובה: ברשימה כאן או בלחיצה על המיתר במסך."
     : `סמן V ליד המיתרים שיתיישרו ל${side === "right" ? "ימין" : "שמאל"}: ברשימה כאן או בלחיצה על המיתר במסך.`;
@@ -1989,14 +2024,53 @@ function startSelect(side) {
   document.body.classList.add("selecting");
   renderList(true);
 }
+function dupSelected() {
+  const ls = lines.filter(l => toolUI.selected.has(l.id));
+  if (!ls.length) { toast("סמן לפחות מיתר אחד"); return false; }
+  return dupLines(ls) || true;
+}
 function endSelect(apply) {
-  if (apply && toolUI.selecting && !(toolUI.selecting === "chord" ? makeChord() : alignSelected(toolUI.selecting))) return;   // keep selecting if too few marked
+  if (apply && toolUI.selecting && !(toolUI.selecting === "chord" ? makeChord() : toolUI.selecting === "dup" ? dupSelected() : alignSelected(toolUI.selecting))) return;   // keep selecting if too few marked
   toolUI.selecting = null; toolUI.selected.clear();
   $("selBar").hidden = true;
   document.body.classList.remove("selecting");
   renderList(true);
 }
 
+// the copy keeps the same x at both ends (aligned left and right) and moves straight down by a comfortable gap.
+// If that place is taken by another string or the edge, it tries further down, then above.
+const DUP_GAP = 72;
+function dupSpot(l, others) {
+  const H = canvas.height, free = dy => {
+    const a = [l.a[0], l.a[1] + dy], b = [l.b[0], l.b[1] + dy];
+    if (Math.min(a[1], b[1]) < 40 || Math.max(a[1], b[1]) > H - 40) return false;
+    for (const m of others) for (let k = 0; k <= 8; k++) {
+      const p = [a[0] + (b[0] - a[0]) * k / 8, a[1] + (b[1] - a[1]) * k / 8], g = geom(m, p);
+      if (g.t > -0.05 && g.t < 1.05 && Math.abs(g.dist) < 40) return false;
+    }
+    return true;
+  };
+  for (let k = 1; k <= 8; k++) if (free(DUP_GAP * k)) return DUP_GAP * k;
+  for (let k = 1; k <= 8; k++) if (free(-DUP_GAP * k)) return -DUP_GAP * k;
+  return null;
+}
+function dupLines(src) {
+  if (!src.length) return false;
+  snapshot();
+  let made = 0, full = 0;
+  for (const l of src) {
+    const dy = dupSpot(l, lines);
+    if (dy == null) { full++; continue; }
+    lines.push({ a: [l.a[0], l.a[1] + dy], b: [l.b[0], l.b[1] + dy], id: nextLineId++, note: freeNote(), inst: instOf(l),
+      born: performance.now(), pluckT: 0, amp: 0, last: {} });
+    made++;
+  }
+  if (!made) { undoStack.pop(); toast("אין מקום פנוי למיתר נוסף. הזז או קצר מיתרים, ונסה שוב."); return false; }
+  renderList(true);
+  toast(made === 1 ? `המיתר שוכפל${src[0] && lines[lines.length - 1].a[1] < src[0].a[1] ? " מעליו, כי מתחת לא היה מקום" : ", מתחתיו"}. אותו אורך, אותו צליל ואותו כלי.` : `שוכפלו ${made} מיתרים.`
+    + (full ? ` ל-${full} לא נמצא מקום.` : ""));
+  return true;
+}
 let lastLenSnap = { id: null, t: 0 };
 function changeLength(l, L) {
   if (!Number.isFinite(L)) return;
@@ -2034,11 +2108,7 @@ $("tSpace").onclick = equalSpacing;
 $("tRight").onclick = () => startSelect("right");
 $("tLeft").onclick = () => startSelect("left");
 $("tRow").onclick = () => startSelect("row");
-$("tLength").onclick = () => {
-  toolUI.lengthMode = !toolUI.lengthMode;
-  $("tLength").setAttribute("aria-pressed", String(toolUI.lengthMode));
-  renderList(true);
-};
+$("tDup").onclick = () => startSelect("dup");
 $("tUndo").onclick = () => {
   const snap = undoStack.pop();
   if (!snap) return toast("אין פעולה לבטל");
@@ -2455,7 +2525,7 @@ function renderList(force = false) {
       pick.value = instOf(l);
       pick.onchange = () => { snapshot(); l.inst = pick.value; prefetch(l.inst, false); renderList(true); };
       const note = document.createElement("span"); note.className = "note";
-      row.append(badge, note, pick);
+      row.append(badge, instIcon(instOf(l), 24), note, pick);
       if (l.group != null) {
         const chip = document.createElement("span"); chip.className = "chip"; chip.textContent = "אקורד " + groupLetter(l.group);
         const out = document.createElement("button"); out.className = "unchord"; out.textContent = "✕";
@@ -2467,8 +2537,9 @@ function renderList(force = false) {
         };
         row.append(chip, out);
       }
-      if (toolUI.lengthMode) {
+      {   // length: always here. The blue end stays, the orange end moves.
         const ctl = document.createElement("div"); ctl.className = "lenctl";
+        const lbl = document.createElement("span"); lbl.className = "lenlbl"; lbl.textContent = "אורך";
         const dn = document.createElement("button"); dn.textContent = "▼"; dn.setAttribute("aria-label", "קצר ב-10");
         const up = document.createElement("button"); up.textContent = "▲"; up.setAttribute("aria-label", "הארך ב-10");
         const inp = document.createElement("input"); inp.type = "number"; inp.id = "len" + l.id; inp.step = 10; inp.min = 30;
@@ -2476,9 +2547,10 @@ function renderList(force = false) {
         dn.onclick = () => changeLength(l, lineLen(l) - 10);
         up.onclick = () => changeLength(l, lineLen(l) + 10);
         inp.onchange = () => changeLength(l, +inp.value);
-        ctl.append(dn, inp, up); row.append(ctl);
-      } else {
-        const len = document.createElement("span"); len.className = "len"; row.append(len);
+        const dup = document.createElement("button"); dup.className = "dupbtn"; dup.textContent = "⧉";
+        dup.setAttribute("aria-label", "שכפל את מיתר " + (i + 1)); dup.title = "שכפל: מיתר זהה, מתחת לזה ומיושר איתו";
+        dup.onclick = () => dupLines([l]);
+        ctl.append(lbl, dn, inp, up, dup); row.append(ctl);
       }
       box.append(row);
     });
