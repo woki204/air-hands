@@ -192,6 +192,12 @@ button.danger.armed{background:#c0392b;color:#fff;border-color:transparent}
 .pause-card h2{margin:0;font-size:30px}
 .pause-card p{margin:0;max-width:56ch;line-height:1.7;color:var(--fg);font-size:15px}
 .pause-card .go{background:var(--ok);color:#06210f;border-color:transparent;font-weight:800}
+.cloud-slot{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cloud-slot p{margin:0;flex:1 1 260px;font-size:13px;line-height:1.5}
+.cloud-slot small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.sync-box .cloud-slot{background:transparent;padding:0;border:0;margin:6px 0 10px}
+.home-cloud{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.home-cloud button{font-size:13px;padding:6px 12px;margin-inline-start:6px}
 .sync-box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:14px}
 .sync-box h3{margin:0 0 4px;font-size:15px}
 .sync-box .mact{margin-top:8px}
@@ -325,7 +331,8 @@ button:disabled{opacity:.45;cursor:default}
 <div class="modal" id="profModal" hidden role="dialog" aria-modal="true" aria-labelledby="profTitle">
   <div class="modal-box">
     <div class="cm-head"><h2 id="profTitle">כניסה לפרופיל</h2><button id="profClose" aria-label="סגור">✕</button></div>
-    <p class="hint" style="margin-top:6px">בחר את השם שלך, או צור פרופיל חדש. לכל פרופיל יש פריסות והתקדמות בקורס משלו. הפרופילים נשמרים בדפדפן הזה, במחשב הזה, בלי סיסמה. כדי להעביר פריסות למחשב אחר, השתמש ב"גיבוי לקובץ".</p>
+    <p class="hint" style="margin-top:6px">בחר את השם שלך, או צור פרופיל חדש. לכל פרופיל יש פריסות והתקדמות בקורס משלו. בלי חשבון, הפרופילים נשמרים רק בדפדפן הזה.</p>
+    <div class="cloud-slot" hidden></div>
     <div class="prof-list" id="profList"></div>
     <p class="hint" id="profEmpty">עוד אין פרופילים. צור את הראשון:</p>
     <div class="lay-save"><input id="profName" type="text" maxlength="30" placeholder="השם שלך" aria-label="שם לפרופיל חדש"><button id="profAdd">צור פרופיל</button></div>
@@ -349,7 +356,8 @@ button:disabled{opacity:.45;cursor:default}
     <div id="cmUnits"></div>
     <div class="sync-box">
       <h3>ממשיכים במחשב אחר?</h3>
-      <p class="hint">ההתקדמות והפריסות נשמרות בדפדפן הזה בלבד. כדי להמשיך במחשב אחר: שמור את הפרופיל לקובץ, העבר אותו (במייל, בדיסק און קי או בענן), ובמחשב השני לחץ "טען פרופיל מקובץ". תמשיך בדיוק מאותו שלב.</p>
+      <div class="cloud-slot" hidden></div>
+      <p class="hint">בלי חשבון, ההתקדמות והפריסות נשמרות בדפדפן הזה בלבד. אפשר גם להעביר אותן בקובץ: שמור את הפרופיל לקובץ, העבר אותו (במייל, בדיסק און קי או בענן), ובמחשב השני לחץ "טען פרופיל מקובץ". תמשיך בדיוק מאותו שלב.</p>
       <div class="mact"><button id="cmExport">⬇ שמור את הפרופיל לקובץ</button><button id="cmImport">⬆ טען פרופיל מקובץ</button></div>
     </div>
     <div class="cm-foot"><button id="cmReset" class="danger">אפס את ההתקדמות</button></div>
@@ -390,6 +398,7 @@ button:disabled{opacity:.45;cursor:default}
     <div class="overlay home" id="overlay">
       <h1>ידיים באוויר</h1>
       <p id="homeSub">כלי נגינה שמנגנים עליו באוויר, בידיים מול המצלמה. כל העיבוד קורה במחשב שלך, ושום וידאו לא נשלח החוצה. במה תרצה להתחיל?</p>
+      <p id="homeCloud" class="home-cloud" hidden></p>
       <div class="home-menu" id="homeMenu">
         <button class="hcard main" id="hBuild"><span class="hi" aria-hidden="true">🖐</span><b>בנה את כלי המיתרים שלך</b><small>מפעילים מצלמה, ומותחים מיתרים באוויר בין שתי הידיים.</small></button>
         <button class="hcard" id="hAuto"><span class="hi" aria-hidden="true">✨</span><b>פריסה אוטומטית</b><small>עונים על כמה שאלות, והמערכת בונה את המיתרים בשבילך.</small></button>
@@ -1851,9 +1860,15 @@ $("selAll").onclick = () => { for (const l of lines) toolUI.selected.add(l.id); 
 const LAY_KEY = "airHandsLayouts";
 let layCurId = null, layDelArm = null, layRename = null;
 function layKey() { const p = profCur(); return p ? LAY_KEY + ":" + p.id : LAY_KEY; }
-function layLoadAll() { try { return JSON.parse(localStorage.getItem(layKey())) || []; } catch { return []; } }
+function layLoadAll(k = layKey()) { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } }
+function layDels(pid) { try { return JSON.parse(localStorage.getItem("airHandsLayDel:" + pid)) || {}; } catch { return {}; } }
 function layStoreAll(all) {
-  try { localStorage.setItem(layKey(), JSON.stringify(all)); return true; }
+  const p = profCur();
+  if (p) {
+    const gone = layLoadAll().filter(x => !all.some(y => y.id === x.id));
+    if (gone.length) { const d = layDels(p.id); for (const x of gone) d[x.id] = Date.now(); try { localStorage.setItem("airHandsLayDel:" + p.id, JSON.stringify(d)); } catch {} }
+  }
+  try { localStorage.setItem(layKey(), JSON.stringify(all)); cloudDirty(); return true; }
   catch { toast("לא הצלחתי לשמור: הדפדפן חוסם שמירה מקומית (למשל בחלון גלישה בסתר)."); return false; }
 }
 const layPack = () => lines.map(l => ({ a: l.a.map(Math.round), b: l.b.map(Math.round), inst: instOf(l), group: l.group ?? null }));
@@ -1910,7 +1925,7 @@ function renderLayouts() {
       inp.setAttribute("aria-label", "שם חדש לפריסה");
       const done = ok => {
         const v = inp.value.trim(); layRename = null;
-        if (ok && v && v !== it.name) { const a = layLoadAll(), x = a.find(y => y.id === it.id); if (x) { x.name = v; layStoreAll(a); toast(`השם שונה ל"${v}"`); } }
+        if (ok && v && v !== it.name) { const a = layLoadAll(), x = a.find(y => y.id === it.id); if (x) { x.name = v; x.t = Date.now(); layStoreAll(a); toast(`השם שונה ל"${v}"`); } }
         renderLayouts();
       };
       inp.onkeydown = e => { if (e.key === "Enter") done(true); if (e.key === "Escape") done(false); };
@@ -3170,7 +3185,7 @@ function demoStop() {
 $("demoNext").onclick = () => { demo.piece = (demo.piece + 1) % PIECES.length; demoBuild(); };
 // ---------- learner profiles: each one keeps its own layouts and course progress, in this browser ----------
 function profAll() { try { const p = JSON.parse(localStorage.getItem("airHandsProfiles")); if (p && Array.isArray(p.list)) return p; } catch {} return { list: [], cur: null }; }
-function profStore(p) { try { localStorage.setItem("airHandsProfiles", JSON.stringify(p)); return true; } catch { toast("הדפדפן חוסם שמירה מקומית (למשל בחלון גלישה בסתר), ולכן אי אפשר לשמור פרופיל."); return false; } }
+function profStore(p) { try { localStorage.setItem("airHandsProfiles", JSON.stringify(p)); cloudDirty(); return true; } catch { toast("הדפדפן חוסם שמירה מקומית (למשל בחלון גלישה בסתר), ולכן אי אפשר לשמור פרופיל."); return false; } }
 function profCur() { const p = profAll(); return p.list.find(x => x.id === p.cur) || null; }
 function profCreate(name) {
   name = (name || "").trim().slice(0, 30);
@@ -3197,7 +3212,7 @@ function crLoad() {
   if (!k) return base;
   try { return Object.assign(base, JSON.parse(localStorage.getItem(k)) || {}); } catch { return base; }
 }
-function crSave() { const k = crKey(); if (!k) return; try { localStorage.setItem(k, JSON.stringify(CR)); } catch {} }
+function crSave() { const k = crKey(); if (!k) return; try { localStorage.setItem(k, JSON.stringify(CR)); cloudDirty(); } catch {} }
 let CR = crLoad();
 
 const C_STR = {
@@ -3848,20 +3863,22 @@ function crClean(c) {   // anything read from a file is checked before it is use
   out.max = num(c.max, 0, CSTAGES.length); out.cur = num(c.cur, 0, CSTAGES.length - 1); out.time = num(c.time, 0, 1e12);
   return out;
 }
+// merge with what is already here: the further progress wins, nothing is lost
+function crMergeInto(c, inc, fromFile) {
+  for (const [id, r] of Object.entries(inc.stages)) {
+    const o = c.stages[id];
+    c.stages[id] = o ? { rounds: Math.max(o.rounds || 0, r.rounds), best: Math.max(o.best || 0, r.best), done: !!o.done || r.done, stars: Math.max(o.stars || 0, r.stars), t: Math.max(o.t || 0, r.t) } : r;
+  }
+  for (const [k, r] of Object.entries(inc.skills)) if (!c.skills[k] || (c.skills[k].n || 0) < r.n) c.skills[k] = r;
+  if (fromFile ? inc.max >= (c.max || 0) : inc.max > (c.max || 0)) c.cur = inc.cur;
+  c.max = Math.max(c.max || 0, inc.max); c.time = Math.max(c.time || 0, inc.time);
+}
 function profImportData(d) {
   if (!d || d.app !== "air-hands-profile" || typeof d.name !== "string") return toast("הקובץ הזה הוא לא קובץ פרופיל של ידיים באוויר");
   const name = d.name.trim().slice(0, 30) || "לומד";
   const ex = profAll().list.find(x => x.name === name);
   if (ex) profUse(ex.id); else if (!profCreate(name)) return;
-  const inc = crClean(d.course);
-  // merge with what is already here: the further progress wins, nothing is lost
-  for (const [id, r] of Object.entries(inc.stages)) {
-    const o = CR.stages[id];
-    CR.stages[id] = o ? { rounds: Math.max(o.rounds || 0, r.rounds), best: Math.max(o.best || 0, r.best), done: !!o.done || r.done, stars: Math.max(o.stars || 0, r.stars), t: Math.max(o.t || 0, r.t) } : r;
-  }
-  for (const [k, r] of Object.entries(inc.skills)) if (!CR.skills[k] || (CR.skills[k].n || 0) < r.n) CR.skills[k] = r;
-  if (inc.max >= (CR.max || 0)) CR.cur = inc.cur;
-  CR.max = Math.max(CR.max || 0, inc.max); CR.time = Math.max(CR.time || 0, inc.time);
+  crMergeInto(CR, crClean(d.course), true);
   crSave();
   const r = Array.isArray(d.layouts) ? layMerge(d.layouts) : { added: 0 };
   renderLayouts(); renderCourse();
@@ -3879,6 +3896,175 @@ $("cmImport").onclick = pickProfFile;
 $("profImport").onclick = pickProfFile;
 $("profFile").onchange = () => { const f = $("profFile").files[0]; if (f) profImportFile(f); };
 renderCourse();
+
+// ---------- the cloud: sign in with Google, and the progress follows you to any computer ----------
+// Stored: profile names, course progress and layouts, in one document that only the signed-in person can read
+// or write (Firestore rules). Never video, never sound: the camera is still processed only on this computer.
+const FB_CONFIG = {   // the Firebase web app settings (public by design; access is guarded by the Firestore rules)
+  apiKey: "AIzaSyDOpyzVs2XKi2QRxLnpEUu3rM7A0VO1N80",
+  authDomain: "eduai-planner-1b6ac.firebaseapp.com",
+  projectId: "eduai-planner-1b6ac",
+  storageBucket: "eduai-planner-1b6ac.firebasestorage.app",
+  messagingSenderId: "821536586016",
+  appId: "1:821536586016:web:99e67672e8844653daff45",
+};
+const FB_SDK = "https://www.gstatic.com/firebasejs/12.6.0/";
+var cloud = { fb: null, user: null, state: "off", busy: false, again: false, dirty: 0, timer: 0, quiet: false, last: 0 };
+function cloudDirty() {
+  if (!cloud || !cloud.user || cloud.quiet) return;   // var: may be called before this line runs
+  cloud.dirty++; clearTimeout(cloud.timer); cloud.timer = setTimeout(cloudSync, 2500);
+}
+async function cloudInit() {
+  if (!FB_CONFIG) return null;
+  if (cloud.fb) return cloud.fb;
+  if (cloud.loading) return cloud.loading;
+  cloud.loading = (async () => {
+    try {
+      const [app, auth, fs] = await Promise.all(["firebase-app.js", "firebase-auth.js", "firebase-firestore.js"].map(f => import(FB_SDK + f)));
+      const a = app.initializeApp(FB_CONFIG);
+      cloud.fb = { A: auth, F: fs, auth: auth.getAuth(a), db: fs.getFirestore(a) };
+      cloud.fb.auth.languageCode = "he";
+      cloud.state = "out"; renderCloud();
+      auth.onAuthStateChanged(cloud.fb.auth, u => {
+        const was = cloud.user && cloud.user.uid;
+        cloud.user = u; cloud.state = u ? "sync" : "out"; renderCloud();
+        if (u && u.uid !== was) cloudSync(true);
+      });
+      auth.getRedirectResult(cloud.fb.auth).catch(() => {});
+      return cloud.fb;
+    } catch { cloud.state = "fail"; renderCloud(); return null; }
+  })();
+  return cloud.loading;
+}
+async function cloudSignIn() {
+  const fb = await cloudInit();
+  if (!fb) return toast("אין חיבור לשירות הכניסה כרגע. בדוק את החיבור לאינטרנט ונסה שוב.");
+  const prov = new fb.A.GoogleAuthProvider(); prov.setCustomParameters({ prompt: "select_account" });
+  try { await fb.A.signInWithPopup(fb.auth, prov); }
+  catch (e) {
+    const c = e && e.code;
+    if (c === "auth/popup-blocked" || c === "auth/operation-not-supported-in-this-environment") return fb.A.signInWithRedirect(fb.auth, prov);
+    if (c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request") return;
+    toast(c === "auth/unauthorized-domain" ? "הכניסה לא הצליחה: האתר הזה עוד לא מורשה בהגדרות הכניסה." : "הכניסה לא הצליחה. נסה שוב.");
+  }
+}
+async function cloudSignOut() {
+  if (!cloud.fb) return;
+  clearTimeout(cloud.timer);
+  if (cloud.dirty) await cloudSync();
+  await cloud.fb.A.signOut(cloud.fb.auth);
+  toast("התנתקת. ההתקדמות שמורה בענן, ותחכה לך בכניסה הבאה.");
+}
+function cloudPack() {
+  cloud.quiet = true; try { crSave(); } finally { cloud.quiet = false; }
+  return { v: 1, profiles: profAll().list.map(it => {
+    let course = null; try { course = JSON.parse(localStorage.getItem("airHandsCourse:" + it.id)); } catch {}
+    return { name: it.name, created: it.created, course, layouts: layLoadAll(LAY_KEY + ":" + it.id), del: layDels(it.id) };
+  }) };
+}
+// layouts from the cloud: matched by id, the newer one wins, a layout deleted anywhere stays deleted
+function laySyncMerge(pid, list, dels) {
+  const k = LAY_KEY + ":" + pid, all = layLoadAll(k), del = layDels(pid);
+  if (dels && typeof dels === "object") for (const [id, t] of Object.entries(dels)) if (/^L\w{1,24}$/.test(id) && Number.isFinite(t)) del[id] = Math.max(del[id] || 0, t);
+  for (const raw of (Array.isArray(list) ? list : []).slice(0, 200)) {
+    const id = raw && typeof raw.id === "string" && /^L\w{1,24}$/.test(raw.id) ? raw.id : null;
+    if (!id || del[id]) continue;
+    const it = layClean(raw); if (!it) continue;
+    const i = all.findIndex(x => x.id === id);
+    if (i < 0) all.push({ id, ...it }); else if ((all[i].t || 0) < it.t) all[i] = { id, ...it };
+  }
+  all.sort((a, b) => (b.t || 0) - (a.t || 0));
+  try { localStorage.setItem(k, JSON.stringify(all.filter(x => !del[x.id]))); localStorage.setItem("airHandsLayDel:" + pid, JSON.stringify(del)); } catch {}
+}
+function cloudUnpack(d) {
+  if (!d || !Array.isArray(d.profiles)) return;
+  cloud.quiet = true;
+  try {
+    for (const x of d.profiles.slice(0, 50)) {
+      if (!x || typeof x.name !== "string") continue;
+      const name = x.name.trim().slice(0, 30); if (!name) continue;
+      const p = profAll(); let it = p.list.find(y => y.name === name);
+      if (!it) {
+        it = { id: "P" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, created: Number.isFinite(x.created) ? x.created : Date.now() };
+        if (!p.list.length) { try { const old = localStorage.getItem(LAY_KEY); if (old) localStorage.setItem(LAY_KEY + ":" + it.id, old); } catch {} }
+        p.list.push(it); if (!p.cur) p.cur = it.id;
+        if (!profStore(p)) return;
+        if (p.cur === it.id) CR = crLoad();
+      }
+      const isCur = profAll().cur === it.id, key = "airHandsCourse:" + it.id;
+      let c = isCur ? CR : null;
+      if (!c) { c = { v: 1, cur: 0, max: 0, stages: {}, skills: {}, time: 0 }; try { Object.assign(c, JSON.parse(localStorage.getItem(key)) || {}); } catch {} }
+      crMergeInto(c, crClean(x.course), false);
+      try { localStorage.setItem(key, JSON.stringify(c)); } catch {}
+      laySyncMerge(it.id, x.layouts, x.del);
+    }
+  } finally { cloud.quiet = false; }
+}
+async function cloudSync(first) {
+  if (!cloud.user || !cloud.fb) return;
+  if (cloud.busy) { cloud.again = true; return; }
+  cloud.busy = true; clearTimeout(cloud.timer);
+  cloud.state = "sync"; renderCloud();
+  const { F, db } = cloud.fb, uid = cloud.user.uid, ref = F.doc(db, "airHands", uid);
+  try {
+    const mark = cloud.dirty;
+    const snap = await F.getDoc(ref);
+    if (!cloud.user || cloud.user.uid !== uid) return;
+    const had = snap.exists() ? snap.data().data : null;
+    if (had) { let d = null; try { d = JSON.parse(had); } catch {} cloudUnpack(d); }
+    const body = JSON.stringify(cloudPack());
+    if (body.length > 900000) throw new Error("too-big");
+    if (body !== had) await F.setDoc(ref, { data: body, updated: F.serverTimestamp() });
+    if (cloud.dirty === mark) cloud.dirty = 0;
+    cloud.state = "ok"; cloud.last = Date.now();
+    if (had) {
+      layCurId = null; renderLayouts(); renderCourse();
+      if (!$("courseModal").hidden) renderCourseMap();
+      if (!$("profModal").hidden) { renderProf(); if (!$("profLays").hidden && profCur()) profNext(); }
+    }
+    if (first) {
+      const n = profAll().list.length, who = cloud.user.displayName || "";
+      toast(had ? `שלום ${who}! ההתקדמות שלך נטענה מהענן${n ? ` (${n === 1 ? "פרופיל אחד" : n + " פרופילים"})` : ""}.` : `שלום ${who}! מעכשיו ההתקדמות נשמרת בענן, ותחכה לך בכל מחשב.`);
+    }
+  } catch (e) {
+    cloud.state = "err"; cloud.dirty = Math.max(cloud.dirty, 1);
+    clearTimeout(cloud.timer); cloud.timer = setTimeout(cloudSync, 30000);
+  } finally {
+    cloud.busy = false; renderCloud();
+    if (cloud.again) { cloud.again = false; cloudSync(); }
+  }
+}
+function renderCloud() {
+  const on = !!FB_CONFIG && cloud.state !== "fail" && cloud.state !== "off";
+  for (const el of document.querySelectorAll(".cloud-slot")) {
+    el.hidden = !on; if (!on) continue;
+    el.textContent = "";
+    const t = document.createElement("p"), b = document.createElement("button");
+    if (cloud.user) {
+      t.textContent = `☁ מחובר בתור ${cloud.user.displayName || cloud.user.email || ""}. הפרופילים, ההתקדמות והפריסות נשמרים בענן לבד, ובכל מחשב שתתחבר בו תמשיך מאותו מקום.`;
+      const s = document.createElement("small");
+      s.textContent = cloud.state === "sync" ? "שומר בענן…" : cloud.state === "err" ? "⚠ השמירה בענן לא הצליחה כרגע. ננסה שוב בעוד חצי דקה. בינתיים הכול שמור בדפדפן." : "✓ הכול שמור בענן";
+      t.append(s);
+      b.textContent = "התנתק"; b.onclick = cloudSignOut;
+    } else {
+      t.textContent = "☁ רוצה להמשיך בכל מחשב? התחבר עם חשבון Google, והפרופילים, ההתקדמות והפריסות יישמרו בענן. נשמרים רק נתוני הלמידה, אף פעם לא וידאו.";
+      b.className = "go"; b.textContent = "התחבר עם Google"; b.onclick = cloudSignIn;
+    }
+    el.append(t, b);
+  }
+  const h = $("homeCloud");
+  h.hidden = !on; h.textContent = "";
+  if (on) {
+    if (cloud.user) h.textContent = `☁ מחובר בתור ${cloud.user.displayName || cloud.user.email || ""}. ההתקדמות שלך נשמרת בענן.`;
+    else { h.append("רוצה להמשיך בכל מחשב?"); const b = document.createElement("button"); b.textContent = "☁ התחבר עם Google"; b.onclick = cloudSignIn; h.append(b); }
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  if (!cloud.user) return;
+  if (document.hidden) { if (cloud.dirty) cloudSync(); }
+  else if (Date.now() - cloud.last > 20000) cloudSync();   // back to this tab: bring in what was done elsewhere
+});
+cloudInit();
 
 demoBuild();
 requestAnimationFrame(demoFrame);
