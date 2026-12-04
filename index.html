@@ -477,6 +477,11 @@ kbd{background:#fff;border-color:var(--hair2);color:var(--ink);border-radius:6px
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes modalIn{from{opacity:0;transform:translateY(24px) scale(.97);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+/* while playing: no moving background and no blur behind panels. Both redraw every frame and take the graphics card
+   from the hand recognition, which then lags */
+body.live::before{animation:none;display:none}
+body.live *,body.live *::before,body.live *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.live .card,body.live .pill,body.live .coach,body.live .stage-btns button{background:#fff}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:900px){.home-menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.home-menu{grid-template-columns:1fr}.overlay h1{font-size:40px}}
@@ -1183,6 +1188,7 @@ async function start() {
     await video.play();
     canvas.width = video.videoWidth; canvas.height = video.videoHeight;
     $("overlay").hidden = true; modalClose(); homeBusy("");
+    document.body.classList.add("live");   // while the camera runs, the page keeps still: the graphics card is for the hands
     demoStop();
     $("coach").hidden = false;
     updateCoach();
