@@ -553,7 +553,7 @@ kbd{background:#fff;border-color:var(--hair2);color:var(--ink);border-radius:6px
     <p class="hint" style="margin-top:8px;font-size:13px">35 שלבים קטנים, מהפריטה הראשונה ועד מנגינה שלמה בשתי ידיים ועל שלושה מיתרים. כל שלב בנוי מסבבים קצרים. המערכת זוכרת איפה טעית ומתרגלת איתך בדיוק את זה, ועוברת לשלב הבא רק כשאתה שולט בשלב.</p>
     <div class="cm-stats" id="cmStats"></div>
     <div class="place-box" id="cmPlace">
-      <div><b>🧭 כבר יודע לנגן קצת?</b><span>3 או 4 מבחנים קצרים, וכל אחד הוא גרסה קצרה של שלב מהקורס, לפי הסדר שלו. מתחילים באמצע: עברת, קופצים לשלב מאוחר יותר. לא עברת, לשלב מוקדם יותר. צריך 80%, ומי שהיה קרוב מקבל עוד ניסיון. הקצב לא נבדק במבחן. בסוף נפתחים כל השלבים שאתה כבר יודע.</span></div>
+      <div><b>🧭 כבר יודע לנגן קצת?</b><span>מבחנים קצרים, של חצי דקה כל אחד. כל מבחן הוא גרסה קצרה של שלב מהקורס, והם הולכים לפי הסדר שלו. כל מבחן שעברת פותח את השלבים עד אליו, ובמבחן הראשון שלא עוברים עוצרים. צריך 80%, ומי שהיה קרוב מקבל עוד ניסיון. הקצב לא נבדק במבחן. בסוף נפתחים כל השלבים שאתה כבר יודע.</span></div>
       <button id="cmPlaceGo">התחל מבחן רמה</button>
     </div>
     <div class="cm-acts"><button id="cmGo" class="go"></button><button id="cmReview">🔁 חזרה חכמה על התווים הקשים</button><button id="cmPlace2">🧭 מבחן רמה</button><button id="cmCal" title="מודד מחדש כמה זמן לוקח למצלמה לזהות פריטה">🎯 כיול קצב</button></div>
@@ -3607,25 +3607,39 @@ const CAL = { id: "cal", u: -1, t: "כיול קצב", g: "כמה זמן לוקח
   song: [[0, seqOf([3, 3, 3, 3, 3, 3, 3, 3])]], need: 1,
   x: "לפני הקצב, בדיקה של חצי דקה. למצלמה לוקח רגע לזהות כל פריטה, והמערכת מודדת כמה, כדי לקזז את זה. תשמע 4 נקישות ספירה ואחריהן 8 נקישות. פרוט עם כל נקישה, בכל מקום על המיתר. אין כאן ציון." };
 
-// placement: each test is a short copy of one course stage, and the tests go in the course's order.
-// It starts in the middle and halves the range each time (a pass: a later stage, a fail: an earlier one),
-// until the edge is clear. Then every stage up to the last one passed is marked done.
+// placement: each test is a short copy of one course stage, and they run in the course's order, from the start.
+// Every pass marks the stages up to that test as done; the first fail stops, and learning goes on from there.
+// No skill is ever assumed from another one: a stage is marked only if a test at it or after it was passed in order.
 const PT_AT = [2, 7, 9, 11, 14, 20, 27, 33];   // נמוך וגבוה, חמישה בעל פה, כל המיתר בעל פה, אוזן, קפיצות, שיר השמחה, ימין-שמאל, שלושה מיתרים
-const PT_BEATS = 16;   // songs: only their first bars, so a test stays short
+const PT_BEATS = 12;   // songs: only their first bars, so a test stays short
 const cutBeats = (notes, B) => { const o = []; let t = 0; for (const n of notes) { if (t >= B) break; o.push(n); t += n[1]; } return o; };
 const PT = PT_AT.map((at, k) => {
   const s = CSTAGES[at], p = { ...s, id: "pt" + (k + 1), test: k, at, need: 1, thr: 0.8 };
   delete p.newZ; delete p.maxClosed;
   if (s.song) { p.song = s.song.map(([ln, notes]) => [ln, cutBeats(notes, PT_BEATS)]); p.x = s.x + " במבחן מנגנים רק את ההתחלה."; }
-  else p.len = Math.min(s.len || 10, 8);
+  else p.len = k === 0 ? 4 : 6;
   return p;
 });
 // rhythm stages are never tested: they depend on the camera's timing, so they are learned in the course
-const PT_START = (PT.length - 1) >> 1;   // the first test: in the middle
+const PT_START = 0;
+// stages a placement marked (never played: no rounds) go back to open, so a new placement starts clean
+function placeUnmark() {
+  for (const st of CSTAGES) { const r = CR.stages[st.id]; if (r?.done && !r.rounds) { r.done = false; r.stars = 0; } }
+}
+function placeMark(at) {
+  let n = 0;
+  CSTAGES.forEach((st, i) => {
+    if (i > at || st.timed) return;
+    const r = CR.stages[st.id] ??= { rounds: 0, best: 0, done: false, stars: 0 };
+    if (!r.done) { r.done = true; r.stars = Math.max(r.stars || 0, 1); r.t = Date.now(); n++; }
+  });
+  return n;
+}
 function placeStart() {
   if (!profCur()) { profOpen("course"); return; }
   modalClose();
-  course.place = { k: PT_START, lo: -1, hi: PT.length, log: [], next: null, level: null, retry: {}, again: false };
+  placeUnmark();
+  course.place = { k: PT_START, lo: -1, hi: PT.length, log: [], next: null, level: null, retry: {}, again: false, opened: 0 };
   courseStartStage(PT[PT_START]);
 }
 function placeAfterTest(pass, pct) {
@@ -3634,25 +3648,16 @@ function placeAfterTest(pass, pct) {
   pl.again = false;
   // close to the mark: one more try at the same test, since the camera may have missed a pluck
   if (!pass && pct >= 60 && !pl.retry[k]) { pl.retry[k] = 1; pl.again = true; pl.next = k; return; }
-  if (pass) pl.lo = Math.max(pl.lo, k); else pl.hi = Math.min(pl.hi, k);
-  const nx = (pl.lo + pl.hi) >> 1;
-  pl.next = nx > pl.lo && nx < pl.hi ? nx : null;
-  if (pl.next != null) return;
-  // the level is known: every stage up to the last test passed is done
-  pl.level = pl.lo;
-  const at = pl.lo >= 0 ? PT[pl.lo].at : -1; pl.at = at;
-  let opened = 0;
-  CSTAGES.forEach((st, i) => {
-    if (i > at || st.timed) return;
-    const r = CR.stages[st.id] ??= { rounds: 0, best: 0, done: false, stars: 0 };
-    if (!r.done) { r.done = true; r.stars = Math.max(r.stars || 0, 1); r.t = Date.now(); opened++; }
-  });
+  if (pass) { pl.lo = k; pl.opened += placeMark(PT[k].at); }
+  else pl.hi = k;
+  const at = pl.lo >= 0 ? PT[pl.lo].at : -1; pl.at = at; pl.level = pl.lo;
   let startIdx = CSTAGES.findIndex((s, i) => i > at && !CR.stages[s.id]?.done);
   if (startIdx < 0) startIdx = CSTAGES.findIndex(s => !CR.stages[s.id]?.done);
   pl.allDone = startIdx < 0; if (startIdx < 0) startIdx = CSTAGES.length - 1;
-  if (at >= 0) { CR.max = Math.max(CR.max || 0, startIdx, at); CR.cur = startIdx; }
-  pl.start = startIdx; pl.opened = opened; pl.rhythmLeft = CSTAGES.some((s, i) => i < at && s.timed);
+  CR.max = Math.max(CR.max || 0, startIdx, at); CR.cur = startIdx;
+  pl.start = startIdx; pl.rhythmLeft = CSTAGES.some((s, i) => i < at && s.timed);
   crSave();
+  pl.next = pass && k + 1 < PT.length ? k + 1 : null;
 }
 const course = { place: null, st: null, idx: -1, n: 0, streak: 0, fails: 0, next: null, accs: [], lastTick: 0, pendingIdx: null };
 const HINTS = { circle: { circle: 1, names: 1 }, labels: { circle: 0, names: 1 }, name: { circle: 0, names: 0 }, ear: { circle: 0, names: 1, ear: 1 } };
@@ -3940,19 +3945,19 @@ function placeIntro(st) {
   const log = course.place?.log || [];
   const before = log.length
     ? "עד עכשיו: " + log.map(e => `${e.pass ? "✓" : "✗"} שלב ${PT[e.k].at + 1} ${e.pct}%`).join(" · ") + ". "
-    : `כל מבחן הוא גרסה קצרה של שלב מהקורס. מתחילים באמצע, בשלב ${st.at + 1}. עברת: קופצים לשלב מאוחר יותר. לא עברת: לשלב מוקדם יותר. בדרך כלל 3 או 4 מבחנים. `;
+    : `כל מבחן הוא גרסה קצרה של שלב מהקורס, והם הולכים לפי סדר הקורס. כל מבחן שעברת פותח את השלבים עד אליו. במבחן הראשון שלא עוברים, עוצרים וממשיכים ללמוד משם. אפשר לצאת בכל רגע, ומה שעברת נשמר. `;
   return before + `המבחן הזה בודק את שלב ${st.at + 1} בקורס. ` + st.x + ` צריך ${Math.round(st.thr * 100)}% כדי לעבור. כשתהיה מוכן, פרוט פעם אחת כדי להתחיל.`;
 }
 function placeText(r) {
   const pl = course.place, score = `${r.okN} מתוך ${r.all}, ${r.pct}%`;
   if (pl.again) return [`כמעט: ${score}`, `צריך 80%, וזה היה קרוב. אולי המצלמה פספסה פריטה, אז יש לך עוד ניסיון אחד באותו מבחן. פרוט פעם אחת כדי לנסות שוב.`];
   const title = r.pass ? `✓ עברת: ${score}` : `לא עברת הפעם: ${score}`;
-  if (pl.next != null) return [title, (r.pass ? `עכשיו שלב מאוחר יותר בקורס: ${ptName(PT[pl.next])}.` : `עכשיו שלב מוקדם יותר בקורס: ${ptName(PT[pl.next])}.`) + " פרוט פעם אחת כדי להמשיך."];
+  if (pl.next != null) return [title, `שלבים 1 עד ${pl.at + 1} פתוחים. המבחן הבא לפי סדר הקורס: ${ptName(PT[pl.next])}. פרוט פעם אחת כדי להמשיך, או צא, ומה שעברת נשמר.`];
   const st = CSTAGES[pl.start], rh = pl.rhythmLeft ? " שלבי הקצב לא נבדקים במבחן: הם פתוחים במפה, ואפשר לעבור אותם מתי שתרצה." : "";
   if (pl.allDone) return ["🎓 עברת את כל המבחנים!", "כל השלבים נפתחו. פרוט פעם אחת כדי לחזור למפת הקורס."];
   if (pl.at < 0) return ["הרמה שלך: מתחילים מההתחלה", `נבנה את הבסיס צעד אחר צעד. ממשיכים בשלב 1: ${st.t}. פרוט פעם אחת כדי להתחיל.`];
   return [`🧭 התוצאה: אתה בשלב ${pl.start + 1} מתוך ${CSTAGES.length}`,
-    `עברת את ${ptName(PT[pl.lo])}${pl.hi < PT.length ? `, ולא את ${ptName(PT[pl.hi])}` : ""}. לכן שלבים 1 עד ${pl.at + 1} סומנו כמושלמים${pl.opened ? ` (${pl.opened} חדשים)` : ""}.${rh} ממשיכים בשלב ${pl.start + 1}: ${st.t}. פרוט פעם אחת כדי להתחיל.`];
+    `עברת את המבחנים עד ${ptName(PT[pl.lo])}${pl.hi < PT.length ? `, ולא את ${ptName(PT[pl.hi])}` : ""}. לכן שלבים 1 עד ${pl.at + 1} סומנו כמושלמים.${rh} ממשיכים בשלב ${pl.start + 1}: ${st.t}. פרוט פעם אחת כדי להתחיל.`];
 }
 function stringGlow(l, alpha) {
   ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 34; ctx.lineCap = "round";
