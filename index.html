@@ -456,6 +456,12 @@ kbd{background:#fff;border-color:var(--hair2);color:var(--ink);border-radius:6px
 .wz-pv{background:#FBFAF6;border:1px solid var(--hair2);border-radius:18px}
 .vid-box video{border-radius:16px}
 
+.place-box{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:4px 0 12px;padding:16px 18px;border-radius:18px;border:1px solid rgba(122,92,255,.35);background:linear-gradient(120deg, rgba(122,92,255,.09), rgba(255,255,255,.9) 60%)}
+.place-box div{flex:1 1 320px;display:flex;flex-direction:column;gap:4px}
+.place-box b{font-family:var(--serif);font-weight:500;font-size:19px}
+.place-box span{font-size:13px;color:var(--ink2);line-height:1.6}
+.place-box button{background:#7A5CFF;color:#fff;border-color:#7A5CFF}
+#crPlace{color:#5B3FE0}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes modalIn{from{opacity:0;transform:translateY(24px) scale(.97);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
@@ -534,7 +540,11 @@ kbd{background:#fff;border-color:var(--hair2);color:var(--ink);border-radius:6px
     <div class="cm-head"><div><h2 id="cmTitle">🎓 למד לנגן: מפת הקורס</h2><p class="cm-who"><span id="cmWho"></span> <button id="cmSwitch" style="font-size:11.5px;padding:3px 8px">החלף פרופיל</button></p></div><button id="cmClose" aria-label="סגור">✕</button></div>
     <p class="hint" style="margin-top:8px;font-size:13px">35 שלבים קטנים, מהפריטה הראשונה ועד מנגינה שלמה בשתי ידיים ועל שלושה מיתרים. כל שלב בנוי מסבבים קצרים. המערכת זוכרת איפה טעית ומתרגלת איתך בדיוק את זה, ועוברת לשלב הבא רק כשאתה שולט בשלב.</p>
     <div class="cm-stats" id="cmStats"></div>
-    <div class="cm-acts"><button id="cmGo" class="go"></button><button id="cmReview">🔁 חזרה חכמה על התווים הקשים</button></div>
+    <div class="place-box" id="cmPlace">
+      <div><b>🧭 כבר יודע לנגן קצת?</b><span>מבחן רמה קצר: 2 עד 4 מבחנים של דקה-שתיים. מתחילים באמצע הקורס. מי שעובר עולה למבחן קשה יותר, ומי שלא עובר יורד לקל יותר. בסוף נפתחים כל השלבים שאתה כבר יודע, וממשיכים משם.</span></div>
+      <button id="cmPlaceGo">התחל מבחן רמה</button>
+    </div>
+    <div class="cm-acts"><button id="cmGo" class="go"></button><button id="cmReview">🔁 חזרה חכמה על התווים הקשים</button><button id="cmPlace2">🧭 מבחן רמה</button></div>
     <p class="fwarn" id="cmWarn" style="color:var(--muted)"></p>
     <div id="cmUnits"></div>
     <div class="sync-box">
@@ -607,6 +617,7 @@ kbd{background:#fff;border-color:var(--hair2);color:var(--ink);border-radius:6px
         <p class="hint" id="crProg"></p>
         <button id="crGo" class="auto-btn" style="background:var(--ok);color:#06210f"></button>
         <button id="crMapBtn" class="wide-btn" style="margin-top:6px">מפת הקורס וההתקדמות</button>
+        <button id="crPlace" class="wide-btn" style="margin-top:6px">🧭 כבר יודע לנגן? מבחן רמה</button>
       </div>
       <div id="crLive" hidden>
         <p class="cr-stage" id="crStage"></p>
@@ -3503,7 +3514,54 @@ CSTAGES.forEach((s, i) => { s.id = "c" + (i + 1); });
 const REVIEW = { id: "review", u: -1, t: "חזרה חכמה", g: "התווים שהיו לך הכי קשים", set: "one", hint: "name", pool: Z(0, [0, 1, 2, 3, 4, 5, 6, 7]), len: 12, need: 1, review: true,
   x: "סבב חזרה על התווים שהיו לך הכי קשים עד עכשיו. מה שטעית בו יותר, יופיע יותר. בלי שמות על המיתר." };
 
-const course = { st: null, idx: -1, n: 0, streak: 0, fails: 0, next: null, accs: [], lastTick: 0, pendingIdx: null };
+// placement: one short test per unit. It starts in the middle; a pass leads to a harder test, a fail to an easier one,
+// until the level is clear. Then every stage up to that level opens, and learning goes on from the next unit.
+const PT = [
+  { t: "שני הקצוות", g: "פריטה בכיוון נכון, נמוך וגבוה", set: "one", hint: "circle", pool: Z(0, [0, 7]), len: 6,
+    x: "פרוט 6 פעמים בעיגול הירוק. העיגול יקפוץ בין הקצה הנמוך לקצה הגבוה." },
+  { t: "שמונה התווים בעל פה", g: "למצוא תו לפי השם, בלי שמות על המיתר", set: "one", hint: "name", pool: Z(0, [0, 1, 2, 3, 4, 5, 6, 7]), len: 8,
+    x: "8 תווים, בלי שמות על המיתר. ההוראה למעלה אומרת איזה תו לנגן: דו בקצה הכחול, ומשם רה, מי, פה, סול, לה, סי, דו גבוה." },
+  { t: "דיוק וקפיצות", g: "לפגוע במרכז המשבצת, גם בקפיצה רחוקה", set: "one", hint: "labels", gen: "jumps", precise: true, pool: Z(0, [0, 1, 2, 3, 4, 5, 6, 7]), len: 8,
+    x: "8 תווים רחוקים זה מזה. השמות כתובים מתחת למיתר, אבל צריך לפגוע במרכז המשבצת. פריטה בקצה לא נחשבת." },
+  { t: "מנגינה לפי שמות", g: "נצנץ, בלי עיגולים", set: "one", hint: "labels", song: [[0, twinkleA]],
+    x: "הבית הראשון של נצנץ נצנץ, 14 תווים, לפי השמות בתחתית המסך. אין עיגולים ואין קצב: השיר מחכה לך." },
+  { t: "מנגינה בקצב", g: "לפרוט בזמן, על הנקישה", set: "one", hint: "circle", timed: true, bpm: 63, song: [[0, twinkleA]],
+    x: "נצנץ בקצב איטי. עיגול לבן מתכווץ אל העיגול הירוק, ופורטים ברגע שהוא נסגר. השיר לא מחכה." },
+  { t: "שתי ידיים", g: "שני תווים יחד, אחד בכל מיתר", set: "two", hint: "labels", gen: "pairs", pool: [...Z(0, [0, 1, 2, 3, 4]), ...Z(1, [0, 3, 4])], len: 6,
+    x: "שני מיתרים: מנגינה ליד ימין, בס ליד שמאל. בכל צעד שני תווים, אחד בכל מיתר, לפי השמות שמתחת למיתרים." },
+  { t: "שלושה מיתרים", g: "לעבור בין בס לקלימבה ביד שמאל", set: "three", hint: "labels", gen: "alt", lines: [1, 2], pool: [...Z(1, [0, 2, 3, 4]), ...Z(2, [0, 1, 2, 5])], len: 8,
+    x: "שלושה מיתרים. יד שמאל עוברת בין מיתר הבס לקלימבה שמעליו, תו אחרי תו, לפי השמות שמתחת למיתרים." },
+];
+PT.forEach((p, k) => Object.assign(p, { id: "pt" + (k + 1), u: k, test: k, need: 1, thr: 0.9 }));
+const PT_START = 3;   // the first test: in the middle
+const unitFirst = u => { const k = CSTAGES.findIndex(s => s.u === u); return k < 0 ? CSTAGES.length - 1 : k; };
+function placeStart() {
+  if (!profCur()) { profOpen("course"); return; }
+  modalClose();
+  course.place = { k: PT_START, lo: -1, hi: PT.length, log: [], next: null, level: null };
+  courseStartStage(PT[PT_START]);
+}
+// after a test: up after a pass, down after a fail, until the edge between passed and failed is found
+function placeAfterTest(pass, pct) {
+  const pl = course.place, k = pl.k;
+  pl.log.push({ k, pass, pct });
+  if (pass) pl.lo = Math.max(pl.lo, k); else pl.hi = Math.min(pl.hi, k);
+  const nx = pass ? k + 1 : k - 1;
+  pl.next = nx > pl.lo && nx < pl.hi ? nx : null;
+  if (pl.next != null) return;
+  // the level is known: every unit up to pl.lo is mastered
+  pl.level = pl.lo;
+  const startIdx = pl.lo + 1 >= UNITS.length ? CSTAGES.length - 1 : unitFirst(pl.lo + 1);
+  let opened = 0;
+  for (const st of CSTAGES) if (st.u <= pl.lo) {
+    const r = CR.stages[st.id] ??= { rounds: 0, best: 0, done: false, stars: 0 };
+    if (!r.done) { r.done = true; r.stars = Math.max(r.stars || 0, 1); r.t = Date.now(); opened++; }
+  }
+  if (pl.lo >= 0) { CR.max = Math.max(CR.max || 0, startIdx); CR.cur = startIdx; }
+  pl.start = startIdx; pl.opened = opened;
+  crSave();
+}
+const course = { place: null, st: null, idx: -1, n: 0, streak: 0, fails: 0, next: null, accs: [], lastTick: 0, pendingIdx: null };
 const HINTS = { circle: { circle: 1, names: 1 }, labels: { circle: 0, names: 1 }, name: { circle: 0, names: 0 }, ear: { circle: 0, names: 1, ear: 1 } };
 const EASIER = { name: "labels", labels: "circle", ear: "ear", circle: "circle" };
 const ckey = t => t.any ? "any" : LINE_KEY[t.line] + t.zone;
@@ -3572,12 +3630,13 @@ function courseCanStart() { return landmarker && phase === "play"; }
 function courseStartStage(st) {
   if (!profCur()) { profOpen("course"); return; }
   if (!courseCanStart()) {
-    course.pendingIdx = CSTAGES.indexOf(st); homeIntent = "course";
+    course.pendingIdx = CSTAGES.indexOf(st); course.pendingSt = st; homeIntent = "course";
     if (!landmarker) { toast("מפעילים את המצלמה. אחרי שתי הידיים יזוהו, השלב יתחיל."); start(); }
     else toast("הרם את שתי הידיים מול המצלמה. השלב יתחיל מיד אחרי שהן יזוהו.");
     return;
   }
   initAudio();
+  if (st.test == null) course.place = null;
   $("overlay").hidden = true; $("pauseCard").hidden = true;
   if (les.on && !les.course) lessonRestore();
   if (mode !== "play") setMode("play");
@@ -3636,6 +3695,13 @@ function courseGate() {
 }
 function courseAfterDone() {
   const st = course.st;
+  if (st.test != null && course.place) {
+    const pl = course.place;
+    if (pl.next != null) { pl.k = pl.next; courseStartStage(PT[pl.next]); return; }
+    course.place = null;
+    if (pl.level >= UNITS.length - 1) { lessonStop(); courseMapOpen(); return; }
+    courseStartStage(CSTAGES[pl.start]); return;
+  }
   if (st.review || course.idx < 0) { lessonStop(); courseMapOpen(); return; }
   const nx = CSTAGES[course.idx + 1];
   if (nx) courseStartStage(nx); else { lessonStop(); courseMapOpen(); }
@@ -3680,6 +3746,16 @@ function courseRoundDone() {
   for (const it of items) for (const t of it.ts) skillRec(ckey(t), t.done && !t.err);
   const thr = st.thr ?? 0.85, closed = r.issues.closed || 0;
   const pass = acc >= thr && (st.maxClosed == null || closed <= st.maxClosed);
+  if (st.test != null && course.place) {
+    placeAfterTest(pass, pct);
+    r.pass = pass; r.pct = pct; r.okN = okN; r.all = items.length;
+    les.phase = "done"; crSave();
+    if (st.song && les.targets.length) les.replay = { t0: performance.now() + 1200, k: 0 };
+    les.gateT = performance.now() + 2500;
+    lessonSay(pass ? `✓ עברת: ${pct}%` : `${pct}%. צריך 90%`, pass ? "ok" : "warn");
+    renderTrain(); renderCourse();
+    return;
+  }
   const counts = !r.fix;
   const rec = course.idx >= 0 ? (CR.stages[st.id] ??= { rounds: 0, best: 0, done: false, stars: 0 }) : null;
   if (rec) { rec.rounds++; rec.best = Math.max(rec.best, pct); rec.t = Date.now(); }
@@ -3713,7 +3789,9 @@ function courseRoundDone() {
 }
 function courseText() {
   const st = course.st, r = les.round, num = course.idx + 1, tot = CSTAGES.length;
-  const head = st.review ? st.t : `שלב ${num} מתוך ${tot}: ${st.t}`;
+  const head = st.review ? st.t : st.test != null ? `מבחן רמה ${(course.place?.log.length || 0) + 1}: ${st.t}` : `שלב ${num} מתוך ${tot}: ${st.t}`;
+  if (st.test != null && les.phase === "intro") return [head, st.x + " כדי לעבור צריך 90%. כשתהיה מוכן, פרוט פעם אחת כדי להתחיל."];
+  if (st.test != null && les.phase === "done") return placeText(r);
   if (les.phase === "intro") {
     if (r.n === 1) return [head, st.x + " כשתהיה מוכן, פרוט פעם אחת על המיתר כדי להתחיל."];
     return [`${st.t} · סבב ${r.n}${r.fix ? ", חיזוק" : ""}`, r.brief + " פרוט פעם אחת כדי להתחיל."];
@@ -3739,6 +3817,16 @@ function courseText() {
   if (H.circle || t0.help) return [title, `העבר את האצבע המורה של ${handHe(lesLine(t0.line).hand)} דרך העיגול הירוק ב${strDesc(t0.line)}, מצד אחד של המיתר לצד השני.`];
   if (H.names) return [title, `מצא את ${where(t0)} לפי השמות שמתחת למיתר, ופרוט עליו.`];
   return [title, `איפה ${cz(t0)}? השמות לא כתובים. ספור משבצות מהקצה הכחול: דו, רה, מי, פה, סול, לה, סי, דו גבוה.`];
+}
+function placeText(r) {
+  const pl = course.place, score = `${r.okN} מתוך ${r.all}, ${r.pct}%`;
+  const title = r.pass ? `✓ עברת את המבחן: ${score}` : `לא עברת הפעם: ${score}`;
+  if (pl.next != null) return [title, (r.pass ? `יפה! עכשיו מבחן קשה יותר: ${PT[pl.next].t}.` : `זה בסדר. עכשיו מבחן קל יותר: ${PT[pl.next].t}.`) + " פרוט פעם אחת כדי להמשיך."];
+  if (pl.level >= UNITS.length - 1) return ["🎓 עברת את כל המבחנים!", "כל 35 השלבים נפתחו. אתה כבר מנגן בשתי ידיים ועל שלושה מיתרים. פרוט פעם אחת כדי לחזור למפת הקורס."];
+  const st = CSTAGES[pl.start];
+  if (pl.level < 0) return ["הרמה שלך: מתחילים מההתחלה", `נבנה את הבסיס צעד אחר צעד. ממשיכים בשלב 1: ${st.t}. פרוט פעם אחת כדי להתחיל.`];
+  return [`🧭 הרמה שלך: יחידה ${pl.level + 1} מתוך ${UNITS.length}`,
+    `אתה שולט ביחידות 1 עד ${pl.level + 1}${pl.opened ? `, ו-${pl.opened} שלבים נפתחו בשבילך` : ""}. ממשיכים בשלב ${pl.start + 1}: ${st.t}. פרוט פעם אחת כדי להתחיל.`];
 }
 function stringGlow(l, alpha) {
   ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 34; ctx.lineCap = "round";
@@ -3813,13 +3901,26 @@ function renderCourse() {
   if (!live) {
     const done = CSTAGES.filter(s => CR.stages[s.id]?.done).length;
     $("crBar").style.width = (100 * done / CSTAGES.length) + "%";
+    $("crPlace").hidden = !p;
     if (!p) { $("crProg").textContent = "35 שלבים, מזיהוי התווים ועד מנגינות שלמות בשתי ידיים. היכנס לפרופיל שלך כדי שההתקדמות תישמר."; $("crGo").textContent = "🎓 התחל ללמוד"; return; }
     const i = courseResume();
-    $("crProg").textContent = done ? `השלמת ${done} מתוך ${CSTAGES.length} שלבים.` : "עוד לא התחלת. השלב הראשון מחכה לך.";
+    $("crProg").textContent = done ? `השלמת ${done} מתוך ${CSTAGES.length} שלבים.` : "עוד לא התחלת. השלב הראשון מחכה לך, או מבחן רמה אם כבר ניגנת.";
+    $("crPlace").hidden = done === CSTAGES.length;
     $("crGo").textContent = done === CSTAGES.length ? "🎓 הקורס הושלם · למפה" : `🎓 ${done ? "המשך" : "התחל"}: שלב ${i + 1} · ${CSTAGES[i].t}`;
     return;
   }
   const st = course.st, r = les.round, need = st.need || 2;
+  if (st.test != null) {
+    const pl = course.place;
+    $("crStage").textContent = `🧭 מבחן רמה ${(pl?.log.length || 0) + (les.phase === "done" ? 0 : 1)} · ${st.t}`;
+    $("crRound").textContent = les.phase === "play" && !les.def.timed ? `${les.i} מתוך ${les.steps.length} · צריך 90%` : "מבחן קצר · צריך 90% כדי לעבור";
+    const dots = $("crDots"); dots.textContent = "";
+    for (const e of pl?.log || []) { const b = document.createElement("b"); if (e.pass) b.className = "on"; b.title = `${PT[e.k].t}: ${e.pct}%`; dots.append(b); }
+    if (pl?.log.length) dots.append(document.createTextNode(` ${pl.log.filter(e => e.pass).length} עברת, ${pl.log.filter(e => !e.pass).length} לא`));
+    $("crStart").hidden = !["intro", "done"].includes(les.phase);
+    $("crStart").textContent = les.phase === "intro" ? "התחל את המבחן" : pl && pl.next != null ? "למבחן הבא" : "להתחיל ללמוד";
+    return;
+  }
   $("crStage").textContent = st.review ? st.t : `שלב ${course.idx + 1} מתוך ${CSTAGES.length} · ${st.t}`;
   $("crRound").textContent = `סבב ${r.n}${r.fix ? " · חיזוק, לא נספר לשליטה" : ""}` + (les.phase === "play" && !les.def.timed ? ` · ${les.i} מתוך ${les.steps.length}` : "");
   const dots = $("crDots"); dots.textContent = "";
@@ -3866,6 +3967,7 @@ function renderCourseMap() {
   const i = courseResume();
   $("cmGo").textContent = done === CSTAGES.length ? "הקורס הושלם! נגן שוב את הגמר" : `${done ? "המשך" : "התחל"}: שלב ${i + 1} · ${CSTAGES[i].t}`;
   $("cmGo").onclick = () => { modalClose(); courseStartStage(done === CSTAGES.length ? CSTAGES[CSTAGES.length - 1] : CSTAGES[i]); };
+  $("cmPlace").hidden = done > 0; $("cmPlace2").hidden = done === 0 || done === CSTAGES.length;
   const hasSkills = Object.values(CR.skills).some(s => s.n >= 3);
   $("cmReview").disabled = !hasSkills;
   $("cmReview").title = hasSkills ? "" : "החזרה החכמה נפתחת אחרי כמה שלבים, כשיש מספיק נתונים על התווים שלך";
@@ -3899,6 +4001,8 @@ function renderCourseMap() {
 $("cmClose").onclick = () => modalClose();
 $("cmSwitch").onclick = () => profOpen("course");
 $("cmReview").onclick = () => { modalClose(); courseStartStage(REVIEW); };
+$("cmPlaceGo").onclick = placeStart; $("cmPlace2").onclick = placeStart;
+$("crPlace").onclick = () => profCur() ? placeStart() : profOpen("course");
 $("cmReset").onclick = () => {
   if (!cmResetArm) { cmResetArm = true; $("cmReset").textContent = "בטוח? כל ההתקדמות תימחק"; $("cmReset").classList.add("armed"); return; }
   const k = crKey(); try { if (k) localStorage.removeItem(k); } catch {}
@@ -3969,7 +4073,7 @@ function homeGo(intent) {
 }
 function homeArrive() {
   const it = homeIntent; homeIntent = null;
-  if (it === "course") { const k = course.pendingIdx; course.pendingIdx = null; courseStartStage(k != null && k >= 0 ? CSTAGES[k] : CSTAGES[courseResume()]); return true; }
+  if (it === "course") { const k = course.pendingIdx, ps = course.pendingSt; course.pendingIdx = null; course.pendingSt = null; courseStartStage(ps && ps.test != null ? ps : k != null && k >= 0 ? CSTAGES[k] : CSTAGES[courseResume()]); return true; }
   if (it === "layout" || it === "auto") { $("overlay").hidden = true; if (lines.length) { setMode("play"); toast("הכלי מוכן. העבר אצבע ישרה דרך מיתר כדי לנגן. רווח עובר לעריכה."); } return true; }
   return false;
 }
@@ -3996,6 +4100,13 @@ function coursePause() {
   if (!les.on || !les.course) return;
   const st = course.st, p = profCur(), num = course.idx + 1;
   lessonStop();
+  if (st.test != null) {
+    $("pauseTxt").textContent = "מבחן הרמה נעצר. ההתקדמות שלך בקורס לא השתנתה. אפשר להמשיך במבחן הזה עכשיו, או להתחיל את מבחן הרמה מחדש מתי שתרצה, ממפת הקורס.";
+    $("pauseResume").textContent = "▶ המשך את המבחן";
+    $("pauseResume").onclick = () => { $("pauseCard").hidden = true; courseStartStage(st); };
+    $("pauseCard").hidden = false; setTimeout(() => $("pauseResume").focus());
+    return;
+  }
   $("pauseTxt").textContent = (st.review ? "החזרה החכמה נעצרה. " : `עצרת בשלב ${num}: ${st.t}. `) +
     `ההתקדמות שלך שמורה${p ? ` בפרופיל של ${p.name}` : ""}, וכשתחזור, השיעור ימשיך מהשלב הזה. סבב שלא הסתיים לא נספר, ולא נחשב ככישלון.`;
   $("pauseResume").textContent = st.review ? "▶ המשך את החזרה" : `▶ המשך את שלב ${num}`;
