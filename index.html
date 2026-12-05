@@ -817,7 +817,15 @@ const HOLD = 25;           // frames a hand must stay visible to be confirmed
 const smooth = { Right: null, Left: null };
 const worldSeen = { Right: null, Left: null };   // 3D hand model in metres, not affected by perspective
 
-$("swapBtn").onclick = () => { swap = !swap; };
+// left/right for a single hand in view: learned from the frames where both hands are seen, and kept for this computer
+try { swap = localStorage.getItem("airHandsSwap") === "1"; } catch {}
+let handVotes = 0;
+function swapSet(v) { swap = v; handVotes = 0; try { localStorage.setItem("airHandsSwap", v ? "1" : "0"); } catch {} }
+function handVote(ok) {
+  handVotes = Math.max(-40, Math.min(40, handVotes + (ok ? 1 : -1)));
+  if (handVotes <= -20) swapSet(!swap);   // about a second of the model guessing the other way round: follow the camera
+}
+$("swapBtn").onclick = () => { swapSet(!swap); toast(swap ? "הידיים הוחלפו" : "הידיים חזרו לברירת המחדל"); };
 $("recalBtn").onclick = () => { phase = "right"; holdCount = 0; updateCoach(); };
 $("videoBtn").onclick = () => { showVideo = !showVideo; $("videoBtn").textContent = showVideo ? "הסתר וידאו" : "הצג וידאו"; };
 
@@ -1231,11 +1239,22 @@ function loop() {
   ctx.restore();
 
   // collect hands by label. Raw webcam frames are not mirrored, so MediaPipe's label is flipped relative to the user.
+  // The model's left/right guess is often wrong (and some cameras mirror the picture themselves), so:
+  // with two hands in view, the one on the left of the screen is the left hand. That also teaches which way
+  // the model's guess goes on this camera, for the times only one hand is in view.
   const seen = {};
-  (res.landmarks || []).forEach((lm, i) => {
+  const hs = (res.landmarks || []).map((lm, i) => {
     let label = res.handedness[i][0].categoryName;          // "Left" | "Right"
     label = label === "Left" ? "Right" : "Left";            // un-flip for raw camera
     if (swap) label = label === "Left" ? "Right" : "Left";
+    return { lm, i, label, x: 1 - lm[0].x };                // where the wrist is on screen, 0 = left edge
+  });
+  if (hs.length === 2 && Math.abs(hs[0].x - hs[1].x) > 0.12) {
+    const [a, b] = hs[0].x < hs[1].x ? hs : [hs[1], hs[0]];
+    if (a.label !== b.label) handVote(a.label === "Left");   // the model's guess, checked against the position
+    a.label = "Left"; b.label = "Right";
+  }
+  hs.forEach(({ lm, i, label }) => {
     if (seen[label]) return;                                 // one hand per side
     seen[label] = smoothHand(label, lm);
     worldSeen[label] = res.worldLandmarks && res.worldLandmarks[i];
