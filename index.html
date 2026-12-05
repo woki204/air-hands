@@ -555,7 +555,7 @@ body.live .card,body.live .pill,body.live .coach,body.live .stage-btns button{ba
 <div class="modal" id="courseModal" hidden role="dialog" aria-modal="true" aria-labelledby="cmTitle">
   <div class="modal-box wz">
     <div class="cm-head"><div><h2 id="cmTitle">🎓 למד לנגן: מפת הקורס</h2><p class="cm-who"><span id="cmWho"></span> <button id="cmSwitch" style="font-size:11.5px;padding:3px 8px">החלף פרופיל</button></p></div><button id="cmClose" aria-label="סגור">✕</button></div>
-    <p class="hint" style="margin-top:8px;font-size:13px">35 שלבים קטנים, מהפריטה הראשונה ועד מנגינה שלמה בשתי ידיים ועל שלושה מיתרים. כל שלב בנוי מסבבים קצרים. המערכת זוכרת איפה טעית ומתרגלת איתך בדיוק את זה, ועוברת לשלב הבא רק כשאתה שולט בשלב.</p>
+    <p class="hint" style="margin-top:8px;font-size:13px">54 שלבים קטנים, מהפריטה הראשונה, דרך יד שמאל לבד ואקורדים ביד ימין, ועד ליווי שלם של שיר בשתי ידיים. כל שלב בנוי מסבבים קצרים. המערכת זוכרת איפה טעית ומתרגלת איתך בדיוק את זה, ועוברת לשלב הבא רק כשאתה שולט בשלב.</p>
     <div class="cm-stats" id="cmStats"></div>
     <div class="place-box" id="cmPlace">
       <div><b>🧭 כבר יודע לנגן קצת?</b><span>מבחנים קצרים, של חצי דקה כל אחד. כל מבחן הוא גרסה קצרה של שלב מהקורס, והם הולכים לפי הסדר שלו. כל מבחן שעברת פותח את השלבים עד אליו, ובמבחן הראשון שלא עוברים עוצרים. צריך 80%, ומי שהיה קרוב מקבל עוד ניסיון. הקצב לא נבדק במבחן. בסוף נפתחים כל השלבים שאתה כבר יודע.</span></div>
@@ -613,7 +613,7 @@ body.live .card,body.live .pill,body.live .coach,body.live .stage-btns button{ba
         <button class="hcard main" id="hBuild"><span class="hi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 15 L21 9"/><circle cx="3" cy="15" r="2"/><circle cx="21" cy="9" r="2"/><path d="M7 17.5 L19 13.5" opacity=".5"/></svg></span><b>בנה את כלי המיתרים שלך</b><small>מפעילים מצלמה, ומותחים מיתרים באוויר בין שתי הידיים.</small></button>
         <button class="hcard" id="hAuto"><span class="hi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 L13.6 9.4 L20 11 L13.6 12.6 L12 19 L10.4 12.6 L4 11 L10.4 9.4 Z"/><path d="M19 3 v3 M17.5 4.5 h3"/></svg></span><b>פריסה אוטומטית</b><small>עונים על כמה שאלות, והמערכת בונה את המיתרים בשבילך.</small></button>
         <button class="hcard" id="hLayouts"><span class="hi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="4" rx="1.2"/><rect x="4" y="11" width="16" height="4" rx="1.2"/><path d="M4 18.5 h10"/></svg></span><b>הפריסות שלי</b><small>נכנסים לפרופיל שלך, ובוחרים כלי ששמרת קודם.</small></button>
-        <button class="hcard learn" id="hCourse"><span class="hi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 19 h4 v-4 h4 v-4 h4 v-4 h6"/><circle cx="21" cy="7" r="0.6"/></svg></span><b>למד לנגן</b><small>קורס מאפס ב-35 שלבים קטנים, עם מעקב אחרי ההתקדמות שלך.</small></button>
+        <button class="hcard learn" id="hCourse"><span class="hi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 19 h4 v-4 h4 v-4 h4 v-4 h6"/><circle cx="21" cy="7" r="0.6"/></svg></span><b>למד לנגן</b><small>קורס מאפס ב-54 שלבים קטנים, עם מעקב אחרי ההתקדמות שלך.</small></button>
         <button class="hcard" id="hDemo"><span class="hi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10 v4 M8 7 v10 M12 4 v16 M16 8 v8 M20 11 v2"/></svg></span><b>השמע הדגמה</b><small>ידיים וירטואליות מנגנות מנגינה מוכרת, כדי לשמוע איך זה נשמע.</small></button>
         <button class="hcard" id="hVideo"><span class="hi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5 L15.5 12 L10 15.5 Z"/></svg></span><b>סרטון הדרכה</b><small>ארבע דקות על בנייה, כלים, נגינה ואימון.</small></button>
       </div>
@@ -2696,7 +2696,8 @@ const lesLine = i => lines.find(l => l.lesIdx === i);
 const handHe = h => h === "Right" ? "יד ימין" : "יד שמאל";
 const zoneSemi = (l, z) => scaleUp(lengthToSemi(lineLen(l)), z);
 const zn = (i, z) => { const l = lesLine(i); return l ? PC_NAMES[pcOf(zoneSemi(l, z))] + (les.course && z === 7 ? " גבוה" : "") : ""; };
-const strDesc = i => { const l = lesLine(i); return l ? "מיתר ה" + INSTRUMENTS[l.inst].name : ""; };
+const strDesc = i => { const l = lesLine(i); if (!l) return "";
+  return l.role && lines.some(m => m !== l && m.lesIdx != null && m.inst === l.inst) && l.role.startsWith("מיתר") ? l.role : "מיתר ה" + INSTRUMENTS[l.inst].name; };
 const zonePt = (l, z) => { const t = (z + 0.5) / ZONES; return [l.a[0] + (l.b[0] - l.a[0]) * t, l.a[1] + (l.b[1] - l.a[1]) * t]; };
 
 function lessonBuild(def) {
@@ -2771,6 +2772,10 @@ function lessonPluck(l, tc, key, s, tx) {
   if (les.course && ["intro", "summary", "done"].includes(les.phase)) return courseGate();
   if (les.phase !== "play") return;
   const now = performance.now(), z = zoneOf(tc);
+  if (les.course && course.st?.strict && l.hand && key && !key.startsWith(l.hand)) {
+    courseIssue("wrongHand");
+    return lessonSay(`זו ${handHe(l.hand === "Left" ? "Right" : "Left")}. את ${strDesc(l.lesIdx)} מנגנים ב${handHe(l.hand)}.`, "warn");
+  }
   les.lastPluckT = now; les.pendWarn = null;
   if (now < (les.lockUntil[l.id] || 0)) return;   // a second finger in the same stroke
   if (!les.def.timed) {
@@ -3024,7 +3029,8 @@ function pairNote(targets, alpha) {
   const open = targets.filter(t => !t.done);
   const pts = targets.map(t => zonePt(lesLine(t.line), t.zone));
   const x = pts.reduce((a, p) => a + p[0], 0) / pts.length, y = Math.min(canvas.height - 100, Math.max(...pts.map(p => p[1])) + 150);   // under the strings, clear of the banner
-  const txt = open.length < targets.length ? "✓ אחד נוגן. עכשיו פרוט גם את העיגול שנשאר" : "פרוט בשני העיגולים: יחד, או אחד אחרי השני";
+  const txt = open.length < targets.length ? (open.length > 1 ? "✓ עכשיו פרוט גם את העיגולים שנשארו" : "✓ אחד נוגן. עכשיו פרוט גם את העיגול שנשאר")
+    : targets.length > 2 ? "אקורד: רד בתנועה אחת דרך כל העיגולים" : "פרוט בשני העיגולים: יחד, או אחד אחרי השני";
   ctx.save(); ctx.globalAlpha = alpha; ctx.textAlign = "center"; ctx.direction = "rtl"; ctx.font = "800 21px Heebo, sans-serif";
   const w = ctx.measureText(txt).width + 32, cx = Math.max(w / 2 + 10, Math.min(canvas.width - w / 2 - 10, x));
   ctx.fillStyle = "rgba(13,15,20,.92)"; ctx.strokeStyle = "#ffb347"; ctx.lineWidth = 3;
@@ -3096,7 +3102,7 @@ function lessonText() {
     const step = les.steps[les.i], open = step.targets.filter(t => !t.done);
     const title = `תו ${les.i + 1} מתוך ${N}: ` + step.targets.map(t => zn(t.line, t.zone)).join(" + ");
     const how = open.length > 1
-      ? "פרוט בשני העיגולים, יחד או אחד אחרי השני: " + open.map(t => `${zn(t.line, t.zone)} ב${strDesc(t.line)} (${handHe(lesLine(t.line).hand)})`).join(", וגם ") + "."
+      ? (open.length > 2 ? "אקורד, בתנועה אחת דרך כל העיגולים: " : "פרוט בשני העיגולים, יחד או אחד אחרי השני: ") + open.map(t => `${zn(t.line, t.zone)} ב${strDesc(t.line)} (${handHe(lesLine(t.line).hand)})`).join(", וגם ") + "."
       : `העבר את האצבע המורה של ${handHe(lesLine(open[0].line).hand)} דרך העיגול הירוק ב${strDesc(open[0].line)}, מצד אחד של המיתר לצד השני.`;
     return [title, how];
   }
@@ -3547,18 +3553,32 @@ function crSave() { const k = crKey(); if (!k) return; try { localStorage.setIte
 let CR = crLoad();
 
 const C_STR = {
-  R: { a: [600, 300], b: [1240, 300], inst: "harp", role: "מנגינה", hand: "Right" },
-  L: { a: [80, 470], b: [400, 470], inst: "bass", role: "בס", hand: "Left" },
-  K: { a: [80, 250], b: [400, 250], inst: "kalimba", role: "הרמוניה", hand: "Left" },
+  R: { k: "R", a: [600, 300], b: [1240, 300], inst: "harp", role: "מנגינה", hand: "Right" },
+  // the left hand's string is as long as the first one (eight wide squares), and it stays in the same place from its first stage on
+  L: { k: "L", a: [40, 470], b: [680, 470], inst: "bass", role: "בס", hand: "Left" },
+  K: { k: "K", a: [80, 250], b: [400, 250], inst: "kalimba", role: "הרמוניה", hand: "Left" },
 };
+// the right hand's chord strings: their blue ends are lined up, and they start on C, E and G (640, 508 and 427 px).
+// On the same square on all three, the notes make a chord: square 1 is C major, square 4 F major, square 5 G major.
+const C_CH = [
+  { k: "R", a: [560, 175], b: [1200, 175], inst: "harp", role: "מיתר דו", hand: "Right" },
+  { k: "E", a: [560, 285], b: [1068, 285], inst: "harp", role: "מיתר מי", hand: "Right" },
+  { k: "G", a: [560, 395], b: [987, 395], inst: "harp", role: "מיתר סול", hand: "Right" },
+];
 // every course string has C on its blue end (640 px = C4, 320 px = C5; the bass sounds an octave lower)
 const C_SETUPS = {
-  one: [{ a: [440, 360], b: [1080, 360], inst: "harp", role: "המיתר שלך", hand: "Right" }],
+  one: [{ k: "R", a: [440, 360], b: [1080, 360], inst: "harp", role: "המיתר שלך", hand: "Right" }],
+  left: [C_STR.L],
+  r2: [C_CH[0], C_CH[2]],
+  r3: C_CH,
   two: [C_STR.R, C_STR.L],
   three: [C_STR.R, C_STR.L, C_STR.K],
+  full: [{ ...C_STR.L, a: [40, 540], b: [680, 540] }, ...C_CH],
 };
 const LINE_KEY = ["R", "L", "K"];
-const LINE_NAME = { R: "מיתר הנבל", L: "מיתר הבס", K: "מיתר הקלימבה" };
+const LINE_NAME = { R: "מיתר הנבל", L: "מיתר הבס", K: "מיתר הקלימבה", E: "מיתר מי", G: "מיתר סול" };
+// which string a skill belongs to, in the setup of the stage being played
+const lineKey = (st, line) => (C_SETUPS[st?.set || "one"][line] || {}).k || LINE_KEY[line];
 const ZN = ["דו", "רה", "מי", "פה", "סול", "לה", "סי", "דו גבוה"];
 const Z = (line, zs, extra) => zs.map(zone => ({ line, zone, ...extra }));
 const seqOf = (zs, beats = 1) => zs.map(z => [z, beats]);
@@ -3569,10 +3589,17 @@ const C_HARM = { 0: 2, 3: 5, 4: 1 };   // the chord's note on the kalimba: C -> 
 const twBass = TW_BARS.flatMap(([r]) => [[r, 2], [null, 2]]);
 const twHarm = TW_BARS.flatMap(([, h]) => [[null, 2], [C_HARM[h], 2]]);
 const ODE = PIECES[0].melody, ODE_CH = [0, 4, 0, 4, 0, 4, 0, 0];
+// chords on the three chord strings: the same square on all of them
+const chordPart = seq => [0, 1, 2].map(i => [i, seq]);
+const TW4 = TW_BARS.slice(0, 4);
+const twChords = TW4.flatMap(([a, b]) => [[a, 2], [b, 2]]);                     // two chords a bar, first verse
+const twBassChords = [[0, TW4.flatMap(([r]) => [[r, 2], [null, 2]])], ...[1, 2, 3].map(i => [i, TW4.flatMap(([, h]) => [[null, 2], [h, 2]])])];
+const twBassChordsAll = [[0, TW_BARS.flatMap(([r]) => [[r, 2], [null, 2]])], ...[1, 2, 3].map(i => [i, TW_BARS.flatMap(([, h]) => [[null, 2], [h, 2]])])];
+const twBassLine = TW_BARS.flatMap(([r, h]) => [[r, 2], [h, 2]]);
 const odeBass = ODE_CH.flatMap(c => [[c, 2], [null, 2]]);
 const odeHarm = ODE_CH.flatMap(c => [[null, 2], [C_HARM[c], 2]]);
 
-const UNITS = ["היכרות עם המיתר", "התווים הראשונים", "דיוק ומנח היד", "מנגינות ראשונות", "קצב", "שתי ידיים", "שלושה מיתרים"];
+const UNITS = ["היכרות עם המיתר", "התווים הראשונים", "דיוק ומנח היד", "מנגינות ראשונות", "קצב", "יד שמאל לבד", "יד ימין: שני מיתרים ואקורדים", "שתי ידיים", "בס ואקורדים"];
 // hint: circle = the green circle shows where; labels = note names under the string; name = only the name in the instruction;
 // ear = the app plays the note, you find it by sound
 const CSTAGES = [
@@ -3626,28 +3653,74 @@ const CSTAGES = [
     x: "הבית הראשון של נצנץ, בקצב איטי. אם פספסת תו, אל תעצור: המשך מהתו הבא." },
   { u: 4, t: "יונתן הקטן בקצב", g: "מנגינה שלמה בקצב", set: "one", hint: "circle", timed: true, bpm: 69, song: [[0, yonatan]], need: 1, thr: 0.8,
     x: "יונתן הקטן בקצב. אחרי השלב הזה אתה כבר מנגן מנגינה שלמה ביד אחת, בקצב קבוע." },
-  { u: 5, t: "יד שמאל מתעוררת", g: "להכיר את מיתר הבס", set: "two", hint: "circle", pool: Z(1, [0, 2, 4]), len: 10, need: 2,
-    x: "נוסף מיתר בס משמאל, ליד שמאל. התווים בו מסודרים בדיוק כמו במיתר הראשון: דו בקצה הכחול. פרוט באצבע המורה של יד שמאל, ויד ימין נחה." },
-  { u: 5, t: "יד שמאל לפי שמות", g: "למצוא תווים בבס בלי עיגול", set: "two", hint: "labels", pool: Z(1, [0, 1, 2, 3, 4]), len: 10, need: 2,
-    x: "עכשיו בלי עיגול: מצא את התווים במיתר הבס לפי השמות שמתחת למיתר." },
-  { u: 5, t: "ימין, שמאל, ימין", g: "להעביר את המנגינה בין הידיים", set: "two", hint: "labels", gen: "alt", lines: [0, 1], pool: [...Z(0, [0, 1, 2, 3, 4]), ...Z(1, [0, 3, 4])], len: 12, need: 2,
-    x: "התווים עוברים בין הידיים: פעם יד ימין ופעם יד שמאל. בזמן שיד אחת פורטת, השנייה כבר מתכוננת מעל המשבצת הבאה." },
-  { u: 5, t: "שתי ידיים יחד", g: "שני תווים בבת אחת", set: "two", hint: "circle", gen: "pairs", pool: [...Z(0, [0, 1, 2, 3, 4]), ...Z(1, [0, 3, 4])], len: 8, need: 2,
-    x: "שני עיגולים מופיעים יחד, אחד בכל מיתר. פרוט את שניהם, ביחד או אחד מיד אחרי השני. כך נשמע תו של מנגינה עם בס מתחתיו." },
-  { u: 5, t: "נצנץ בשתי ידיים", g: "מנגינה ובס", set: "two", hint: "circle", song: [[0, TW], [1, twBass]], need: 1,
-    x: "נצנץ עם בס: יד ימין מנגנת את המנגינה, ויד שמאל מנגנת תו בס בתחילת כל תיבה. כשיש שני עיגולים, פרוט את שניהם." },
-  { u: 5, t: "שיר השמחה בשתי ידיים", g: "שתי ידיים לפי שמות", set: "two", hint: "labels", song: [[0, ODE], [1, odeBass]], need: 1,
-    x: "שיר השמחה, עם בס ביד שמאל. הפעם בלי עיגולים: שמות התווים בתחתית המסך, והמיתר שצריך לפרוט עליו מואר." },
-  { u: 6, t: "המיתר השלישי", g: "לעבור בין שני מיתרים באותה יד", set: "three", hint: "circle", gen: "alt", lines: [1, 2], pool: [...Z(1, [0, 2, 3, 4]), ...Z(2, [0, 1, 2, 5])], len: 12, need: 2,
-    x: "נוסף מיתר קלימבה מעל מיתר הבס, וגם הוא ליד שמאל. כדי לעבור למיתר השני, הזז את היד בתנועה רצופה: מעבר דרך מיתר בדרך לא מנגן. רק תנועה קצרה שנעצרת ליד המיתר מנגנת." },
-  { u: 6, t: "נצנץ בשלושה מיתרים", g: "מנגינה, בס והרמוניה", set: "three", hint: "circle", song: [[0, TW], [1, twBass], [2, twHarm]], need: 1,
-    x: "נצנץ בשלושה מיתרים: יד ימין מנגנת את המנגינה. יד שמאל מנגנת בס בתחילת כל תיבה, וקלימבה באמצעה. כך נשמעת הרמוניה מלאה." },
-  { u: 6, t: "שיר השמחה בשלושה מיתרים", g: "שלושה מיתרים לפי שמות", set: "three", hint: "labels", song: [[0, ODE], [1, odeBass], [2, odeHarm]], need: 1,
-    x: "שיר השמחה בשלושה מיתרים, לפי השמות בתחתית המסך. יד שמאל עוברת בין הבס לקלימבה בכל תיבה." },
-  { u: 6, t: "הגמר: שיר השמחה בקצב", g: "מנגינה שלמה בשתי ידיים, בקצב", set: "three", hint: "circle", timed: true, bpm: 56, song: [[0, ODE], [1, odeBass], [2, odeHarm]], need: 1, thr: 0.75,
-    x: "המבחן האחרון: שיר השמחה בשלושה מיתרים, בקצב קבוע. אם תעבור אותו, אתה מנגן מנגינה שלמה בשתי ידיים." },
+  // ---- unit 6: the left hand alone, on its own string, the same path the right hand took ----
+  { u: 5, t: "יד שמאל: פריטה ראשונה", g: "להעיר את יד שמאל", set: "left", strict: true, hint: "circle", gen: "any", len: 8, need: 1, thr: 0.8,
+    x: "מעכשיו מתאמנים רק ביד שמאל, על מיתר בס משלה. יד ימין נחה למטה, מחוץ לתמונה. ישר את האצבע המורה של יד שמאל, קפל את שאר האצבעות, ופרוט 8 פעמים בכל מקום על המיתר. פריטה ביד ימין לא נספרת." },
+  { u: 5, t: "יד שמאל: דו, רה, מי", g: "שלושת התווים הראשונים ביד שמאל", set: "left", strict: true, hint: "circle", pool: Z(0, [0, 1, 2]), len: 10, need: 2,
+    x: "מיתר הבס מסודר כמו המיתר הראשון: דו בקצה הכחול, ואחריו רה ומי. העיגול הירוק מראה איפה התו. פרוט רק ביד שמאל." },
+  { u: 5, t: "יד שמאל: פה וסול", g: "חמישה תווים ביד שמאל", set: "left", strict: true, hint: "labels", pool: Z(0, [0, 1, 2, 3, 4]), newZ: [3, 4], len: 10, need: 2,
+    x: "עכשיו בלי עיגול: השמות כתובים מתחת למיתר. נוספו פה וסול. מצא כל תו לפי השם שלו ופרוט ביד שמאל." },
+  { u: 5, t: "יד שמאל: כל המיתר", g: "שמונה תווים ביד שמאל", set: "left", strict: true, hint: "labels", pool: Z(0, [0, 1, 2, 3, 4, 5, 6, 7]), newZ: [5, 6, 7], len: 12, need: 2,
+    x: "נוספו לה, סי ודו גבוה. עכשיו כל מיתר הבס ביד שמאל, והשמות כתובים מתחתיו." },
+  { u: 5, t: "יד שמאל בעל פה", g: "שמונה תווים ביד שמאל בלי שמות", set: "left", strict: true, hint: "name", pool: Z(0, [0, 1, 2, 3, 4, 5, 6, 7]), len: 12, need: 2,
+    x: "השמות נעלמו. הסדר זהה למיתר של יד ימין: דו בקצה הכחול, ובכל משבצת עולים תו אחד." },
+  { u: 5, t: "יד שמאל: קפיצות של בס", g: "דו, פה וסול: תווי הבס של השירים", set: "left", strict: true, hint: "labels", gen: "jumps", pool: Z(0, [0, 3, 4, 7]), len: 12, need: 2,
+    x: "ביד שמאל מנגנים בעיקר תווים רחוקים: דו, פה, סול ודו גבוה. אלה תווי הבס של רוב השירים בקורס. הזז את היד מעל המיתר, ופרוט רק כשאתה מעל המשבצת." },
+  { u: 5, t: "יד שמאל: סולם", g: "כל התווים ברצף ביד שמאל", set: "left", strict: true, hint: "labels", song: [[0, seqOf([0, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 0])]], need: 2,
+    x: "הסולם, מדו עד דו גבוה ובחזרה, ביד שמאל. משבצת אחרי משבצת, בלי למהר." },
+  { u: 5, t: "יד שמאל: נצנץ", g: "מנגינה שלמה ביד שמאל", set: "left", strict: true, hint: "labels", song: [[0, twinkleA]], need: 1,
+    x: "המנגינה שכבר ניגנת ביד ימין, עכשיו ביד שמאל ובצליל נמוך. השמות בתחתית המסך." },
+  { u: 5, t: "יד שמאל: קו הבס של נצנץ", g: "התפקיד שיד שמאל תנגן בשירים", set: "left", strict: true, hint: "circle", song: [[0, twBassLine]], need: 1,
+    x: "זה קו הבס של נצנץ: תו אחד בתחילת כל חצי תיבה, רק דו, פה וסול. אחר כך, כשהידיים יתחברו, זה מה שיד שמאל תנגן מתחת למנגינה." },
+  { u: 5, t: "יד שמאל: פעימה קבועה", g: "יד שמאל בקצב", set: "left", strict: true, hint: "circle", timed: true, bpm: 60, song: [[0, seqOf([0, 0, 0, 0, 4, 4, 4, 4])]], need: 2, thr: 0.75,
+    x: "יד שמאל עם הנקישות: ארבע פעמים דו וארבע פעמים סול. פרוט כשהכדור הירוק נוחת על המיתר." },
+  { u: 5, t: "יד שמאל: קו הבס בקצב", g: "קו בס שלם בקצב", set: "left", strict: true, hint: "circle", timed: true, bpm: 60, song: [[0, twBassLine.slice(0, 8)]], need: 1, thr: 0.8,
+    x: "קו הבס של נצנץ בקצב איטי: תו בכל שתי נקישות. אחרי השלב הזה יד שמאל מוכנה לתפקיד שלה." },
+
+  // ---- unit 7: the right hand on two strings, then chords ----
+  { u: 6, t: "שני מיתרים ביד ימין", g: "לעבור בין שני מיתרים באותה יד", set: "r2", strict: true, hint: "circle", gen: "alt", lines: [0, 1], pool: [...Z(0, [0, 2, 4]), ...Z(1, [0, 2, 4])], len: 12, need: 2,
+    x: "ליד ימין יש עכשיו שני מיתרים, אחד מעל השני. החזק את היד ברווח שביניהם: את המיתר העליון פורטים בתנועה קצרה למעלה, ואת התחתון בתנועה קצרה למטה. כך היד אף פעם לא עוברת דרך המיתר השני. המיתר התחתון מתחיל בסול." },
+  { u: 6, t: "שני מיתרים לפי שמות", g: "למצוא תווים בשני המיתרים", set: "r2", strict: true, hint: "labels", gen: "alt", lines: [0, 1], pool: [...Z(0, [0, 1, 2, 3, 4]), ...Z(1, [0, 1, 2, 3, 4])], len: 12, need: 2,
+    x: "בלי עיגול: שמות התווים כתובים מתחת לכל מיתר. שים לב שבמיתר התחתון השמות אחרים, כי הוא מתחיל בסול." },
+  { u: 6, t: "שני מיתרים בלי סדר", g: "לבחור בעצמך את המיתר הנכון", set: "r2", strict: true, hint: "labels", pool: [...Z(0, [0, 1, 2, 3, 4, 5]), ...Z(1, [0, 1, 2, 3, 4])], len: 12, need: 2,
+    x: "עכשיו התווים לא מתחלפים לסירוגין. ההוראה אומרת איזה תו ובאיזה מיתר. חזור לרווח שבין המיתרים אחרי כל פריטה." },
+  { u: 6, t: "שני תווים בתנועה אחת", g: "לנגן שני מיתרים יחד", set: "r2", strict: true, snap: 1, hint: "circle", gen: "dyad", pool: Z(0, [0, 1, 2, 3, 4]), len: 8, need: 2,
+    x: "שני עיגולים, אחד על כל מיתר, באותו מקום. התחל עם האצבע מעל המיתר העליון, ורד בתנועה אחת דרך שניהם. שני הצלילים יחד נשמעים מלא יותר." },
+  { u: 6, t: "אקורד ראשון: דו מז'ור", g: "שלושה מיתרים בתנועה אחת", set: "r3", strict: true, snap: 1, hint: "circle", gen: "chord", chords: [0], len: 6, need: 2,
+    x: "אקורד הוא כמה תווים שמנגנים יחד. ליד ימין יש עכשיו שלושה מיתרים: דו, מי וסול. רד באצבע מעל המיתר העליון דרך שלושתם, ליד הקצה הכחול. יחד הם דו מז'ור." },
+  { u: 6, t: "שלושה אקורדים: דו, פה, סול", g: "להחליף אקורדים", set: "r3", strict: true, snap: 1, hint: "circle", gen: "chord", chords: [0, 3, 4], len: 9, need: 2,
+    x: "על אותה משבצת בשלושת המיתרים יוצא אקורד. משבצת 1 היא דו מז'ור, משבצת 4 היא פה מז'ור, משבצת 5 היא סול מז'ור. העיגולים מראים איפה לפרוט." },
+  { u: 6, t: "אקורדים בקצב", g: "להחליף אקורד בזמן", set: "r3", strict: true, snap: 1, hint: "circle", timed: true, bpm: 60,
+    song: chordPart([[0, 2], [3, 2], [4, 2], [0, 2], [3, 2], [0, 2], [4, 2], [0, 2]]), need: 2, thr: 0.75,
+    x: "אקורד בכל שתי נקישות: דו, פה, סול ובחזרה. אחרי כל אקורד, הזז את היד מיד למקום של הבא." },
+  { u: 6, t: "נצנץ באקורדים", g: "ללוות שיר באקורדים", set: "r3", strict: true, snap: 1, hint: "circle", song: chordPart(twChords), need: 1,
+    x: "אלה האקורדים של הבית הראשון של נצנץ, שניים בכל תיבה. ככה מלווים שיר: המנגינה אצל מישהו אחר, ואתה נותן את ההרמוניה." },
+
+  // ---- unit 8: both hands, one string each ----
+  { u: 7, t: "ימין, שמאל, ימין", g: "להעביר את המנגינה בין הידיים", set: "two", strict: true, hint: "circle", gen: "alt", lines: [0, 1], pool: [...Z(0, [0, 1, 2, 3, 4]), ...Z(1, [0, 3, 4])], len: 12, need: 2,
+    x: "עכשיו שתי הידיים, כל אחת על המיתר שלה: מיתר הנבל ליד ימין, מיתר הבס ליד שמאל. התווים מתחלפים: פעם יד ימין ופעם יד שמאל. היד שלא פורטת כבר מתכוננת." },
+  { u: 7, t: "ימין ושמאל לפי שמות", g: "לסירוגין, בלי עיגול", set: "two", strict: true, hint: "labels", gen: "alt", lines: [0, 1], pool: [...Z(0, [0, 1, 2, 3, 4, 5]), ...Z(1, [0, 3, 4, 7])], len: 12, need: 2,
+    x: "אותו דבר בלי עיגול: מצא את התווים לפי השמות שמתחת לכל מיתר." },
+  { u: 7, t: "שתי ידיים יחד", g: "שני תווים בבת אחת", set: "two", strict: true, hint: "circle", gen: "pairs", pool: [...Z(0, [0, 1, 2, 3, 4]), ...Z(1, [0, 3, 4])], len: 8, need: 2,
+    x: "שני עיגולים יחד, אחד בכל מיתר. פרוט את שניהם, ביחד או אחד מיד אחרי השני. כך נשמע תו של מנגינה עם בס מתחתיו." },
+  { u: 7, t: "נצנץ בשתי ידיים", g: "מנגינה ובס", set: "two", strict: true, hint: "circle", song: [[0, twinkleA], [1, TW4.flatMap(([r]) => [[r, 2], [null, 2]])]], need: 1,
+    x: "הבית הראשון של נצנץ עם בס: יד ימין מנגנת את המנגינה, ויד שמאל תו בס בתחילת כל תיבה. כשיש שני עיגולים, פרוט את שניהם." },
+  { u: 7, t: "נצנץ כולו בשתי ידיים", g: "שיר שלם בשתי ידיים", set: "two", strict: true, hint: "labels", song: [[0, TW], [1, twBass]], need: 1,
+    x: "כל השיר, שלושה משפטים, בלי עיגולים: שמות התווים בתחתית המסך, והמיתר שצריך לפרוט עליו מואר." },
+  { u: 7, t: "שיר השמחה בשתי ידיים", g: "שתי ידיים לפי שמות", set: "two", strict: true, hint: "labels", song: [[0, ODE], [1, odeBass]], need: 1,
+    x: "שיר השמחה, עם בס ביד שמאל, לפי השמות בתחתית המסך." },
+  { u: 7, t: "שתי ידיים בקצב", g: "מנגינה ובס בקצב", set: "two", strict: true, hint: "circle", timed: true, bpm: 56, song: [[0, twinkleA], [1, TW4.flatMap(([r]) => [[r, 2], [null, 2]])]], need: 1, thr: 0.75,
+    x: "הבית הראשון של נצנץ בשתי ידיים, בקצב איטי. אם פספסת, המשך מהתו הבא." },
+
+  // ---- unit 9: bass in the left hand, chords in the right ----
+  { u: 8, t: "בס ואקורד", g: "בס ביד שמאל, אקורד ביד ימין", set: "full", strict: true, snap: 1, hint: "circle", song: twBassChords, need: 1,
+    x: "יד שמאל פורטת בס בתחילת התיבה, ויד ימין עונה באקורד באמצע שלה. אלה התיבות של הבית הראשון של נצנץ." },
+  { u: 8, t: "בס ואקורד בקצב", g: "ליווי שלם בקצב", set: "full", strict: true, snap: 1, hint: "circle", timed: true, bpm: 56, song: twBassChords, need: 1, thr: 0.75,
+    x: "אותו ליווי, עכשיו עם הנקישות: בס, אקורד, בס, אקורד." },
+  { u: 8, t: "הגמר: נצנץ בבס ואקורדים", g: "ליווי שלם של שיר, בקצב", set: "full", strict: true, snap: 1, hint: "circle", timed: true, bpm: 60, song: twBassChordsAll, need: 1, thr: 0.75,
+    x: "המבחן האחרון: כל נצנץ, בס ביד שמאל ואקורדים ביד ימין, בקצב קבוע. אם תעבור אותו, אתה מלווה שיר שלם בשתי ידיים." },
 ];
-CSTAGES.forEach((s, i) => { s.id = "c" + (i + 1); });
+CSTAGES.forEach((s, i) => { s.id = (i < 25 ? "c" : "h") + (i + 1); });
 const REVIEW = { id: "review", u: -1, t: "חזרה חכמה", g: "התווים שהיו לך הכי קשים", set: "one", hint: "name", pool: Z(0, [0, 1, 2, 3, 4, 5, 6, 7]), len: 12, need: 1, review: true,
   x: "סבב חזרה על התווים שהיו לך הכי קשים עד עכשיו. מה שטעית בו יותר, יופיע יותר. בלי שמות על המיתר." };
 
@@ -3658,7 +3731,7 @@ const CAL = { id: "cal", u: -1, t: "כיול קצב", g: "כמה זמן לוקח
 // placement: each test is a short copy of one course stage, and they run in the course's order, from the start.
 // Every pass marks the stages up to that test as done; the first fail stops, and learning goes on from there.
 // No skill is ever assumed from another one: a stage is marked only if a test at it or after it was passed in order.
-const PT_AT = [2, 7, 9, 11, 14, 20, 27, 33];   // נמוך וגבוה, חמישה בעל פה, כל המיתר בעל פה, אוזן, קפיצות, שיר השמחה, ימין-שמאל, שלושה מיתרים
+const PT_AT = [2, 7, 9, 11, 14, 20, 29, 38, 41, 46];   // נמוך וגבוה, חמישה בעל פה, כל המיתר בעל פה, אוזן, קפיצות, שיר השמחה, יד שמאל בעל פה, שני מיתרים, אקורדים, שתי ידיים יחד
 const PT_BEATS = 12;   // songs: only their first bars, so a test stays short
 const cutBeats = (notes, B) => { const o = []; let t = 0; for (const n of notes) { if (t >= B) break; o.push(n); t += n[1]; } return o; };
 const PT = PT_AT.map((at, k) => {
@@ -3710,8 +3783,8 @@ function placeAfterTest(pass, pct) {
 const course = { place: null, st: null, idx: -1, n: 0, streak: 0, fails: 0, next: null, accs: [], lastTick: 0, pendingIdx: null };
 const HINTS = { circle: { circle: 1, names: 1 }, labels: { circle: 0, names: 1 }, name: { circle: 0, names: 0 }, ear: { circle: 0, names: 1, ear: 1 } };
 const EASIER = { name: "labels", labels: "circle", ear: "ear", circle: "circle" };
-const ckey = t => t.any ? "any" : LINE_KEY[t.line] + t.zone;
-const cz = t => ZN[t.zone] ?? "";
+const ckey = t => t.any ? "any" : lineKey(course.st, t.line) + t.zone;
+const cz = t => (t.line != null && lesLine(t.line) ? zn(t.line, t.zone) : ZN[t.zone]) ?? "";
 function skillRec(key, ok) {
   if (key === "any") return;
   const s = CR.skills[key] ??= { n: 0, bad: 0, r: [] };
@@ -3733,6 +3806,16 @@ function drillSteps(st, fix, focus) {
   const w = it => 1 + 5 * errRate(ckey(it)) + (focus.has(ckey(it)) ? (fix ? 14 : 4) : 0) + (st.newZ && st.newZ.includes(it.zone) ? 2 : 0);
   if (st.gen === "any") { for (let k = 0; k < len; k++) out.push([{ line: 0, any: true }]); return out; }
   if (st.gen === "dir") { for (let k = 0; k < len; k++) out.push([{ line: 0, any: true, dir: k % 2 ? -1 : 1 }]); return out; }
+  if (st.gen === "dyad") {
+    let a = null;
+    for (let k = 0; k < len; k++) { a = wpick(pool, w, a); out.push([{ line: 0, zone: a.zone }, { line: 1, zone: a.zone }]); }
+    return out;
+  }
+  if (st.gen === "chord") {
+    const ch = st.chords; let c = null;
+    for (let k = 0; k < len; k++) { c = ch.length > 1 ? (k < ch.length ? ch[k] : wpick(ch, () => 1, c)) : ch[0]; out.push([0, 1, 2].map(line => ({ line, zone: c }))); }
+    return out;
+  }
   if (st.gen === "pairs") {
     const R = pool.filter(x => x.line === 0), L = pool.filter(x => x.line === 1); let a = null, b = null;
     for (let k = 0; k < len; k++) { a = wpick(R, w, a); b = wpick(L, w, b); out.push([a, b]); }
@@ -3813,7 +3896,8 @@ function courseNewRound() {
     if (r.fix && nx.bad.length) built = mkSteps(songFixSteps(full.steps, nx.bad));
     else { built = full; timed = !!st.timed; for (const t of built.targets) t.err = 0; }
   } else built = mkSteps(drillSteps(st, r.fix, r.focus));
-  const names = [...r.focus].filter(k => k !== "any").map(k => ZN[+k.slice(1)] + (st.set !== "one" ? ` ב${LINE_NAME[k[0]]}` : ""));
+  const names = [...r.focus].filter(k => k !== "any").map(k => { const ln = C_SETUPS[st.set].findIndex(d => d.k === k[0]);
+    return (ln >= 0 ? zn(ln, +k.slice(1)) : ZN[+k.slice(1)]) + (C_SETUPS[st.set].length > 1 ? ` ב${LINE_NAME[k[0]]}` : ""); });
   if (r.fix) r.brief = st.song
     ? `סבב חיזוק: נתרגל ${st.timed ? "לאט, בלי קצב, " : ""}את הקטעים שבהם היו טעויות. כל קטע פעמיים. אחר כך ננגן שוב את כל השיר.`
     : names.length ? `סבב חיזוק: נתרגל דווקא את מה שהיה קשה: ${names.slice(0, 4).join(", ")}.` : "סבב חיזוק: עוד תרגול, בלי לחץ.";
@@ -3883,6 +3967,7 @@ function courseAdvice(r) {
     neighbor: () => `רוב הטעויות היו במשבצת שליד${Math.abs(r.nb) >= Math.max(2, n * 0.6) ? `, בדרך כלל ${sideTxt(r.nb)}` : ""}. כוון לאמצע המשבצת, ופרוט רק כשהאצבע ממש מעליה.`,
     offcenter: () => `${n} פריטות היו קרובות לקצה המשבצת${r.offN >= 2 && Math.abs(r.off / r.offN) > 0.15 ? `, בדרך כלל ${sideTxt(r.off)}` : ""}. כוון לאמצע.`,
     wrongStr: () => "פרטת על מיתר לא נכון. בדוק איזה מיתר מואר, ואיזו יד כתובה בהוראה.",
+    wrongHand: () => "פרטת ביד הלא נכונה. בשלב הזה כל מיתר שייך ליד אחת, ורק היא נספרת. אם המערכת מתבלבלת בין הידיים, השתמש בכפתור החלפת הידיים.",
     dir: () => "הכיוון התבלבל. החץ מראה מאיפה להתחיל: מעל המיתר או מתחתיו.",
     closed: () => `האצבע זוהתה כמקופלת ${n === 1 ? "פעם אחת" : n + " פעמים"}. ישר את האצבע המורה עד הסוף, וקפל את שאר האצבעות.`,
     lost: () => "היד נעלמה למצלמה באמצע תנועה. נסה תנועה קצת יותר איטית, ותאורה טובה מלפנים.",
@@ -3983,6 +4068,7 @@ function courseText() {
     : "פרוט על המיתר בכל מקום: אצבע מורה ישרה, תנועה קצרה דרך המיתר, ועצירה ממש אחריו."];
   if (H.ear) return [`תו ${les.i + 1} מתוך ${N}: איזה תו שמעת?`, "הקשב לתו שהמערכת מנגנת, ונגן את אותו התו על המיתר. הצליל חוזר כל כמה שניות."];
   const title = `תו ${les.i + 1} מתוך ${N}: ` + step.targets.map(cz).join(" + ");
+  if (open.length > 2) return [title, "אקורד: התחל מעל המיתר העליון ורד בתנועה אחת דרך כל העיגולים: " + open.map(where).join(", ") + "."];
   if (open.length > 1) return [title, "פרוט את שני התווים, יחד או אחד אחרי השני: " + open.map(where).join(", וגם ") + "."];
   if (H.circle || t0.help) return [title, `העבר את האצבע המורה של ${handHe(lesLine(t0.line).hand)} דרך העיגול הירוק ב${strDesc(t0.line)}, מצד אחד של המיתר לצד השני.`];
   if (H.names) return [title, `מצא את ${where(t0)} לפי השמות שמתחת למיתר, ופרוט עליו.`];
@@ -4081,7 +4167,7 @@ function renderCourse() {
     const done = CSTAGES.filter(s => CR.stages[s.id]?.done).length;
     $("crBar").style.width = (100 * done / CSTAGES.length) + "%";
     $("crPlace").hidden = !p;
-    if (!p) { $("crProg").textContent = "35 שלבים, מזיהוי התווים ועד מנגינות שלמות בשתי ידיים. היכנס לפרופיל שלך כדי שההתקדמות תישמר."; $("crGo").textContent = "🎓 התחל ללמוד"; return; }
+    if (!p) { $("crProg").textContent = "54 שלבים, מזיהוי התווים ועד ליווי שיר בשתי ידיים. היכנס לפרופיל שלך כדי שההתקדמות תישמר."; $("crGo").textContent = "🎓 התחל ללמוד"; return; }
     const i = courseResume();
     $("crProg").textContent = done ? `השלמת ${done} מתוך ${CSTAGES.length} שלבים.` : "עוד לא התחלת. השלב הראשון מחכה לך, או מבחן רמה אם כבר ניגנת.";
     $("crPlace").hidden = done === CSTAGES.length;
@@ -4141,7 +4227,7 @@ function renderCourseMap() {
   $("cmWho").textContent = `👤 ${p.name}`;
   const done = CSTAGES.filter(s => CR.stages[s.id]?.done).length, stars = CSTAGES.reduce((a, s) => a + (CR.stages[s.id]?.stars || 0), 0);
   const weak = Object.entries(CR.skills).filter(([k, s]) => s.r.length >= 4 && errRate(k) >= 0.25).sort((a, b) => errRate(b[0]) - errRate(a[0])).slice(0, 4)
-    .map(([k]) => `${ZN[+k.slice(1)]}${k[0] !== "R" ? ` (${LINE_NAME[k[0]]})` : ""}`);
+    .map(([k]) => `${PC_NAMES[pcOf(scaleUp({ E: 4, G: 7 }[k[0]] || 0, +k.slice(1)))]}${k[0] !== "R" ? ` (${LINE_NAME[k[0]]})` : ""}`);
   const stats = $("cmStats"); stats.textContent = "";
   const stat = (big, small) => { const d = document.createElement("div"); d.className = "cm-stat"; const b = document.createElement("b"); b.textContent = big; const s = document.createElement("span"); s.textContent = small; d.append(b, s); stats.append(d); };
   stat(`${done} / ${CSTAGES.length}`, "שלבים שהושלמו");
