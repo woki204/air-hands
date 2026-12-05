@@ -4622,7 +4622,7 @@ const med = a => { if (!a.length) return null; const b = [...a].sort((x, y) => x
 const r0 = v => v == null ? "—" : Math.round(v);
 function devBuild() {
   const box = document.createElement("div"); box.id = "devBox"; box.dir = "rtl";
-  box.innerHTML = `<div class="dv-h"><b>אזור מפתחים: זיהוי ודיליי</b><button id="dvMin">_</button></div>
+  box.innerHTML = `<div class="dv-h"><b>אזור מפתחים: זיהוי ודיליי <small>(גרסה 3)</small></b><button id="dvMin">_</button></div>
   <div id="dvBody">
     <div id="dvLive" class="dv-live"></div>
     <label><input type="checkbox" id="dvRaw"> בלי החלקת תנועה (מיקום גולמי)</label>
@@ -4649,14 +4649,20 @@ function devLive() {
     + `מנגנון: ${(typeof landmarker !== "undefined" && landmarker) ? "פעיל" : "—"} · יד בתמונה: ${F.length ? Math.round(100 * F.filter(f => f.hands).length / F.length) : 0}%`;
 }
 // one button does it all: camera on, a test string if there is none, play mode, countdown
-async function devStart() {
+function devStart() {   // never silent: every step and every error is written in the panel
+  $("dvOut").textContent = "מתחיל…";
+  devStart2().catch(e => { console.error(e); $("dvOut").textContent = "שגיאה: " + (e && (e.stack || e.message) || e); $("dvGo").disabled = false; });
+}
+async function devStart2() {
   const out = $("dvOut");
   $("dvGo").disabled = true;
-  if (!landmarker) {
+  const camOn = () => !!(video.srcObject && video.videoWidth);
+  if (!camOn()) {
     out.textContent = "מדליק מצלמה… אשר לדפדפן להשתמש בה.";
     homeIntent = null;
+    if (landmarker && !video.srcObject) landmarker = null;   // recognition loaded earlier but the camera failed: start over
     await start();
-    if (!landmarker) { out.textContent = "המצלמה לא נדלקה. נסה שוב."; $("dvGo").disabled = false; return; }
+    if (!camOn()) { out.textContent = "המצלמה לא נדלקה. " + ($("err").hidden ? "" : $("err").textContent) + " ואז לחץ שוב."; $("dvGo").disabled = false; return; }
     await new Promise(r => setTimeout(r, 600));
   }
   $("overlay").hidden = true;
