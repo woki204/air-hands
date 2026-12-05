@@ -4628,7 +4628,7 @@ function devBuild() {
     <label><input type="checkbox" id="dvRaw"> בלי החלקת תנועה (מיקום גולמי)</label>
     <label><input type="checkbox" id="dvInst"> צליל מיד בחציה (בלי לחכות שהאצבע תיעצר)</label>
     <div class="dv-row"><button id="dvGo">▶ מבחן 10 שניות</button><button id="dvCopy" disabled>העתק תוצאות</button></div>
-    <p class="dv-tip">במבחן: הזז את האצבע המורה הלוך ושוב מעל המיתר הראשון, הכי מהר וטבעי שאתה מנגן.</p>
+    <p class="dv-tip">לחיצה אחת עושה הכול: מדליקה מצלמה, מוסיפה מיתר בדיקה אם אין, ועוברת לנגינה. אחרי ספירה של 3, הזז את האצבע המורה הלוך ושוב מעל המיתר, הכי מהר וטבעי שאתה מנגן, במשך 10 שניות.</p>
     <canvas id="dvChart" width="560" height="190"></canvas>
     <pre id="dvOut"></pre>
   </div>`;
@@ -4648,9 +4648,24 @@ function devLive() {
     + `גיל התמונה כשהזיהוי נגמר: <b>${age.length ? r0(med(age)) : "לא ידוע"}</b> מ״ש · מחציה ועד צליל: <b>${r0(med(fires))}</b> מ״ש<br>`
     + `מנגנון: ${(typeof landmarker !== "undefined" && landmarker) ? "פעיל" : "—"} · יד בתמונה: ${F.length ? Math.round(100 * F.filter(f => f.hands).length / F.length) : 0}%`;
 }
-function devStart() {
-  if (!lines.length) return toast("צריך לפחות מיתר אחד. בנה מיתר ונסה שוב.");
-  if (mode !== "play") return toast("עבור למצב נגינה ונסה שוב.");
+// one button does it all: camera on, a test string if there is none, play mode, countdown
+async function devStart() {
+  const out = $("dvOut");
+  $("dvGo").disabled = true;
+  if (!landmarker) {
+    out.textContent = "מדליק מצלמה… אשר לדפדפן להשתמש בה.";
+    homeIntent = null;
+    await start();
+    if (!landmarker) { out.textContent = "המצלמה לא נדלקה. נסה שוב."; $("dvGo").disabled = false; return; }
+    await new Promise(r => setTimeout(r, 600));
+  }
+  $("overlay").hidden = true;
+  if (!lines.length) {
+    const W = canvas.width, H = canvas.height;
+    lines.push({ a: [W * 0.25, H * 0.5], b: [W * 0.75, H * 0.5], id: nextLineId++, note: freeNote(), inst: sound.inst, born: performance.now(), pluckT: 0, amp: 0, last: {} });
+    toast("נוסף מיתר בדיקה באמצע המסך");
+  }
+  setMode("play");
   const hand = Object.keys(smooth).find(k => smooth[k]) || "Right";
   let n = 3; $("dvGo").disabled = true; $("dvCopy").disabled = true;
   const tick = () => {
