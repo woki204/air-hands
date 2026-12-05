@@ -482,18 +482,6 @@ kbd{background:#fff;border-color:var(--hair2);color:var(--ink);border-radius:6px
 body.live::before{animation:none;display:none}
 body.live *,body.live *::before,body.live *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 body.live .card,body.live .pill,body.live .coach,body.live .stage-btns button{background:#fff}
-
-/* DEV-START */
-#devBox{position:absolute;top:56px;left:12px;z-index:40;width:580px;max-width:calc(100% - 24px);background:#fff;color:#18171C;border:2px solid #e0442c;border-radius:12px;padding:10px 12px;font:13px/1.5 Assistant,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25)}
-#devBox .dv-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-#devBox .dv-h button{padding:0 10px}
-#devBox label{display:block;margin:2px 0}
-#devBox .dv-row{display:flex;gap:8px;margin:6px 0}
-#devBox .dv-tip{margin:0 0 6px;color:#5E5B66;font-size:12px}
-#devBox canvas{width:100%;border:1px solid #ddd;border-radius:6px}
-#devBox pre{white-space:pre-wrap;margin:6px 0 0;font:12px/1.45 Assistant,system-ui,sans-serif;max-height:220px;overflow:auto}
-#devBox .dv-live{background:#f4f3f6;border-radius:8px;padding:6px 8px;margin-bottom:6px}
-/* DEV-END */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:900px){.home-menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.home-menu{grid-template-columns:1fr}.overlay h1{font-size:40px}}
@@ -1191,8 +1179,8 @@ async function start() {
       runningMode: "VIDEO", numHands: 2,
       minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.4, minTrackingConfidence: 0.3,
     });
-    try { landmarker = await HandLandmarker.createFromOptions(vision, opts("GPU")); if (DEV) DEV.engine = "GPU"; }
-    catch { landmarker = await HandLandmarker.createFromOptions(vision, opts("CPU")); if (DEV) DEV.engine = "CPU (הכרטיס הגרפי לא זמין)"; }
+    try { landmarker = await HandLandmarker.createFromOptions(vision, opts("GPU")); }
+    catch { landmarker = await HandLandmarker.createFromOptions(vision, opts("CPU")); }
 
     homeBusy("פותח מצלמה… אשר לדפדפן להשתמש בה.");
     const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user", frameRate: { ideal: 60 } }, audio: false });
@@ -1222,9 +1210,7 @@ function loop() {
   requestAnimationFrame(loop);
   if (video.currentTime === lastVideoTime) return;
   lastVideoTime = video.currentTime;
-  const devT0 = performance.now();   /* DEV */
-  const res = landmarker.detectForVideo(DEV && DEV.small ? devSmallFrame() : video, performance.now());
-  if (DEV) devFrame(devT0, performance.now(), res);   /* DEV */
+  const res = landmarker.detectForVideo(video, performance.now());
 
   // FPS
   frames++;
@@ -1255,7 +1241,6 @@ function loop() {
     worldSeen[label] = res.worldLandmarks && res.worldLandmarks[i];
   });
   for (const k of ["Right","Left"]) if (!seen[k]) { smooth[k] = null; worldSeen[k] = null; }
-  if (DEV) devSmooth(seen);   /* DEV */
 
   updatePinch(seen);
   looperTick(now);
@@ -1269,7 +1254,6 @@ function loop() {
   for (const [label, lm] of Object.entries(seen)) drawHand(lm, label);
   timedMarks();
   drawPending();
-  if (DEV && devS.frames.length) devS.frames[devS.frames.length - 1].draw = performance.now() - devS.lastFrameT;   /* DEV */
   lessonBanner();
   updatePanels(seen);
   updatePhase(seen);
@@ -1282,7 +1266,6 @@ function loop() {
 const EURO = { minCutoff: 1.5, beta: 6, dCutoff: 1.0 };
 const lpAlpha = (cutoff, dt) => 1 / (1 + 1 / (2 * Math.PI * cutoff * dt));
 function smoothHand(label, lm) {
-  if (DEV && DEV.raw) { smooth[label] = null; return lm.map(p => ({ x: p.x, y: p.y, z: p.z })); }   /* DEV */
   const now = performance.now() / 1000, st = smooth[label];
   if (!st) {
     smooth[label] = { t: now, x: lm.map(p => [p.x, p.y, p.z]), dx: lm.map(() => [0, 0, 0]) };
@@ -1649,7 +1632,6 @@ const FLICK_MAX_MS = 300;
 function firePluck(pl) {
   const { l, tc, vel, s, key } = pl;
   if (!lines.includes(l)) return;
-  if (DEV) devEv("fire", pl);   /* DEV */
   if (l.group != null) {   // a chord: one pluck strums every string in it, nearest first
     const now = performance.now();
     if (now - (groupLast[l.group] || 0) < 300) return;   // this strum is already sounding
@@ -1669,7 +1651,7 @@ function judgePending(key, p, palm, now) {
   const d = geom(pl.l, p).dist * pl.s;            // how far past the string, on the side it crossed to
   const dt = Math.max(1, now - pl.lastT) / 1000, v = (d - pl.lastD) / dt;   // px/s, away from the string
   pl.lastD = d; pl.lastT = now;
-  if (d > Math.max(60, palm * 0.55)) { delete pending[key]; if (DEV) devEv("pass", pl); return; }       // kept going: just passing through
+  if (d > Math.max(60, palm * 0.55)) { delete pending[key]; return; }       // kept going: just passing through
   // stopped, turned back, or braking hard right after the string: a pluck. Passing through keeps its speed.
   if (v < palm * 1.2 || v < pl.v0 * 0.5 || now - pl.t > FLICK_MAX_MS) { delete pending[key]; firePluck(pl); }
 }
@@ -1706,24 +1688,23 @@ function checkPlucks(seen) {
         const s = Math.sign(g.dist), old = sideMem.get(mk);
         sideMem.set(mk, s);
         if (!old || old === s || !q) continue;
-        if (!fingerOpen[key]) { trainReject("closed", l, key); if (DEV) devEv("closed", { key }); continue; }   // a folded finger never plucks
+        if (!fingerOpen[key]) { trainReject("closed", l, key); continue; }   // a folded finger never plucks
         const speed = Math.hypot(p[0] - q[0], p[1] - q[1]);
         // where did the tip cross the string's line? must be within the string, not past its ends
         const gq = geom(l, q);
         const f = gq.dist !== g.dist ? gq.dist / (gq.dist - g.dist) : 0.5;
         const tc = gq.t + (g.t - gq.t) * Math.max(0, Math.min(1, f));
-        if (tc < 0.02 || tc > 0.98) { trainReject("end", l, key); if (DEV) devEv("end", { key }); continue; }
+        if (tc < 0.02 || tc > 0.98) { trainReject("end", l, key); continue; }
         if (now - l.born < 400) continue;                 // hands that just let go of the string
-        if (now - (l.last[key] || 0) < 90) { if (DEV) devEv("double", { key }); continue; }      // one pluck per finger per pass
+        if (now - (l.last[key] || 0) < 90) continue;      // one pluck per finger per pass
         l.last[key] = now;
         const vel = Math.max(0.25, Math.min(1, speed / 45));
         // crossing a second string while the first is still waiting: the first was only on the way
         pending[key] = { l, tc, vel, s, key, t: now, lastT: now, lastD: g.dist * s, v0: speed / (Math.max(1, now - qT) / 1000),
                          tx: qT + (now - qT) * Math.max(0, Math.min(1, f)) };   // the moment the tip crossed, between the two frames
-        if (DEV) devEv("cross", pending[key]);   /* DEV */
         // the sound starts on the frame the tip crosses the string, like a real string. (Waiting to see whether the
-        // finger stops cost about 90 ms and silenced most natural strokes.)
-        if (!(DEV && DEV.wait)) { const pl = pending[key]; delete pending[key]; firePluck(pl); }
+        // finger stops cost about 90 ms and silenced most fast strokes.)
+        { const pl = pending[key]; delete pending[key]; firePluck(pl); }
       }
     }
   }
@@ -4577,179 +4558,6 @@ for (const c of document.querySelectorAll(".hcard")) c.addEventListener("pointer
   const r = c.getBoundingClientRect();
   c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px");
 }, { passive: true });
-
-/* DEV-START: developers' area for measuring detection and delay. Open with ?dev in the address. Remove after the fix. */
-const DEV = new URLSearchParams(location.search).has("dev") ? { raw: false, wait: false, small: false } : null;
-const devS = { frames: [], ev: [], rec: null, meta: null, rawSide: new Map(), lastFrameT: 0 };
-if (DEV && "requestVideoFrameCallback" in HTMLVideoElement.prototype) {
-  const onVF = (t, m) => { devS.meta = m; video.requestVideoFrameCallback(onVF); };
-  video.requestVideoFrameCallback(onVF);
-}
-// every camera frame: how long recognition took, how old the picture was, and where the raw (unsmoothed) fingertips are
-function devFrame(t0, t1, res) {
-  const m = devS.meta;
-  const age = m && m.captureTime ? t1 - m.captureTime : null;   // from the camera taking the picture until recognition finished
-  const gap = devS.lastFrameT ? t1 - devS.lastFrameT : 0; devS.lastFrameT = t1;
-  const hands = (res.landmarks || []).length;
-  const f = { t: t1, det: t1 - t0, age, gap, hands };
-  devS.frames.push(f); if (devS.frames.length > 240) devS.frames.shift();
-  // a second, plain detector on the raw index fingertips: every time it changes side of a string, whatever the app decides
-  (res.landmarks || []).forEach((lm, i) => {
-    let label = res.handedness[i][0].categoryName === "Left" ? "Right" : "Left";
-    if (swap) label = label === "Left" ? "Right" : "Left";
-    const p = px(lm[8]);
-    for (const l of lines) {
-      const g = geom(l, p), k = l.id + "|" + label;
-      if (g.t < 0.02 || g.t > 0.98 || Math.abs(g.dist) < 2) continue;
-      const sd = Math.sign(g.dist), old = devS.rawSide.get(k);
-      devS.rawSide.set(k, sd);
-      if (old && old !== sd) devEv("raw", { key: label + "8", l });
-    }
-    if (devS.rec && devS.rec.line) devS.rec.track.push([t1, geom(devS.rec.line, p).dist, null, label]);
-  });
-  if (!hands && devS.rec) devS.rec.lost++;
-  if (devS.rec) devS.rec.n++;
-}
-let devSmallCv = null;
-function devSmallFrame() {   // the same picture at a quarter of the pixels: less to send to the graphics card
-  if (!devSmallCv) devSmallCv = new OffscreenCanvas(640, 360);
-  devSmallCv.getContext("2d").drawImage(video, 0, 0, 640, 360);
-  return devSmallCv;
-}
-function devSmooth(seen) {   // the smoothed fingertip of the same frame, next to the raw one
-  const R = devS.rec; if (!R || !R.line) return;
-  for (let i = R.track.length - 1; i >= 0 && R.track[i][0] === devS.lastFrameT; i--) {
-    const e = R.track[i]; if (seen[e[3]]) e[2] = geom(R.line, px(seen[e[3]][8])).dist;
-  }
-}
-function devEv(type, o) {
-  const now = performance.now(), e = { type, t: now, key: o && o.key, line: o && o.l && o.l.id };
-  if (type === "fire") { e.delay = now - (o.tx || o.t); e.age = devS.frames.length ? devS.frames[devS.frames.length - 1].age : null; }
-  devS.ev.push(e); if (devS.ev.length > 400) devS.ev.shift();
-  if (devS.rec && now >= devS.rec.t0 && now <= devS.rec.t1) devS.rec.ev.push(e);
-}
-const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
-const med = a => { if (!a.length) return null; const b = [...a].sort((x, y) => x - y); return b[b.length >> 1]; };
-const r0 = v => v == null ? "—" : Math.round(v);
-function devBuild() {
-  const box = document.createElement("div"); box.id = "devBox"; box.dir = "rtl";
-  box.innerHTML = `<div class="dv-h"><b>אזור מפתחים: זיהוי ודיליי <small>(גרסה 4)</small></b><button id="dvMin">_</button></div>
-  <div id="dvBody">
-    <div id="dvLive" class="dv-live"></div>
-    <label><input type="checkbox" id="dvRaw"> בלי החלקת תנועה (מיקום גולמי)</label>
-    <label><input type="checkbox" id="dvWait"> ההתנהגות הישנה: לחכות שהאצבע תיעצר לפני הצליל</label>
-    <label><input type="checkbox" id="dvSmall"> זיהוי על תמונה מוקטנת (640x360)</label>
-    <div class="dv-row"><button id="dvGo">▶ מבחן 10 שניות</button><button id="dvCopy" disabled>העתק תוצאות</button></div>
-    <p class="dv-tip">לחיצה אחת עושה הכול: מדליקה מצלמה, מוסיפה מיתר בדיקה אם אין, ועוברת לנגינה. אחרי ספירה של 3, הזז את האצבע המורה הלוך ושוב מעל המיתר, הכי מהר וטבעי שאתה מנגן, במשך 10 שניות.</p>
-    <canvas id="dvChart" width="560" height="190"></canvas>
-    <pre id="dvOut"></pre>
-  </div>`;
-  $("stage").append(box);
-  $("dvMin").onclick = () => { const b = $("dvBody"); b.hidden = !b.hidden; };
-  $("dvRaw").onchange = e => { DEV.raw = e.target.checked; };
-  $("dvWait").onchange = e => { DEV.wait = e.target.checked; };
-  $("dvSmall").onchange = e => { DEV.small = e.target.checked; };
-  $("dvGo").onclick = devStart;
-  $("dvCopy").onclick = () => navigator.clipboard.writeText($("dvOut").textContent).then(() => toast("התוצאות הועתקו. הדבק אותן בצ'אט."));
-  setInterval(devLive, 500);
-}
-function devLive() {
-  const F = devS.frames.filter(f => performance.now() - f.t < 2000);
-  const fps = F.length / 2, det = F.map(f => f.det), age = F.map(f => f.age).filter(x => x != null);
-  const fires = devS.ev.filter(e => e.type === "fire" && performance.now() - e.t < 5000).map(e => e.delay);
-  $("dvLive").innerHTML = `מצלמה: <b>${r0(fps)}</b> תמונות/שנייה · זיהוי: <b>${r0(med(det))}</b> מ״ש לתמונה<br>`
-    + `גיל התמונה כשהזיהוי נגמר: <b>${age.length ? r0(med(age)) : "לא ידוע"}</b> מ״ש · מחציה ועד צליל: <b>${r0(med(fires))}</b> מ״ש<br>`
-    + `מנוע: ${DEV.engine || "—"} · יד בתמונה: ${F.length ? Math.round(100 * F.filter(f => f.hands).length / F.length) : 0}%`;
-}
-// one button does it all: camera on, a test string if there is none, play mode, countdown
-function devStart() {   // never silent: every step and every error is written in the panel
-  $("dvOut").textContent = "מתחיל…";
-  devStart2().catch(e => { console.error(e); $("dvOut").textContent = "שגיאה: " + (e && (e.stack || e.message) || e); $("dvGo").disabled = false; });
-}
-async function devStart2() {
-  const out = $("dvOut");
-  $("dvGo").disabled = true;
-  const camOn = () => !!(video.srcObject && video.videoWidth);
-  if (!camOn()) {
-    out.textContent = "מדליק מצלמה… אשר לדפדפן להשתמש בה.";
-    homeIntent = null;
-    if (landmarker && !video.srcObject) landmarker = null;   // recognition loaded earlier but the camera failed: start over
-    await start();
-    if (!camOn()) { out.textContent = "המצלמה לא נדלקה. " + ($("err").hidden ? "" : $("err").textContent) + " ואז לחץ שוב."; $("dvGo").disabled = false; return; }
-    await new Promise(r => setTimeout(r, 600));
-  }
-  $("overlay").hidden = true;
-  if (!lines.length) {
-    const W = canvas.width, H = canvas.height;
-    lines.push({ a: [W * 0.25, H * 0.5], b: [W * 0.75, H * 0.5], id: nextLineId++, note: freeNote(), inst: sound.inst, born: performance.now(), pluckT: 0, amp: 0, last: {} });
-    toast("נוסף מיתר בדיקה באמצע המסך");
-  }
-  setMode("play");
-  const hand = "Right";
-  let n = 3; $("dvGo").disabled = true; $("dvCopy").disabled = true;
-  const tick = () => {
-    if (n > 0) { $("dvOut").textContent = `מתחילים בעוד ${n}… שים את האצבע ליד המיתר הראשון`; n--; setTimeout(tick, 1000); return; }
-    const t0 = performance.now();
-    devS.rec = { t0, t1: t0 + 10000, hand, line: lines[0], track: [], ev: [], n: 0, lost: 0, raw: DEV.raw, wait: DEV.wait, small: DEV.small, frames0: devS.frames.length };
-    $("dvOut").textContent = "מקליט… הזז את האצבע הלוך ושוב מעל המיתר";
-    setTimeout(devEnd, 10050);
-  };
-  tick();
-}
-function devEnd() {
-  const R = devS.rec; devS.rec = null; $("dvGo").disabled = false; $("dvCopy").disabled = false;
-  { const c = { Left: 0, Right: 0 }; for (const e of R.ev) if (e.type === "raw" && e.line === R.line.id) c[e.key.replace("8", "")]++;
-    R.hand = c.Left > c.Right ? "Left" : "Right"; R.track = R.track.filter(x => x[3] === R.hand); }   // the hand that played
-  const E = t => R.ev.filter(e => e.type === t && e.key === R.hand + "8");   // the tested finger only
-  const lineId = R.line.id, onLine = e => e.line == null || e.line === lineId;
-  const raw = E("raw").filter(onLine), cross = E("cross").filter(onLine), fire = E("fire").filter(onLine), pass = E("pass").filter(onLine);
-  const F = devS.frames.filter(f => f.t >= R.t0 && f.t <= R.t1);
-  const gaps = F.map(f => f.gap).filter(g => g > 0), det = F.map(f => f.det), age = F.map(f => f.age).filter(x => x != null);
-  const delays = fire.map(e => e.delay);
-  // how far behind the smoothed fingertip is from the raw one, in time: shift the smoothed track until it best matches
-  let lagMs = null;
-  { const T = R.track.filter(x => x[2] != null); if (T.length > 20) {
-      let best = 1e18; for (let k = 0; k <= 8; k++) { let e = 0; for (let i = k; i < T.length; i++) e += (T[i][2] - T[i - k][1]) ** 2;
-        e /= (T.length - k); if (e < best) { best = e; lagMs = k * (med(gaps) || 33); } } } }
-  const lines_ = [
-    `תוצאות מבחן (10 שניות)${R.raw ? " · בלי החלקה" : ""}${R.wait ? " · התנהגות ישנה (המתנה)" : " · צליל מיד בחציה"}${R.small ? " · תמונה מוקטנת" : ""}`,
-    `מעברים אמיתיים של האצבע מעל המיתר (זיהוי גולמי): ${raw.length}`,
-    `מעברים שהאפליקציה זיהתה: ${cross.length}`,
-    `צלילים שנשמעו מהאצבע המורה: ${fire.length} · מאצבעות אחרות: ${R.ev.filter(e => e.type === "fire" && e.key !== R.hand + "8").length}`,
-    `מעברים שהושתקו כי האצבע "המשיכה הלאה": ${pass.length}`,
-    `נדחו: אצבע מקופלת ${E("closed").length} · קצה המיתר ${E("end").length} · כפול מהר מדי ${E("double").length}`,
-    `החמצה: ${raw.length ? Math.max(0, Math.round(100 * (1 - fire.length / raw.length))) : 0}% מהמעברים בלי צליל`,
-    `קצב: ${(raw.length / 10).toFixed(1)} מעברים בשנייה`,
-    `מצלמה: ${(F.length / 10).toFixed(1)} תמונות/שנייה · מרווח חציוני ${r0(med(gaps))} מ״ש · הארוך ביותר ${r0(Math.max(0, ...gaps))} מ״ש`,
-    `יד לא נמצאה ב-${R.n ? Math.round(100 * R.lost / R.n) : 0}% מהתמונות`,
-    `זמן זיהוי לתמונה: חציון ${r0(med(det))} מ״ש, הכי איטי ${r0(Math.max(0, ...det))} מ״ש · מנוע: ${DEV.engine || "?"}`,
-    `זמן ציור המסך לתמונה: חציון ${r0(med(F.map(f => f.draw).filter(x => x != null)))} מ״ש`,
-    `גיל התמונה כשהזיהוי נגמר: ${age.length ? "חציון " + r0(med(age)) + " מ״ש" : "הדפדפן לא מדווח"}`,
-    `מהחציה ועד הצליל (המתנה של האפליקציה): חציון ${r0(med(delays))} מ״ש, ממוצע ${r0(avg(delays))}, הכי ארוך ${r0(delays.length ? Math.max(...delays) : null)}`,
-    `פיגור ההחלקה אחרי המיקום הגולמי: כ-${r0(lagMs)} מ״ש`,
-    `דפדפן: ${navigator.userAgent.match(/(Chrome|Edg|Firefox|Safari)\/[\d.]+/g)?.join(" ") || "?"} · מסך ${canvas.width}x${canvas.height}`,
-  ];
-  $("dvOut").textContent = lines_.join("\n");
-  devChart(R, raw, fire, pass);
-}
-// the fingertip's distance from the string over time: grey raw, blue smoothed. Marks: raw crossing, sound, silenced.
-function devChart(R, raw, fire, pass) {
-  const cv = $("dvChart"), c = cv.getContext("2d"), W = cv.width, H = cv.height;
-  c.clearRect(0, 0, W, H); c.fillStyle = "#fff"; c.fillRect(0, 0, W, H);
-  const T = R.track; if (!T.length) return;
-  const mx = Math.max(40, ...T.map(x => Math.abs(x[1]))), X = t => (t - R.t0) / 10000 * W, Y = d => H / 2 - d / mx * (H / 2 - 22);
-  c.strokeStyle = "#ccc"; c.beginPath(); c.moveTo(0, H / 2); c.lineTo(W, H / 2); c.stroke();
-  const plot = (i, col) => { c.strokeStyle = col; c.lineWidth = 1.5; c.beginPath(); let st = false;
-    for (const x of T) { if (x[i] == null) continue; st ? c.lineTo(X(x[0]), Y(x[i])) : c.moveTo(X(x[0]), Y(x[i])); st = true; } c.stroke(); };
-  plot(1, "#999"); plot(2, "#2a6cf0");
-  const mark = (ev, col, y) => { c.fillStyle = col; for (const e of ev) { c.fillRect(X(e.t) - 1.5, y, 3, 10); } };
-  mark(raw, "#555", 2); mark(fire, "#0a9a4a", 12); mark(pass, "#e0442c", H - 12);
-  c.font = "11px sans-serif"; c.fillStyle = "#555"; c.textAlign = "right";
-  c.fillText("אפור: מיקום גולמי · כחול: אחרי החלקה · קו אמצע: המיתר", W - 4, H / 2 - 4);
-  c.fillText("למעלה: שחור=מעבר אמיתי, ירוק=צליל · למטה: אדום=הושתק", W - 4, H - 16);
-}
-if (DEV) devBuild();
-/* DEV-END */
 
 demoBuild();
 requestAnimationFrame(demoFrame);
