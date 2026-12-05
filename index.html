@@ -482,6 +482,53 @@ kbd{background:#fff;border-color:var(--hair2);color:var(--ink);border-radius:6px
 body.live::before{animation:none;display:none}
 body.live *,body.live *::before,body.live *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 body.live .card,body.live .pill,body.live .coach,body.live .stage-btns button{background:#fff}
+
+/* ---- building studio ---- */
+.build-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.bact{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px 10px;border-radius:14px;text-align:center;transition:transform .25s var(--spring,ease),box-shadow .25s,border-color .25s}
+.bact:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(24,23,28,.12);border-color:var(--ok)}
+.bact b{font-size:14px}
+.bact small{font-size:11px;color:var(--ink2,#777);line-height:1.25}
+.bact .bi{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(91,227,140,.16)}
+.bact .bi svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.build-how{font-size:12.5px;color:var(--ink2,#777);margin:0 0 10px;line-height:1.45}
+details.fold-sm{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+details.fold-sm>summary{cursor:pointer;font-weight:700;font-size:13.5px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.fold-sm>summary::after{content:"›";transition:transform .25s;transform:rotate(90deg);font-size:18px;line-height:1}
+details.fold-sm[open]>summary::after{transform:rotate(-90deg)}
+details.fold-sm[open]>*:not(summary){animation:foldIn .3s ease both}
+@keyframes foldIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.tools .danger{color:#c0392b;border-color:rgba(192,57,43,.35)}
+.srow{cursor:pointer;transition:background .2s,box-shadow .2s;border-radius:10px}
+.srow.picked{background:rgba(91,227,140,.14);box-shadow:inset 0 0 0 1.5px var(--ok)}
+.srow .delbtn{font-size:13px;padding:4px 8px}
+.side.swap .card{animation:cardIn .42s var(--spring,ease) both}
+.side.swap .card:nth-child(2){animation-delay:.04s}.side.swap .card:nth-child(3){animation-delay:.08s}.side.swap .card:nth-child(4){animation-delay:.12s}
+@keyframes cardIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+canvas{touch-action:none}
+.sbar{position:absolute;left:0;top:0;z-index:30;background:rgba(255,255,255,.97);color:#18171C;border-radius:16px;padding:8px 10px 10px;box-shadow:0 14px 40px rgba(0,0,0,.35);
+  width:max-content;max-width:min(560px,calc(100% - 16px));transition:transform .18s ease;animation:barIn .25s var(--spring,ease)}
+@keyframes barIn{from{opacity:0;scale:.94}to{opacity:1;scale:1}}
+.sbar .sb-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;font-size:13px}
+.sbar .sb-x{padding:0 8px;border:none;background:none;font-size:15px}
+.sbar .sb-inst{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.sbar .sb-i{padding:2px;border-radius:50%;border:2px solid transparent;background:none;transition:transform .2s var(--spring,ease)}
+.sbar .sb-i:hover{transform:scale(1.12)}
+.sbar .sb-i.on{border-color:#18171C}
+.sbar .sb-acts{display:flex;gap:6px;flex-wrap:wrap}
+.sbar .sb-acts button{padding:5px 12px;border-radius:999px;font-size:13px}
+.sbar .sb-del{color:#c0392b}
+.tpl-sheet{position:absolute;inset:auto 16px 16px 16px;z-index:60;background:rgba(255,255,255,.98);color:#18171C;border-radius:20px;padding:14px 16px 16px;box-shadow:0 20px 60px rgba(0,0,0,.4);animation:sheetIn .35s var(--spring,ease)}
+@keyframes sheetIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.tpl-head{display:flex;justify-content:space-between;align-items:center}
+.tpl-head h2{font-size:17px;margin:0}
+.tpl-head button{border:none;background:none;font-size:16px}
+.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
+.tpl{display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:8px;border-radius:14px;text-align:start;transition:transform .25s var(--spring,ease),box-shadow .25s}
+.tpl:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(24,23,28,.15)}
+.tpl svg{width:100%;aspect-ratio:16/9;background:#141318;border-radius:10px}
+.tpl b{font-size:13.5px}
+.tpl small{font-size:11.5px;color:#5E5B66;line-height:1.3}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:900px){.home-menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.home-menu{grid-template-columns:1fr}.overlay h1{font-size:40px}}
@@ -585,6 +632,12 @@ body.live .card,body.live .pill,body.live .coach,body.live .stage-btns button{ba
     <video id="video" playsinline muted></video>
     <canvas id="canvas" width="1280" height="720"></canvas>
     <div class="toast" id="toast" hidden></div>
+    <div class="sbar" id="sbar" hidden role="toolbar" aria-label="כלים למיתר שנבחר"></div>
+    <div class="tpl-sheet" id="tplSheet" hidden role="dialog" aria-labelledby="tplTitle">
+      <div class="tpl-head"><h2 id="tplTitle">תבניות: כלי שלם בלחיצה</h2><button id="tplClose" aria-label="סגור">✕</button></div>
+      <p class="hint">התבנית מחליפה את המיתרים שעל המסך. אפשר לחזור אחורה עם "בטל" או Ctrl+Z.</p>
+      <div class="tpl-grid" id="tplGrid"></div>
+    </div>
     <div class="hud"><span class="pill" id="fps">-- FPS</span><span class="pill rec-pill" id="recPill" hidden>● מקליט 0:00</span><span class="pill" id="status">ממתין</span></div>
     <div class="stage-btns">
       <button id="crStop" hidden>⏸ עצור את השיעור</button>
@@ -655,10 +708,16 @@ body.live .card,body.live .pill,body.live .coach,body.live .stage-btns button{ba
         <button id="modePlay" data-m="play" aria-pressed="false">נגינה</button>
       </div>
       <div class="mode-sub"><span class="hint">החלפת מצב: <kbd>רווח</kbd></span><span class="hint" id="modeNote"></span></div>
-      <ul class="gestures" id="gestures"></ul>
+      <details class="fold-sm"><summary>איך עושים את זה בידיים?</summary><ul class="gestures" id="gestures"></ul></details>
     </div>
     <div class="card" id="toolsCard">
-      <h2 class="card-h">המיתרים שלך</h2>
+      <h2 class="card-h">בנייה</h2>
+      <div class="build-acts">
+        <button id="bTpl" class="bact"><span class="bi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg></span><b>תבניות</b><small>כלי שלם בלחיצה</small></button>
+        <button id="tOrganize" class="bact"><span class="bi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><path d="M17 3l3 4-3 4" opacity=".6"/></svg></span><b>סדר אותי</b><small>יישור ורווחים</small></button>
+        <button id="autoOpen" class="bact"><span class="bi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 L13.6 9.4 L20 11 L13.6 12.6 L12 19 L10.4 12.6 L4 11 L10.4 9.4 Z"/></svg></span><b>אשף</b><small>כמה שאלות</small></button>
+      </div>
+      <p class="build-how">גרור עם העכבר על המסך כדי למתוח מיתר, או צבוט בשתי הידיים. לחיצה על מיתר פותחת לידו את הכלים שלו.</p>
       <div class="selbar" id="selBar" hidden>
         <span id="selText"></span>
         <button id="selOk" class="ok">אשר</button>
@@ -666,9 +725,8 @@ body.live .card,body.live .pill,body.live .coach,body.live .stage-btns button{ba
         <button id="selCancel">ביטול</button>
       </div>
       <div class="slist" id="stringList"></div>
-      <h2 class="card-h" style="margin-top:14px">סידור הכלי</h2>
+      <details class="fold-sm"><summary>כלים נוספים</summary>
       <div class="tools">
-        <button id="tOrganize" class="tool-main">ארגן אוטומטית</button>
         <button id="tSpace">רווח שווה</button>
         <button id="tDup">⧉ שכפל מיתר</button>
         <button id="tRight">יישר לימין</button>
@@ -676,11 +734,12 @@ body.live .card,body.live .pill,body.live .coach,body.live .stage-btns button{ba
         <button id="tRow" class="tool-wide">יישר לשורה אחת</button>
         <button id="tChord" class="tool-wide">צור אקורד ממיתרים מסומנים</button>
         <button id="tAllInst" class="tool-wide">החל את הכלי שנבחר על כל המיתרים</button>
+        <button id="tDelAll" class="tool-wide danger">מחק את כל המיתרים</button>
         <button id="tUndo" class="tool-wide">בטל פעולה אחרונה</button>
       </div>
-      <h2 class="card-h" style="margin-top:14px">הפריסות שלי</h2>
+      </details>
+      <details class="fold-sm"><summary>הפריסות שלי</summary>
       <p class="hint">פריסה היא סידור של מיתרים, עם הכלים והאקורדים שלהם. שמור אותה בשם כדי לחזור אליה בפעם הבאה.</p>
-      <button id="autoOpen" class="auto-btn">✨ צור פריסה אוטומטית</button>
       <div class="lay-save">
         <input id="layName" type="text" maxlength="40" placeholder="שם לפריסה, למשל: נבל ובס" aria-label="שם לפריסה">
         <button id="laySave">שמור</button>
@@ -693,6 +752,7 @@ body.live .card,body.live .pill,body.live .coach,body.live .stage-btns button{ba
       </div>
       <input type="file" id="layFile" accept=".json,application/json" hidden>
       <p class="hint" style="margin-top:6px">הפריסות נשמרות בדפדפן הזה, במחשב הזה. כדי להעביר אותן למחשב אחר, לשלוח לחבר או לשמור גיבוי, לחץ "גיבוי לקובץ", ובמחשב השני "טעינה מקובץ".</p>
+      </details>
     </div>
     <div class="card" id="playCard" hidden>
       <h2 class="card-h">אימון: נגן מנגינה מוכרת</h2>
@@ -768,7 +828,8 @@ body.live .card,body.live .pill,body.live .coach,body.live .stage-btns button{ba
         <div id="fingersL"></div>
       </div>
     </details>
-    <div class="card">
+    <details class="card fold">
+      <summary>הגדרות מצלמה וידיים</summary>
       <div class="controls">
         <button id="swapBtn">החלף ימין/שמאל</button>
         <button id="recalBtn">כיול מחדש</button>
@@ -779,7 +840,7 @@ body.live .card,body.live .pill,body.live .coach,body.live .stage-btns button{ba
       </div>
       <label class="chk"><input type="checkbox" id="zoomChk" checked> אזור תנועה מוגדל: החלק המרכזי של המצלמה נמתח על כל המסך, כך שתנועה קטנה של היד מגיעה לכל מקום והיד לא יוצאת מהתמונה.</label>
       <p class="hint" style="margin-top:10px">אם הידיים מסומנות הפוך, לחץ על "החלף ימין/שמאל".</p>
-    </div>
+    </details>
   </aside>
 </div>
 
@@ -1220,6 +1281,7 @@ function loop() {
   lastVideoTime = video.currentTime;
   const res = landmarker.detectForVideo(video, performance.now());
 
+  fxTick(performance.now());
   // FPS
   frames++;
   const now = performance.now();
@@ -1265,6 +1327,7 @@ function loop() {
   looperTick(now);
   checkPlucks(seen);
   drawLines();
+  drawFX();
   drawPreview();
   drawEdit(seen);
   drawEdgeWarnings(seen);
@@ -1446,7 +1509,9 @@ const GESTURES = {
 const MODE_NOTE = { edit: "האצבעות לא מנגנות", play: "עריכה כבויה" };
 
 function setMode(m) {
+  if (m !== mode) { FX.sweep = performance.now(); const side = document.querySelector(".side"); side.classList.remove("swap"); void side.offsetWidth; side.classList.add("swap"); }
   mode = m;
+  if (m !== "edit") { studio.sel.clear(); studio.drag = null; }
   for (const [id, v] of [["modeEdit", "edit"], ["modePlay", "play"]]) {
     $(id).classList.toggle("active", m === v);
     $(id).setAttribute("aria-pressed", String(m === v));
@@ -1526,13 +1591,13 @@ function updatePinch(seen) {
       } else { pend[end] = p.pos; pend[live] = true; }
     } else if (!p.on && gr) {                             // pinch opened: drop what it held
       if (gr.type === "new") pend[live] = false;
-      else if (inTrash(gr.at)) lines = lines.filter(l => l !== gr.line);
+      else if (inTrash(gr.at)) deleteLines([gr.line], true);
       else gr.line.born = performance.now();
       grab[k] = null;
     }
   }
   if (mode === "edit" && pend.a && pend.b && !pend.aLive && !pend.bLive) {
-    lines.push({ a: pend.a, b: pend.b, id: nextLineId++, note: freeNote(), inst: sound.inst, born: performance.now(), pluckT: 0, amp: 0, last: {} });
+    lines.push({ a: pend.a, b: pend.b, id: nextLineId++, note: freeNote(), inst: sound.inst, born: performance.now(), fxIn: performance.now(), pluckT: 0, amp: 0, last: {} });
     pend = { a: null, aLive: false, b: null, bLive: false };
   }
 }
@@ -1786,10 +1851,9 @@ function drawLines() {
     const caught = mode === "play" && !ringing && l.near && Math.abs(l.near.dist) < l.near.hz * 1.6;
     if (caught) {   // the string bends round the fingertip that is about to pluck it
       strokeLine(l.a, l.near.p, 10, 1, 0, col); strokeLine(l.near.p, l.b, 10, 1, 0, col);
-    } else strokeLine(l.a, l.b, 10 + env * 6, 1, bend, col);
-    const er = mode === "edit" ? 15 : 9;
-    endPoint(l.a, HAND_COLOR.Left, er, true);
-    endPoint(l.b, HAND_COLOR.Right, er, true);
+    } else { const [A, B] = fxEnds(l, now); if (A) strokeLine(A, B, 10 + env * 6, 1, bend, col); }
+    const er = mode === "edit" ? 15 : 9, [EA, EB] = fxEnds(l, now);
+    if (EA) { endPoint(EA, HAND_COLOR.Left, er, true); endPoint(EB, HAND_COLOR.Right, er, true); }
     // note name beside the string
     const mx = (l.a[0] + l.b[0]) / 2, my = (l.a[1] + l.b[1]) / 2;
     ctx.font = `700 ${18 + env * 10}px Heebo, sans-serif`; ctx.textAlign = "center";
@@ -1887,6 +1951,9 @@ function updateCoach() {
 }
 // ---------- instrument tools (edit mode) ----------
 const toolUI = { selecting: null, selected: new Set(), lengthMode: false };
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const FX = { tw: new Map(), ghosts: [], sparks: [], sweep: 0 };
+const studio = { sel: new Set(), drag: null, barSig: "" };
 const undoStack = [];
 const DEG = Math.PI / 180;
 
@@ -2088,11 +2155,12 @@ function dupLines(src) {
   if (!src.length) return false;
   snapshot();
   let made = 0, full = 0;
-  for (const l of src) {
+  for (const l of [...src]) {   // a copy: when src is the list of strings itself, each new copy would be copied again
     const dy = dupSpot(l, lines);
     if (dy == null) { full++; continue; }
     lines.push({ a: [l.a[0], l.a[1] + dy], b: [l.b[0], l.b[1] + dy], id: nextLineId++, note: freeNote(), inst: instOf(l),
       born: performance.now(), pluckT: 0, amp: 0, last: {} });
+    fxFrom(lines[lines.length - 1], l.a, l.b, made * 70);
     made++;
   }
   if (!made) { undoStack.pop(); toast("אין מקום פנוי למיתר נוסף. הזז או קצר מיתרים, ונסה שוב."); return false; }
@@ -2113,7 +2181,7 @@ function changeLength(l, L) {
   renderList();
 }
 
-$("tOrganize").onclick = organize;
+$("tOrganize").onclick = () => animateLayout(organize);
 $("tChord").onclick = () => startSelect("chord");
 function makeChord() {
   const ls = lines.filter(l => toolUI.selected.has(l.id));
@@ -2134,19 +2202,21 @@ $("tAllInst").onclick = () => {
   renderList(true);
   toast(`כל המיתרים מנגנים עכשיו ${INSTRUMENTS[sound.inst].name}`);
 };
-$("tSpace").onclick = equalSpacing;
+$("tSpace").onclick = () => animateLayout(equalSpacing);
 $("tRight").onclick = () => startSelect("right");
 $("tLeft").onclick = () => startSelect("left");
 $("tRow").onclick = () => startSelect("row");
 $("tDup").onclick = () => startSelect("dup");
-$("tUndo").onclick = () => {
+function undoLast() {
   const snap = undoStack.pop();
   if (!snap) return toast("אין פעולה לבטל");
-  lines = JSON.parse(snap).map(o => ({ ...o, born: performance.now(), pluckT: 0, amp: 0, last: {} }));
+  animateLayout(() => { lines = JSON.parse(snap).map(o => ({ ...o, born: performance.now(), pluckT: 0, amp: 0, last: {} })); });
+  studio.sel.clear();
   renderList(true);
   toast("הפעולה בוטלה");
-};
-$("selOk").onclick = () => endSelect(true);
+}
+$("tUndo").onclick = undoLast;
+$("selOk").onclick = () => animateLayout(() => endSelect(true));
 $("selCancel").onclick = () => endSelect(false);
 $("selAll").onclick = () => { for (const l of lines) toolUI.selected.add(l.id); renderList(); };
 
@@ -2553,7 +2623,7 @@ function renderList(force = false) {
       pick.setAttribute("aria-label", "כלי למיתר " + (i + 1));
       for (const k of INST_KEYS) { const o = document.createElement("option"); o.value = k; o.textContent = INSTRUMENTS[k].name; pick.append(o); }
       pick.value = instOf(l);
-      pick.onchange = () => { snapshot(); l.inst = pick.value; prefetch(l.inst, false); renderList(true); };
+      pick.onchange = () => setInst([l], pick.value);
       const note = document.createElement("span"); note.className = "note";
       row.append(badge, instIcon(instOf(l), 24), note, pick);
       if (l.group != null) {
@@ -2580,7 +2650,11 @@ function renderList(force = false) {
         const dup = document.createElement("button"); dup.className = "dupbtn"; dup.textContent = "⧉";
         dup.setAttribute("aria-label", "שכפל את מיתר " + (i + 1)); dup.title = "שכפל: מיתר זהה, מתחת לזה ומיושר איתו";
         dup.onclick = () => dupLines([l]);
-        ctl.append(lbl, dn, inp, up, dup); row.append(ctl);
+        const del = document.createElement("button"); del.className = "delbtn"; del.textContent = "🗑";
+        del.setAttribute("aria-label", "מחק את מיתר " + (i + 1)); del.title = "מחק את המיתר";
+        del.onclick = () => deleteLines([l]);
+        ctl.append(lbl, dn, inp, up, dup, del); row.append(ctl);
+        row.onclick = e => { if (e.target.closest("button, input, select")) return; studioSelect(l, e.shiftKey); };
       }
       box.append(row);
     });
@@ -2594,6 +2668,7 @@ function renderList(force = false) {
     if (inp && document.activeElement !== inp) inp.value = L;
     const len = row.querySelector(".len"); if (len) len.textContent = L + " נק׳";
     const cb = row.querySelector("input[type=checkbox]"); if (cb) cb.checked = toolUI.selected.has(l.id);
+    row.classList.toggle("picked", studio.sel.has(l.id));
   }
 }
 
@@ -4663,6 +4738,277 @@ for (const c of document.querySelectorAll(".hcard")) c.addEventListener("pointer
   const r = c.getBoundingClientRect();
   c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px");
 }, { passive: true });
+
+// ---------- editing studio: effects, the mouse on the stage, a toolbar beside the chosen string, templates ----------
+const fxEase = k => 1 - Math.pow(1 - Math.max(0, Math.min(1, k)), 3);
+const lerp2 = (p, q, k) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k];
+// a string moves from where it was to where it is now, smoothly
+function fxFrom(l, a, b, delay = 0) {
+  if (RM) return;
+  FX.tw.set(l.id, { l, fa: [...a], fb: [...b], ta: [...l.a], tb: [...l.b], t0: performance.now() + delay, dur: 420 });
+  l.a = [...a]; l.b = [...b];
+}
+function animateLayout(fn) {
+  const before = new Map(lines.map(l => [l.id, [[...l.a], [...l.b]]]));
+  const r = fn();
+  let k = 0;
+  for (const l of lines) {
+    const w = before.get(l.id);
+    if (!w) { l.fxIn = performance.now() + k * 50; k++; continue; }
+    if (Math.hypot(w[0][0] - l.a[0], w[0][1] - l.a[1]) + Math.hypot(w[1][0] - l.b[0], w[1][1] - l.b[1]) > 2) fxFrom(l, w[0], w[1], (k++) * 40);
+  }
+  return r;
+}
+function fxTick(now) {
+  for (const [id, t] of FX.tw) {
+    if (!lines.includes(t.l)) { FX.tw.delete(id); continue; }
+    const k = fxEase((now - t.t0) / t.dur);
+    t.l.a = lerp2(t.fa, t.ta, k); t.l.b = lerp2(t.fb, t.tb, k);
+    if (now - t.t0 >= t.dur) { t.l.a = t.ta; t.l.b = t.tb; FX.tw.delete(id); }
+  }
+}
+// a new string grows out of its middle; before its moment it is not drawn
+function fxEnds(l, now) {
+  if (!l.fxIn || RM) return [l.a, l.b];
+  const k = (now - l.fxIn) / 380;
+  if (k < 0) return [null, null];
+  if (k >= 1) { l.fxIn = 0; return [l.a, l.b]; }
+  const e = fxEase(k), c = centerOf(l);
+  return [lerp2(c, l.a, e), lerp2(c, l.b, e)];
+}
+function deleteLines(ls, noSnap) {
+  if (!ls.length) return;
+  if (!noSnap) snapshot();
+  const now = performance.now();
+  for (const l of ls) {
+    FX.ghosts.push({ a: [...l.a], b: [...l.b], col: instColor(l), t0: now });
+    const c = centerOf(l);
+    if (!RM) for (let k = 0; k < 14; k++) { const ang = Math.random() * Math.PI * 2, v = 80 + Math.random() * 220;
+      FX.sparks.push({ x: c[0], y: c[1], vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, t0: now, col: instColor(l) }); }
+    studio.sel.delete(l.id);
+  }
+  lines = lines.filter(l => !ls.includes(l));
+  for (const g of new Set(lines.map(l => l.group).filter(x => x != null))) { const m = lines.filter(l => l.group === g); if (m.length < 2) m.forEach(l => { l.group = null; }); }
+  renderList(true);
+  toast(ls.length === 1 ? "המיתר נמחק. Ctrl+Z מחזיר אותו." : `נמחקו ${ls.length} מיתרים. Ctrl+Z מחזיר אותם.`);
+}
+function setInst(ls, k) {
+  if (!ls.length) return;
+  snapshot();
+  const now = performance.now();
+  for (const l of ls) { l.inst = k; l.fxInst = now; }
+  prefetch(k, false);
+  renderList(true); studioBar(true);
+}
+function drawFX() {
+  const now = performance.now();
+  ctx.save(); ctx.lineCap = "round";
+  // the chosen strings: a soft glow
+  if (mode === "edit") for (const l of lines) if (studio.sel.has(l.id)) {
+    ctx.strokeStyle = `rgba(255,255,255,${0.16 + 0.08 * Math.sin(now / 260)})`; ctx.lineWidth = 34;
+    ctx.beginPath(); ctx.moveTo(...l.a); ctx.lineTo(...l.b); ctx.stroke();
+  }
+  // a new instrument: a bright pulse runs along the string in its colour
+  for (const l of lines) if (l.fxInst) {
+    const k = (now - l.fxInst) / 650;
+    if (k >= 1 || RM) { l.fxInst = 0; continue; }
+    const p = lerp2(l.a, l.b, fxEase(k)), col = instColor(l);
+    const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], 46);
+    g.addColorStop(0, "#ffffff"); g.addColorStop(0.25, col); g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.globalAlpha = 1 - k * 0.6; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p[0], p[1], 46, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  // a deleted string: it snaps in the middle, the halves pull back to the ends and fade
+  FX.ghosts = FX.ghosts.filter(g => now - g.t0 < 450);
+  for (const g of FX.ghosts) {
+    const k = fxEase((now - g.t0) / 450), c = lerp2(g.a, g.b, 0.5);
+    ctx.globalAlpha = 1 - k; ctx.strokeStyle = g.col; ctx.lineWidth = 10 * (1 - k * 0.6);
+    ctx.beginPath(); ctx.moveTo(...g.a); ctx.lineTo(...lerp2(c, g.a, k)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(...g.b); ctx.lineTo(...lerp2(c, g.b, k)); ctx.stroke();
+  }
+  FX.sparks = FX.sparks.filter(p => now - p.t0 < 600);
+  for (const p of FX.sparks) {
+    const t = (now - p.t0) / 1000, k = (now - p.t0) / 600;
+    ctx.globalAlpha = 1 - k; ctx.fillStyle = p.col;
+    ctx.beginPath(); ctx.arc(p.x + p.vx * t, p.y + p.vy * t + 200 * t * t, 3.5 * (1 - k) + 1, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  // switching between building and playing: one band of light crosses the stage
+  if (FX.sweep && !RM) {
+    const k = (now - FX.sweep) / 650;
+    if (k >= 1) FX.sweep = 0;
+    else {
+      const W = canvas.width, H = canvas.height, x = -W * 0.3 + fxEase(k) * W * 1.6;
+      const g = ctx.createLinearGradient(x - 160, 0, x + 160, 0);
+      g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.5, `rgba(255,255,255,${0.22 * (1 - k)})`); g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+  }
+  // a string being drawn with the mouse
+  const d = studio.drag;
+  if (d && d.type === "new" && d.b) {
+    strokeLine(d.a, d.b, 9, 0.9);
+    const L = Math.hypot(d.b[0] - d.a[0], d.b[1] - d.a[1]), m = lerp2(d.a, d.b, 0.5);
+    if (L > 40) { ctx.font = "700 20px Heebo, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(13,15,20,.8)";
+      ctx.beginPath(); ctx.roundRect(m[0] - 46, m[1] - 44, 92, 30, 8); ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillText(semiName(lengthToSemi(L)), m[0], m[1] - 22); }
+  }
+  ctx.restore();
+  studioBar();
+}
+
+// ---- the mouse on the stage (building mode) ----
+function canvasMap() {
+  const r = canvas.getBoundingClientRect(), s = Math.min(r.width / canvas.width, r.height / canvas.height);
+  return { r, s, ox: r.left + (r.width - canvas.width * s) / 2, oy: r.top + (r.height - canvas.height * s) / 2 };
+}
+const toCanvas = e => { const m = canvasMap(); return [(e.clientX - m.ox) / m.s, (e.clientY - m.oy) / m.s]; };
+function studioSelect(l, add) {
+  if (!add) studio.sel.clear();
+  if (l) { if (add && studio.sel.has(l.id)) studio.sel.delete(l.id); else studio.sel.add(l.id); }
+  renderList(); studioBar(true);
+}
+const selLines = () => lines.filter(l => studio.sel.has(l.id));
+const snapFlat = (a, b) => Math.abs(b[1] - a[1]) < Math.abs(b[0] - a[0]) * 0.1 ? [b[0], a[1]] : Math.abs(b[0] - a[0]) < Math.abs(b[1] - a[1]) * 0.1 ? [a[0], b[1]] : b;
+canvas.addEventListener("pointerdown", e => {
+  if (mode !== "edit" || !landmarker || les.on || e.button !== 0) return;
+  const p = toCanvas(e), tg = targetAt(p);
+  canvas.setPointerCapture(e.pointerId);
+  if (tg) {
+    if (!studio.sel.has(tg.line.id) || e.shiftKey) studioSelect(tg.line, e.shiftKey);
+    studio.drag = { ...tg, last: p, start: p, moved: false };
+  } else {
+    if (!e.shiftKey) studioSelect(null);
+    studio.drag = { type: "new", a: p, b: null };
+  }
+});
+canvas.addEventListener("pointermove", e => {
+  const p = toCanvas(e), d = studio.drag;
+  if (mode === "edit" && !d) { const tg = landmarker ? targetAt(p) : null; canvas.style.cursor = tg ? (tg.type === "end" ? "crosshair" : "grab") : "copy"; }
+  if (!d) return;
+  if (d.type === "new") { d.b = snapFlat(d.a, p); return; }
+  if (!d.moved && Math.hypot(p[0] - d.start[0], p[1] - d.start[1]) < 4) return;
+  if (!d.moved) { snapshot(); d.moved = true; }
+  canvas.style.cursor = "grabbing";
+  if (d.type === "body") {
+    const dx = p[0] - d.last[0], dy = p[1] - d.last[1];
+    for (const l of (studio.sel.size > 1 && studio.sel.has(d.line.id) ? selLines() : [d.line])) { l.a = [l.a[0] + dx, l.a[1] + dy]; l.b = [l.b[0] + dx, l.b[1] + dy]; }
+    d.last = p;
+  } else if (d.type === "end") {
+    const other = d.line[d.end === "a" ? "b" : "a"];
+    d.line[d.end] = snapFlat(other, p);
+  }
+});
+canvas.addEventListener("pointerup", e => {
+  const d = studio.drag; studio.drag = null;
+  if (!d) return;
+  if (d.type === "new" && d.b && Math.hypot(d.b[0] - d.a[0], d.b[1] - d.a[1]) > 50) {
+    snapshot();
+    const l = { a: d.a, b: d.b, id: nextLineId++, note: freeNote(), inst: sound.inst, born: performance.now(), pluckT: 0, amp: 0, last: {} };
+    lines.push(l); studioSelect(l); renderList(true);
+  } else if (d.moved) { d.line.born = performance.now(); renderList(); }
+  canvas.style.cursor = "";
+});
+document.addEventListener("keydown", e => {
+  if (mode !== "edit" || (e.target.closest && e.target.closest("input, select, textarea")) || document.querySelector(".modal:not([hidden])")) return;
+  const ctl = e.ctrlKey || e.metaKey;
+  if (ctl && e.code === "KeyZ") { e.preventDefault(); undoLast(); return; }
+  if (!studio.sel.size) return;
+  if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); deleteLines(selLines()); }
+  else if (ctl && e.code === "KeyD") { e.preventDefault(); dupLines(selLines()); }
+  else if (e.key === "Escape") studioSelect(null);
+  else if (e.key.startsWith("Arrow")) {
+    e.preventDefault(); const st = e.shiftKey ? 20 : 4, dx = e.key === "ArrowLeft" ? -st : e.key === "ArrowRight" ? st : 0, dy = e.key === "ArrowUp" ? -st : e.key === "ArrowDown" ? st : 0;
+    for (const l of selLines()) { l.a = [l.a[0] + dx, l.a[1] + dy]; l.b = [l.b[0] + dx, l.b[1] + dy]; }
+  }
+});
+
+// ---- the toolbar that floats beside the chosen string ----
+function studioBar(force) {
+  const bar = $("sbar"), ls = mode === "edit" && !les.on ? selLines() : [];
+  if (!ls.length) { if (!bar.hidden) { bar.hidden = true; studio.barSig = ""; } return; }
+  const sig = ls.map(l => l.id + instOf(l) + Math.round(lineLen(l))).join(",");
+  if (force || sig !== studio.barSig) { studio.barSig = sig; buildBar(bar, ls); }
+  bar.hidden = false;
+  // place it above the strings, inside the stage
+  const m = canvasMap(), st = $("stage").getBoundingClientRect();
+  const top = Math.min(...ls.map(l => Math.min(l.a[1], l.b[1]))), cx = ls.reduce((a, l) => a + centerOf(l)[0], 0) / ls.length;
+  let x = m.ox - st.left + cx * m.s - bar.offsetWidth / 2, y = m.oy - st.top + top * m.s - bar.offsetHeight - 54;
+  if (y < 8) y = m.oy - st.top + Math.max(...ls.map(l => Math.max(l.a[1], l.b[1]))) * m.s + 40;
+  x = Math.max(8, Math.min(st.width - bar.offsetWidth - 8, x));
+  bar.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+}
+function buildBar(bar, ls) {
+  bar.textContent = "";
+  const one = ls.length === 1 ? ls[0] : null;
+  const head = document.createElement("div"); head.className = "sb-head";
+  const t = document.createElement("b"); t.textContent = one ? `מיתר ${lines.indexOf(one) + 1} · ${semiName(lengthToSemi(lineLen(one)))}` : `${ls.length} מיתרים נבחרו`;
+  const x = document.createElement("button"); x.className = "sb-x"; x.textContent = "✕"; x.setAttribute("aria-label", "סגור"); x.onclick = () => studioSelect(null);
+  head.append(t, x);
+  const inst = document.createElement("div"); inst.className = "sb-inst";
+  for (const k of INST_KEYS) {
+    const b = document.createElement("button"); b.className = "sb-i" + (ls.every(l => instOf(l) === k) ? " on" : "");
+    b.title = INSTRUMENTS[k].name; b.setAttribute("aria-label", INSTRUMENTS[k].name);
+    b.append(instIcon(k, 30)); b.onclick = () => setInst(ls, k);
+    inst.append(b);
+  }
+  const acts = document.createElement("div"); acts.className = "sb-acts";
+  const btn = (txt, title, fn, cls = "") => { const b = document.createElement("button"); b.textContent = txt; b.title = title; b.setAttribute("aria-label", title); if (cls) b.className = cls; b.onclick = fn; acts.append(b); return b; };
+  if (one) {
+    const step = dir => { const s0 = lengthToSemi(lineLen(one)); let n = s0 + dir; while (!inScale(n)) n += dir;
+      changeLength(one, semiToLength(n)); one.fxInst = performance.now(); studioBar(true); };
+    btn("▲ גבוה", "צליל אחד גבוה יותר (המיתר מתקצר)", () => step(1));
+    btn("▼ נמוך", "צליל אחד נמוך יותר (המיתר מתארך)", () => step(-1));
+  }
+  btn("⧉ שכפל", "שכפל (Ctrl+D)", () => dupLines(ls));
+  if (ls.length > 1) {
+    btn("אקורד", "צור אקורד: פריטה על אחד תנגן את כולם", () => { toolUI.selected = new Set(studio.sel); makeChord(); renderList(true); });
+    btn("יישר", "יישר לשורה אחת", () => { toolUI.selected = new Set(studio.sel); animateLayout(() => alignSelected("row")); renderList(true); });
+  }
+  btn("🗑 מחק", "מחק (Delete)", () => deleteLines(ls), "sb-del");
+  bar.append(head, inst, acts);
+}
+
+// ---- templates: a whole instrument with one click ----
+const TPL = [
+  { k: "one", name: "מיתר אחד", d: "הכי פשוט: מיתר גדול באמצע, שמונה תווים", mk: (W, H) => [[[W / 2 - 320, H * 0.42], [W / 2 + 320, H * 0.42], "harp"]] },
+  { k: "duo", name: "מנגינה ובס", d: "נבל ליד ימין, בס ליד שמאל", mk: (W, H) => [[[W * 0.47, H * 0.32], [W * 0.47 + 640, H * 0.32], "harp"], [[W * 0.06, H * 0.58], [W * 0.06 + 640, H * 0.58], "bass"]] },
+  { k: "chords", name: "שלושה מיתרי אקורד", d: "דו, מי וסול זה מעל זה: תנועה אחת למטה מנגנת אקורד", mk: (W, H) => [[[W * 0.3, H * 0.22], [W * 0.3 + 640, H * 0.22], "guitar"], [[W * 0.3, H * 0.38], [W * 0.3 + 508, H * 0.38], "guitar"], [[W * 0.3, H * 0.54], [W * 0.3 + 427, H * 0.54], "guitar"]] },
+  { k: "stairs", name: "נבל מדרגות", d: "חמישה מיתרים, כל אחד גבוה מהקודם", mk: (W, H) => [640, 508, 427, 320, 254].map((L, i) => [[W * 0.22, H * (0.14 + i * 0.12)], [W * 0.22 + L, H * (0.14 + i * 0.12)], "harp"]) },
+  { k: "fan", name: "קלימבה מניפה", d: "שבעה מיתרים קצרים שנפתחים ממרכז אחד", mk: (W, H) => [0, 1, 2, 3, 4, 5, 6].map(i => { const ang = (-150 + i * 20) * DEG, c = [W / 2, H * 0.72], L = 300 - Math.abs(i - 3) * 20;
+      return [[c[0] + Math.cos(ang) * 70, c[1] + Math.sin(ang) * 70], [c[0] + Math.cos(ang) * (70 + L), c[1] + Math.sin(ang) * (70 + L)], "kalimba"]; }) },
+  { k: "band", name: "להקה קטנה", d: "בס, שלושה מיתרי אקורד ונבל למנגינה", mk: (W, H) => [[[W * 0.05, H * 0.62], [W * 0.05 + 640, H * 0.62], "bass"],
+      [[W * 0.5, H * 0.16], [W * 0.5 + 427, H * 0.16], "harp"],
+      [[W * 0.48, H * 0.32], [W * 0.48 + 640 * 0.75, H * 0.32], "guitar"], [[W * 0.48, H * 0.42], [W * 0.48 + 508 * 0.75, H * 0.42], "guitar"], [[W * 0.48, H * 0.52], [W * 0.48 + 427 * 0.75, H * 0.52], "guitar"]] },
+];
+function tplRender() {
+  const g = $("tplGrid"); g.textContent = "";
+  for (const t of TPL) {
+    const b = document.createElement("button"); b.className = "tpl";
+    const W = 1280, H = 720, segs = t.mk(W, H);
+    const svg = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">` + segs.map(([a, c, k]) =>
+      `<line x1="${a[0]}" y1="${a[1]}" x2="${c[0]}" y2="${c[1]}" stroke="${INST_COLORS[k] || "#ccc"}" stroke-width="22" stroke-linecap="round"/>`).join("") + "</svg>";
+    b.innerHTML = svg;
+    const n = document.createElement("b"); n.textContent = t.name;
+    const d = document.createElement("small"); d.textContent = t.d;
+    b.append(n, d);
+    b.onclick = () => tplApply(t);
+    g.append(b);
+  }
+}
+function tplApply(t) {
+  $("tplSheet").hidden = true;
+  snapshot();
+  const now = performance.now();
+  for (const l of lines) FX.ghosts.push({ a: [...l.a], b: [...l.b], col: instColor(l), t0: now });
+  const W = canvas.width, H = canvas.height;
+  lines = t.mk(W, H).map(([a, b, inst], i) => ({ a, b, id: nextLineId++, note: i, inst, born: now, fxIn: now + 180 + i * 90, pluckT: 0, amp: 0, last: {} }));
+  for (const l of lines) prefetch(l.inst, false);
+  studio.sel.clear(); renderList(true);
+  toast(`"${t.name}" מוכן. עבור לנגינה עם רווח, או ערוך כל מיתר בלחיצה עליו.`);
+}
+$("bTpl").onclick = () => { tplRender(); $("tplSheet").hidden = false; };
+$("tplClose").onclick = () => { $("tplSheet").hidden = true; };
+$("tDelAll").onclick = () => { if (!lines.length) return toast("אין מיתרים"); deleteLines([...lines]); };
 
 demoBuild();
 requestAnimationFrame(demoFrame);
