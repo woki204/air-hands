@@ -332,6 +332,31 @@ body[data-mode=edit] .stage{border-color:var(--right);box-shadow:0 30px 60px -34
 .stage-btns button{background:rgba(255,255,255,.9);color:var(--ink);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .lv button.waiting{box-shadow:0 0 0 3px var(--accent,#2f6bff);animation:lvWait 1.2s ease-in-out infinite}
 @keyframes lvWait{50%{box-shadow:0 0 0 6px rgba(47,107,255,.25)}}
+/* the side bar opens only for a task, and closes when it ends */
+body:not(.panel-on) .app{grid-template-columns:minmax(0,1fr)}
+body:not(.panel-on) .side{display:none}
+@media (min-width:901px){body.panel-on .app{grid-template-columns:minmax(0,1fr) 330px}}
+body.panel-on .side{animation:sideIn .38s var(--spring,ease) both}
+@keyframes sideIn{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+.side .p-off{display:none!important}
+.side-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 2px 8px;background:linear-gradient(var(--bg,#f6f4ef) 75%,transparent)}
+.side-head h2{margin:0;font-size:18px;font-weight:800}
+.side-head button{width:34px;height:34px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:15px}
+.topbar{position:absolute;top:12px;inset-inline:12px;display:flex;justify-content:space-between;pointer-events:none;z-index:65}
+.topbar button{pointer-events:auto;width:44px;height:44px;padding:0;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.9);color:var(--ink,#18171c);border:1px solid var(--hair,rgba(0,0,0,.1));box-shadow:var(--shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .2s,background .2s}
+.topbar button:hover{transform:scale(1.06)}
+.topbar button[aria-expanded="true"],.topbar button[aria-pressed="true"]{background:var(--ink,#18171c);color:#fff}
+.topbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hud{top:66px}
+.mmenu{position:absolute;top:62px;inset-inline-start:12px;z-index:66;width:min(320px,calc(100% - 24px));max-height:calc(100% - 80px);overflow:auto;background:rgba(255,255,255,.97);color:var(--ink,#18171c);border:1px solid var(--hair,rgba(0,0,0,.1));border-radius:18px;box-shadow:0 24px 60px -20px rgba(0,0,0,.45);padding:6px;animation:menuIn .22s var(--spring,ease) both;transform-origin:top right}
+@keyframes menuIn{from{opacity:0;transform:scale(.94) translateY(-6px)}to{opacity:1;transform:none}}
+.mmenu button{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:none;border:0;border-radius:12px;padding:9px 10px;color:inherit;box-shadow:none}
+.mmenu button:hover,.mmenu button:focus-visible{background:rgba(0,0,0,.06)}
+.mmenu i{font-style:normal;width:28px;text-align:center;font-size:18px;flex:none}
+.mmenu span{display:flex;flex-direction:column;gap:1px}
+.mmenu b{font-size:14.5px;font-weight:700}
+.mmenu small{font-size:12px;color:var(--ink2,#666)}
+.mmenu hr{border:0;border-top:1px solid var(--hair,rgba(0,0,0,.1));margin:4px 8px}
 .stage-btns #camGo{background:var(--accent,#2f6bff);color:#fff;border-color:transparent;font-weight:800;padding:10px 18px;box-shadow:0 10px 24px -12px rgba(47,107,255,.8)}
 .stage-btns #crStop{background:var(--rose);color:#fff;border-color:transparent;box-shadow:0 10px 24px -12px rgba(224,69,58,.8)}
 .pause-card{background:rgba(245,242,234,.9);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);color:var(--ink);animation:fadeIn .4s var(--ease)}
@@ -645,6 +670,23 @@ canvas{touch-action:none}
       <p class="hint">התבנית מחליפה את המיתרים שעל המסך. אפשר לחזור אחורה עם "בטל" או Ctrl+Z.</p>
       <div class="tpl-grid" id="tplGrid"></div>
     </div>
+    <div class="topbar">
+      <button id="menuBtn" aria-label="תפריט" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <button id="gearBtn" aria-label="הגדרות" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3 5.5 5.5"/></svg></button>
+    </div>
+    <div class="mmenu" id="mainMenu" hidden role="menu" aria-label="תפריט">
+      <button role="menuitem" data-go="home"><i>🏠</i><span><b>מסך הבית</b></span></button>
+      <hr>
+      <button role="menuitem" data-go="build"><i>🎻</i><span><b>בנה את כלי המיתרים שלך</b><small>מיתרים, כלים, תבניות ועריכה</small></span></button>
+      <button role="menuitem" data-go="auto"><i>✨</i><span><b>פריסה אוטומטית</b><small>כמה שאלות, והכלי נבנה בשבילך</small></span></button>
+      <button role="menuitem" data-go="layouts"><i>📁</i><span><b>הפריסות שלי</b><small>כלים ששמרת בפרופיל</small></span></button>
+      <hr>
+      <button role="menuitem" data-go="course"><i>🎓</i><span><b>למד לנגן</b><small>הקורס, ההתקדמות ומבחן רמה</small></span></button>
+      <button role="menuitem" data-go="train"><i>🎵</i><span><b>אימון: מנגינה מוכרת</b><small>וגם לופר, מטרונום והקלטה</small></span></button>
+      <hr>
+      <button role="menuitem" data-go="demo"><i>🔊</i><span><b>השמע הדגמה</b></span></button>
+      <button role="menuitem" data-go="video"><i>▶</i><span><b>סרטון הדרכה</b></span></button>
+    </div>
     <div class="hud"><span class="pill" id="fps">-- FPS</span><span class="pill rec-pill" id="recPill" hidden>● מקליט 0:00</span><span class="pill" id="status">ממתין</span></div>
     <div class="stage-btns">
       <button id="crStop" hidden>⏸ עצור את השיעור</button>
@@ -687,8 +729,9 @@ canvas{touch-action:none}
     </div>
   </div>
 
-  <aside class="side">
-    <div class="card course-card" id="courseCard">
+  <aside class="side" aria-labelledby="sideTitle">
+    <div class="side-head"><h2 id="sideTitle"></h2><button id="sideClose" aria-label="סגור את הבר">✕</button></div>
+    <div class="card course-card" id="courseCard" data-p="course">
       <div class="cr-top"><h2 class="card-h">🎓 למד לנגן</h2><span class="cr-who"><span id="crWho"></span><button id="crWhoBtn">כניסה</button></span></div>
       <div id="crIdle">
         <div class="cr-bar"><i id="crBar"></i></div>
@@ -710,7 +753,7 @@ canvas{touch-action:none}
         </div>
       </div>
     </div>
-    <div class="card">
+    <div class="card" data-p="studio">
       <div class="seg" role="group" aria-label="מצב">
         <button id="modeEdit" data-m="edit" aria-pressed="true">עריכה</button>
         <button id="modePlay" data-m="play" aria-pressed="false">נגינה</button>
@@ -718,7 +761,7 @@ canvas{touch-action:none}
       <div class="mode-sub"><span class="hint">החלפת מצב: <kbd>רווח</kbd></span><span class="hint" id="modeNote"></span></div>
       <details class="fold-sm"><summary>איך עושים את זה בידיים?</summary><ul class="gestures" id="gestures"></ul></details>
     </div>
-    <div class="card" id="toolsCard">
+    <div class="card" id="toolsCard" data-p="studio">
       <h2 class="card-h">בנייה</h2>
       <div class="build-acts">
         <button id="bTpl" class="bact"><span class="bi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg></span><b>תבניות</b><small>כלי שלם בלחיצה</small></button>
@@ -762,7 +805,7 @@ canvas{touch-action:none}
       <p class="hint" style="margin-top:6px">הפריסות נשמרות בדפדפן הזה, במחשב הזה. כדי להעביר אותן למחשב אחר, לשלוח לחבר או לשמור גיבוי, לחץ "גיבוי לקובץ", ובמחשב השני "טעינה מקובץ".</p>
       </details>
     </div>
-    <div class="card" id="playCard" hidden>
+    <div class="card" id="playCard" data-p="studio" hidden>
       <h2 class="card-h">אימון: נגן מנגינה מוכרת</h2>
       <p class="hint" id="lvHint">בחר רמה. המיתרים יוכנו בשבילך, וכל תו יסומן על המיתר עצמו.</p>
       <div class="lv" id="lvBtns">
@@ -812,7 +855,7 @@ canvas{touch-action:none}
         </div>
       </div>
     </div>
-    <div class="card">
+    <div class="card" data-p="studio">
       <h2 class="card-h">צליל</h2>
       <p class="hint" style="margin:-4px 0 8px">הכלי שנבחר כאן ינגן במיתרים חדשים. לכל מיתר קיים אפשר לבחור כלי משלו ברשימת המיתרים במצב עריכה.</p>
       <div class="inst-grid" id="instGrid" role="group" aria-label="כלי"></div>
@@ -825,7 +868,7 @@ canvas{touch-action:none}
       <p class="hint" style="margin-top:8px">מקשים <kbd>1</kbd>–<kbd>0</kbd> בוחרים כלי, <kbd>E</kbd> מחליף בין אקוסטי לחשמלי.</p>
       <p class="hint" id="loadNote" style="margin-top:4px"></p>
     </div>
-    <details class="card fold">
+    <details class="card fold" data-p="settings" open>
       <summary>מעקב ידיים ואצבעות</summary>
       <div class="sub" id="cardR">
         <h2><span><span class="dot" style="background:var(--right)"></span>יד ימין</span><span class="state" id="stR">לא מזוהה</span></h2>
@@ -836,7 +879,7 @@ canvas{touch-action:none}
         <div id="fingersL"></div>
       </div>
     </details>
-    <details class="card fold">
+    <details class="card fold" data-p="settings" open>
       <summary>הגדרות מצלמה וידיים</summary>
       <div class="controls">
         <button id="swapBtn">החלף ימין/שמאל</button>
@@ -2858,6 +2901,7 @@ function lessonStop() {
   const wasCourse = les.course;
   if (wasCourse) crSave();
   lessonRestore(); renderTrain();
+  if (wasCourse && panel === "course") panelOpen("");
   toast(wasCourse ? "יצאת מהקורס. ההתקדמות נשמרה, ואפשר להמשיך מאותו מקום." : "האימון הסתיים, והמיתרים שלך חזרו");
 }
 
@@ -3981,6 +4025,7 @@ function courseResume() {
 }
 function courseCanStart() { return landmarker && phase === "play"; }
 function courseStartStage(st) {
+  panelOpen("course");
   if (!profCur()) { profOpen("course"); return; }
   if (!courseCanStart()) {
     course.pendingIdx = CSTAGES.indexOf(st); course.pendingSt = st; homeIntent = "course";
@@ -4462,6 +4507,7 @@ function modalClose() { for (const m of document.querySelectorAll(".modal")) m.h
 // open the camera, unless it is already on; what happens once both hands are seen depends on how you came in
 function homeGo(intent) {
   homeIntent = intent;
+  if (intent === "build") panelOpen("studio");
   if (!landmarker) { start(); return; }
   $("overlay").hidden = true;
   if (intent === "build" && phase === "play") { homeIntent = null; setMode("edit"); return; }
@@ -4470,7 +4516,7 @@ function homeGo(intent) {
 function homeArrive() {
   const it = homeIntent; homeIntent = null;
   if (it === "course") { const k = course.pendingIdx, ps = course.pendingSt; course.pendingIdx = null; course.pendingSt = null; courseStartStage(ps && ps.test != null ? ps : k != null && k >= 0 ? CSTAGES[k] : CSTAGES[courseResume()]); return true; }
-  if (it && it.startsWith("train:")) { $("overlay").hidden = true; lessonStart(it.slice(6)); return true; }
+  if (it && it.startsWith("train:")) { $("overlay").hidden = true; panelOpen("studio"); lessonStart(it.slice(6)); return true; }
   if (it === "layout" || it === "auto") { $("overlay").hidden = true; if (lines.length) { setMode("play"); toast("הכלי מוכן. העבר אצבע ישרה דרך מיתר כדי לנגן. רווח עובר לעריכה."); } return true; }
   return false;
 }
@@ -4513,6 +4559,7 @@ function coursePause() {
 }
 function homeShow() {
   if (les.on) lessonStop();
+  panelOpen("");
   $("pauseCard").hidden = true; modalClose();
   $("overlay").hidden = false; homeDemo(false);
   $("hDemo").hidden = !!landmarker;   // the demo uses the stage, so it is only on the start screen
@@ -5045,6 +5092,7 @@ function studioWake() {
   if (les.on) return;
   $("overlay").hidden = true; demoStop();
   if (mode !== "edit") setMode("edit");
+  if (panel !== "studio") panelOpen("studio");
   $("camGo").hidden = false; document.body.classList.add("pv"); stageBtns();
   if (studio.preview) return;
   studio.preview = true;
@@ -5065,6 +5113,43 @@ function previewFrame() {
   }
   if (now - listT > 250) { listT = now; renderList(); }
 }
+// ---------- navigation: a menu for the tasks, a gear for settings, a side bar only while a task needs it ----------
+var panel = "";
+const PANEL_T = { studio: "הכלי שלך", course: "🎓 למד לנגן", settings: "⚙ הגדרות" };
+function panelOpen(p) {
+  p = p || "";
+  menuClose();
+  if (p === panel) return;
+  panel = p;
+  document.body.classList.toggle("panel-on", !!p);
+  for (const el of document.querySelectorAll(".side [data-p]")) el.classList.toggle("p-off", !el.dataset.p.split(" ").includes(p));
+  $("sideTitle").textContent = PANEL_T[p] || "";
+  $("gearBtn").setAttribute("aria-pressed", String(p === "settings"));
+  if (p) document.querySelector(".side").scrollTop = 0;
+}
+function menuClose() { $("mainMenu").hidden = true; $("menuBtn").setAttribute("aria-expanded", "false"); }
+$("menuBtn").onclick = e => {
+  e.stopPropagation();
+  const open = $("mainMenu").hidden;
+  $("mainMenu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", String(open));
+  if (open) setTimeout(() => $("mainMenu").querySelector("button").focus());
+};
+$("gearBtn").onclick = () => panelOpen(panel === "settings" ? "" : "settings");
+$("sideClose").onclick = () => { panelOpen(""); $("menuBtn").focus(); };
+document.addEventListener("pointerdown", e => { if (!$("mainMenu").hidden && !e.target.closest("#mainMenu, #menuBtn")) menuClose(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("mainMenu").hidden) { menuClose(); $("menuBtn").focus(); } }, true);
+const MENU_GO = {
+  home: () => homeShow(),
+  build: () => { panelOpen("studio"); if (landmarker) { $("overlay").hidden = true; setMode("edit"); stageBtns(); } else studioWake(); },
+  auto: () => afOpen(),
+  layouts: () => profOpen("layouts"),
+  course: () => { panelOpen("course"); profCur() ? courseMapOpen() : profOpen("course"); },
+  train: () => { panelOpen("studio"); if (les.on && les.course) lessonStop(); setMode("play"); },
+  demo: () => { homeShow(); homeDemo(true); },
+  video: () => $("hVideo").click(),
+};
+for (const b of $("mainMenu").querySelectorAll("button")) b.onclick = () => { menuClose(); MENU_GO[b.dataset.go](); };
+panelOpen("");
 $("camGo").onclick = () => { homeIntent = null; $("camGo").hidden = true; start(); };
 $("tplClose").onclick = () => { $("tplSheet").hidden = true; };
 $("tDelAll").onclick = () => { if (!lines.length) return toast("אין מיתרים"); deleteLines([...lines]); };
