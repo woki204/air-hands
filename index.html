@@ -330,6 +330,8 @@ body[data-mode=edit] .stage{border-color:var(--right);box-shadow:0 30px 60px -34
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,-10px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 .coach{background:rgba(255,255,255,.92);color:var(--ink);border:1px solid var(--hair);border-radius:999px;box-shadow:var(--shadow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-family:var(--serif);font-weight:500;animation:rise .5s var(--ease)}
 .stage-btns button{background:rgba(255,255,255,.9);color:var(--ink);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.lv button.waiting{box-shadow:0 0 0 3px var(--accent,#2f6bff);animation:lvWait 1.2s ease-in-out infinite}
+@keyframes lvWait{50%{box-shadow:0 0 0 6px rgba(47,107,255,.25)}}
 .stage-btns #camGo{background:var(--accent,#2f6bff);color:#fff;border-color:transparent;font-weight:800;padding:10px 18px;box-shadow:0 10px 24px -12px rgba(47,107,255,.8)}
 .stage-btns #crStop{background:var(--rose);color:#fff;border-color:transparent;box-shadow:0 10px 24px -12px rgba(224,69,58,.8)}
 .pause-card{background:rgba(245,242,234,.9);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);color:var(--ink);animation:fadeIn .4s var(--ease)}
@@ -1271,7 +1273,8 @@ async function start() {
     requestAnimationFrame(loop);
   } catch (e) {
     console.error(e);
-    homeBusy(""); homeIntent = null;
+    homeBusy(""); homeIntent = null; $("overlay").hidden = false;
+    for (const b of $("lvBtns").querySelectorAll("button")) b.classList.remove("waiting");
     err.hidden = false;
     err.textContent = e.name === "NotAllowedError"
       ? "הדפדפן חסם את המצלמה. אפשר גישה למצלמה בסמל המנעול שליד הכתובת ונסה שוב."
@@ -2819,7 +2822,16 @@ function lessonBuild(def) {
 }
 
 function lessonStart(lv) {
-  if (!landmarker || phase !== "play") return toast("האימון יתחיל אחרי שהמצלמה תזהה את שתי הידיים");
+  if (!landmarker || phase !== "play") {   // remember the choice: the lesson opens by itself once both hands are found
+    homeIntent = "train:" + lv;
+    for (const b of $("lvBtns").querySelectorAll("button")) b.classList.toggle("waiting", b.dataset.lv === lv);
+    $("lvHint").textContent = !landmarker ? "מפעיל את המצלמה… אשר לדפדפן להשתמש בה. האימון ייפתח מעצמו אחרי שתי הידיים יזוהו."
+      : "הרם את יד ימין ואחר כך את יד שמאל מול המצלמה. האימון ייפתח מעצמו מיד אחרי זה.";
+    if (!landmarker) start();
+    return;
+  }
+  for (const b of $("lvBtns").querySelectorAll("button")) b.classList.remove("waiting");
+  $("lvHint").textContent = "בחר רמה. המיתרים יוכנו בשבילך, וכל תו יסומן על המיתר עצמו.";
   if (les.on) lessonRestore();
   les.course = false;
   initAudio();
@@ -4458,6 +4470,7 @@ function homeGo(intent) {
 function homeArrive() {
   const it = homeIntent; homeIntent = null;
   if (it === "course") { const k = course.pendingIdx, ps = course.pendingSt; course.pendingIdx = null; course.pendingSt = null; courseStartStage(ps && ps.test != null ? ps : k != null && k >= 0 ? CSTAGES[k] : CSTAGES[courseResume()]); return true; }
+  if (it && it.startsWith("train:")) { $("overlay").hidden = true; lessonStart(it.slice(6)); return true; }
   if (it === "layout" || it === "auto") { $("overlay").hidden = true; if (lines.length) { setMode("play"); toast("הכלי מוכן. העבר אצבע ישרה דרך מיתר כדי לנגן. רווח עובר לעריכה."); } return true; }
   return false;
 }
