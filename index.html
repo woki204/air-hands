@@ -3123,17 +3123,26 @@ function pairMarks(step, strength, prefix) {
     if (tg.done) return;
     const hand = handHe(lesLine(tg.line)?.hand);
     const sub = n < 2 ? (prefix ? `${prefix} · ${hand}` : hand)
-              : left < n ? `${hand} · נשאר עוד אחד` : `${hand} · ${k + 1} מתוך ${n}`;
+              : left < n ? `${hand} · עכשיו` : twoHands(ts) ? `${hand} · יחד` : "באותה תנועה";
     markTarget(tg, strength, sub);
   });
+}
+// two circles: one in each hand, or two strings under the same hand
+const twoHands = ts => new Set(ts.map(t => lesLine(t.line)?.hand)).size > 1;
+function pairTxt(targets) {
+  const open = targets.filter(t => !t.done), done = targets.filter(t => t.done);
+  if (targets.length > 2) return open.length < targets.length ? "✓ עכשיו פרוט גם את העיגולים שנשארו" : "אקורד: רד בתנועה אחת דרך כל העיגולים";
+  if (twoHands(targets)) return open.length < targets.length
+    ? `✓ ${handHe(lesLine(done[0].line).hand)} ניגנה. עכשיו ${handHe(lesLine(open[0].line).hand)}`
+    : "שתי הידיים יחד, באותו רגע: כל יד בעיגול שלה";
+  return open.length < targets.length ? "✓ אחד נוגן. עכשיו פרוט גם את העיגול השני" : "תנועה אחת: רד דרך שני העיגולים";
 }
 // a clear line above two circles that are played together
 function pairNote(targets, alpha) {
   const open = targets.filter(t => !t.done);
   const pts = targets.map(t => zonePt(lesLine(t.line), t.zone));
   const x = pts.reduce((a, p) => a + p[0], 0) / pts.length, y = Math.min(canvas.height - 100, Math.max(...pts.map(p => p[1])) + 150);   // under the strings, clear of the banner
-  const txt = open.length < targets.length ? (open.length > 1 ? "✓ עכשיו פרוט גם את העיגולים שנשארו" : "✓ אחד נוגן. עכשיו פרוט גם את העיגול שנשאר")
-    : targets.length > 2 ? "אקורד: רד בתנועה אחת דרך כל העיגולים" : "פרוט בשני העיגולים: יחד, או אחד אחרי השני";
+  const txt = pairTxt(targets);
   ctx.save(); ctx.globalAlpha = alpha; ctx.textAlign = "center"; ctx.direction = "rtl"; ctx.font = "800 21px Heebo, sans-serif";
   const w = ctx.measureText(txt).width + 32, cx = Math.max(w / 2 + 10, Math.min(canvas.width - w / 2 - 10, x));
   ctx.fillStyle = "rgba(13,15,20,.92)"; ctx.strokeStyle = "#ffb347"; ctx.lineWidth = 3;
@@ -3205,7 +3214,7 @@ function lessonText() {
     const step = les.steps[les.i], open = step.targets.filter(t => !t.done);
     const title = `תו ${les.i + 1} מתוך ${N}: ` + step.targets.map(t => zn(t.line, t.zone)).join(" + ");
     const how = open.length > 1
-      ? (open.length > 2 ? "אקורד, בתנועה אחת דרך כל העיגולים: " : "פרוט בשני העיגולים, יחד או אחד אחרי השני: ") + open.map(t => `${zn(t.line, t.zone)} ב${strDesc(t.line)} (${handHe(lesLine(t.line).hand)})`).join(", וגם ") + "."
+      ? (open.length > 2 ? "אקורד, בתנועה אחת דרך כל העיגולים: " : twoHands(open) ? "שתי הידיים יחד, באותו רגע: " : "בתנועה אחת דרך שני העיגולים: ") + open.map(t => `${zn(t.line, t.zone)} ב${strDesc(t.line)} (${handHe(lesLine(t.line).hand)})`).join(", וגם ") + "."
       : `העבר את האצבע המורה של ${handHe(lesLine(open[0].line).hand)} דרך העיגול הירוק ב${strDesc(open[0].line)}, מצד אחד של המיתר לצד השני.`;
     return [title, how];
   }
@@ -3805,7 +3814,7 @@ const CSTAGES = [
   { u: 7, t: "ימין ושמאל לפי שמות", g: "לסירוגין, בלי עיגול", set: "two", strict: true, hint: "labels", gen: "alt", lines: [0, 1], pool: [...Z(0, [0, 1, 2, 3, 4, 5]), ...Z(1, [0, 3, 4, 7])], len: 12, need: 2,
     x: "אותו דבר בלי עיגול: מצא את התווים לפי השמות שמתחת לכל מיתר." },
   { u: 7, t: "שתי ידיים יחד", g: "שני תווים בבת אחת", set: "two", strict: true, hint: "circle", gen: "pairs", pool: [...Z(0, [0, 1, 2, 3, 4]), ...Z(1, [0, 3, 4])], len: 8, need: 2,
-    x: "שני עיגולים יחד, אחד בכל מיתר. פרוט את שניהם, ביחד או אחד מיד אחרי השני. כך נשמע תו של מנגינה עם בס מתחתיו." },
+    x: "שני עיגולים: אחד ליד ימין ואחד ליד שמאל. פרוט עם שתי הידיים יחד, באותו רגע, כל יד בעיגול שלה. אם יצא קצת אחד אחרי השני, זה עדיין נספר, אבל המטרה היא ששני הצלילים יישמעו כאחד. כך נשמע תו של מנגינה עם בס מתחתיו." },
   { u: 7, t: "נצנץ בשתי ידיים", g: "מנגינה ובס", set: "two", strict: true, hint: "circle", song: [[0, twinkleA], [1, TW4.flatMap(([r]) => [[r, 2], [null, 2]])]], need: 1,
     x: "הבית הראשון של נצנץ עם בס: יד ימין מנגנת את המנגינה, ויד שמאל תו בס בתחילת כל תיבה. כשיש שני עיגולים, פרוט את שניהם." },
   { u: 7, t: "נצנץ כולו בשתי ידיים", g: "שיר שלם בשתי ידיים", set: "two", strict: true, hint: "labels", song: [[0, TW], [1, twBass]], need: 1,
@@ -4172,7 +4181,8 @@ function courseText() {
   if (H.ear) return [`תו ${les.i + 1} מתוך ${N}: איזה תו שמעת?`, "הקשב לתו שהמערכת מנגנת, ונגן את אותו התו על המיתר. הצליל חוזר כל כמה שניות."];
   const title = `תו ${les.i + 1} מתוך ${N}: ` + step.targets.map(cz).join(" + ");
   if (open.length > 2) return [title, "אקורד: התחל מעל המיתר העליון ורד בתנועה אחת דרך כל העיגולים: " + open.map(where).join(", ") + "."];
-  if (open.length > 1) return [title, "פרוט את שני התווים, יחד או אחד אחרי השני: " + open.map(where).join(", וגם ") + "."];
+  if (open.length > 1) return [title, (twoHands(open) ? "שתי הידיים יחד, באותו רגע. כל יד פורטת בעיגול שלה: " : "תנועה אחת, מלמעלה למטה, דרך שני העיגולים: ") + open.map(where).join(", וגם ") + "."];
+  if (open.length === 1 && step.targets.length === 2) return [title, `✓ חצי ראשון נקלט. עכשיו ${where(open[0])}. בפעם הבאה נסה את שני התווים באותו רגע.`];
   if (H.circle || t0.help) return [title, `העבר את האצבע המורה של ${handHe(lesLine(t0.line).hand)} דרך העיגול הירוק ב${strDesc(t0.line)}, מצד אחד של המיתר לצד השני.`];
   if (H.names) return [title, `מצא את ${where(t0)} לפי השמות שמתחת למיתר, ופרוט עליו.`];
   return [title, `איפה ${cz(t0)}? השמות לא כתובים. ספור משבצות מהקצה הכחול: דו, רה, מי, פה, סול, לה, סי, דו גבוה.`];
