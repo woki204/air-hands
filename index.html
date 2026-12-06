@@ -330,6 +330,7 @@ body[data-mode=edit] .stage{border-color:var(--right);box-shadow:0 30px 60px -34
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,-10px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 .coach{background:rgba(255,255,255,.92);color:var(--ink);border:1px solid var(--hair);border-radius:999px;box-shadow:var(--shadow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-family:var(--serif);font-weight:500;animation:rise .5s var(--ease)}
 .stage-btns button{background:rgba(255,255,255,.9);color:var(--ink);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.stage-btns #camGo{background:var(--accent,#2f6bff);color:#fff;border-color:transparent;font-weight:800;padding:10px 18px;box-shadow:0 10px 24px -12px rgba(47,107,255,.8)}
 .stage-btns #crStop{background:var(--rose);color:#fff;border-color:transparent;box-shadow:0 10px 24px -12px rgba(224,69,58,.8)}
 .pause-card{background:rgba(245,242,234,.9);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);color:var(--ink);animation:fadeIn .4s var(--ease)}
 .pause-card h2{font-size:40px;font-weight:400}
@@ -473,6 +474,10 @@ kbd{background:#fff;border-color:var(--hair2);color:var(--ink);border-radius:6px
 .srow .lenctl{flex:1 1 100%;display:flex;align-items:center;gap:5px;padding-inline-start:30px}
 .srow .lenlbl{font-size:11.5px;color:var(--ink2);margin-inline-end:2px}
 .srow .lenctl input{width:62px}
+.srow .lenctl{flex-wrap:nowrap;gap:4px;padding-inline-start:0;min-width:0}
+.srow .lenctl>button{flex:none;padding:3px 7px}
+.srow .lenctl input{flex:0 1 52px;width:52px;min-width:0}
+.srow .lenctl .delbtn{width:30px;height:30px;padding:0;display:grid;place-items:center;font-size:14px}
 .srow .dupbtn{margin-inline-start:auto;font-size:15px;line-height:1;width:30px;height:30px;padding:0;display:grid;place-items:center;white-space:nowrap}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
@@ -501,7 +506,7 @@ details.fold-sm[open]>*:not(summary){animation:foldIn .3s ease both}
 .tools .danger{color:#c0392b;border-color:rgba(192,57,43,.35)}
 .srow{cursor:pointer;transition:background .2s,box-shadow .2s;border-radius:10px}
 .srow.picked{background:rgba(91,227,140,.14);box-shadow:inset 0 0 0 1.5px var(--ok)}
-.srow .delbtn{font-size:13px;padding:4px 8px}
+.srow .delbtn{font-size:13px}
 .side.swap .card{animation:cardIn .42s var(--spring,ease) both}
 .side.swap .card:nth-child(2){animation-delay:.04s}.side.swap .card:nth-child(3){animation-delay:.08s}.side.swap .card:nth-child(4){animation-delay:.12s}
 @keyframes cardIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
@@ -642,6 +647,7 @@ canvas{touch-action:none}
     <div class="stage-btns">
       <button id="crStop" hidden>⏸ עצור את השיעור</button>
       <button id="homeBtn" hidden>🏠 מסך הבית</button>
+      <button id="camGo" hidden>▶ הפעל מצלמה ונגן</button>
     </div>
     <div class="pause-card" id="pauseCard" hidden role="dialog" aria-labelledby="pauseTitle">
       <h2 id="pauseTitle">⏸ השיעור נעצר</h2>
@@ -1241,6 +1247,7 @@ async function start() {
   initAudio();   // must run inside the click, before any await
   const err = $("err");
   homeBusy("טוען את זיהוי הידיים…"); err.hidden = true;
+  if (studio.preview) toast("מפעיל את המצלמה… אשר לדפדפן להשתמש בה.");
   try {
     const vision = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
     const opts = (delegate) => ({
@@ -1958,6 +1965,7 @@ const undoStack = [];
 const DEG = Math.PI / 180;
 
 function snapshot() {
+  if (typeof studioWake === "function" && !(landmarker && video.srcObject)) studioWake();
   undoStack.push(JSON.stringify(lines.map(l => ({ a: l.a, b: l.b, id: l.id, note: l.note, inst: l.inst, group: l.group }))));
   if (undoStack.length > 40) undoStack.shift();
 }
@@ -2208,6 +2216,7 @@ $("tLeft").onclick = () => startSelect("left");
 $("tRow").onclick = () => startSelect("row");
 $("tDup").onclick = () => startSelect("dup");
 function undoLast() {
+  if (!(landmarker && video.srcObject)) studioWake();
   const snap = undoStack.pop();
   if (!snap) return toast("אין פעולה לבטל");
   animateLayout(() => { lines = JSON.parse(snap).map(o => ({ ...o, born: performance.now(), pluckT: 0, amp: 0, last: {} })); });
@@ -4490,7 +4499,7 @@ function homeShow() {
 function stageBtns() {
   const live = les.on && les.course;
   $("crStop").hidden = !live;
-  $("homeBtn").hidden = !landmarker || live || !$("overlay").hidden;
+  $("homeBtn").hidden = !(landmarker || document.body.classList.contains("pv")) || live || !$("overlay").hidden;
 }
 $("crStop").onclick = coursePause;
 $("homeBtn").onclick = homeShow;
@@ -4870,7 +4879,7 @@ function studioSelect(l, add) {
 const selLines = () => lines.filter(l => studio.sel.has(l.id));
 const snapFlat = (a, b) => Math.abs(b[1] - a[1]) < Math.abs(b[0] - a[0]) * 0.1 ? [b[0], a[1]] : Math.abs(b[0] - a[0]) < Math.abs(b[1] - a[1]) * 0.1 ? [a[0], b[1]] : b;
 canvas.addEventListener("pointerdown", e => {
-  if (mode !== "edit" || !landmarker || les.on || e.button !== 0) return;
+  if (mode !== "edit" || (!landmarker && !studio.preview) || les.on || e.button !== 0) return;
   const p = toCanvas(e), tg = targetAt(p);
   canvas.setPointerCapture(e.pointerId);
   if (tg) {
@@ -5006,7 +5015,34 @@ function tplApply(t) {
   studio.sel.clear(); renderList(true);
   toast(`"${t.name}" מוכן. עבור לנגינה עם רווח, או ערוך כל מיתר בלחיצה עליו.`);
 }
-$("bTpl").onclick = () => { tplRender(); $("tplSheet").hidden = false; };
+$("bTpl").onclick = () => { studioWake(); tplRender(); $("tplSheet").hidden = false; };
+// building works before the camera is on: the stage shows the strings live, and the mouse edits them
+function studioWake() {
+  if (landmarker && video.srcObject) return;
+  if (les.on) return;
+  $("overlay").hidden = true; demoStop();
+  if (mode !== "edit") setMode("edit");
+  $("camGo").hidden = false; document.body.classList.add("pv"); stageBtns();
+  if (studio.preview) return;
+  studio.preview = true;
+  requestAnimationFrame(previewFrame);
+}
+function previewFrame() {
+  if (landmarker && video.srcObject) { studio.preview = false; $("camGo").hidden = true; document.body.classList.remove("pv"); return; }
+  if (!$("overlay").hidden) { studio.preview = false; $("camGo").hidden = true; document.body.classList.remove("pv"); stageBtns(); if (!demo.on) { demo.on = true; demoBuild(); requestAnimationFrame(demoFrame); } return; }
+  requestAnimationFrame(previewFrame);
+  const now = performance.now(), W = canvas.width, H = canvas.height;
+  fxTick(now);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#0d0f14"; ctx.fillRect(0, 0, W, H); ctx.restore();
+  try { drawLines(); drawFX(); drawEdit({}); drawBadges(); } catch (e) { console.error(e); }
+  if (!lines.length) {
+    ctx.save(); ctx.textAlign = "center"; ctx.fillStyle = "rgba(232,236,243,.6)"; ctx.font = "600 22px Heebo, sans-serif";
+    ctx.fillText("גרור עם העכבר כדי למתוח מיתר, או בחר תבנית", W / 2, H / 2); ctx.restore();
+  }
+  if (now - listT > 250) { listT = now; renderList(); }
+}
+$("camGo").onclick = () => { homeIntent = null; $("camGo").hidden = true; start(); };
 $("tplClose").onclick = () => { $("tplSheet").hidden = true; };
 $("tDelAll").onclick = () => { if (!lines.length) return toast("אין מיתרים"); deleteLines([...lines]); };
 
